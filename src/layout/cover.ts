@@ -1,4 +1,4 @@
-// Background "cover" fitting (RESPONSIVE.md section 5): the art fills the
+// Background "cover" fitting (RESPONSIVE.md section 4): the art fills the
 // whole viewport with no empty bars, crops at the edges, and keeps its
 // central "keep" box on screen whenever the viewport is big enough for it.
 

@@ -4,6 +4,7 @@ export const SceneKey = {
   Home: 'Home',
   GridTest: 'GridTest',
   LayoutDemo: 'LayoutDemo',
+  LayoutOverlay: 'LayoutOverlay',
 } as const;
 
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];

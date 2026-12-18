@@ -1,4 +1,4 @@
-// Board fitting (RESPONSIVE.md section 6): board units to CSS px, padded hit
+// Board fitting (RESPONSIVE.md section 4.2): board units to CSS px, padded hit
 // areas and the line area's rows and pegs. Pure maths, no Phaser.
 
 import { centred, clamp, rect, type Rect } from './rect';

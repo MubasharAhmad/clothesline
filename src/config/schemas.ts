@@ -35,9 +35,12 @@ export const displaySchema = obj({
     textColour: hexColour,
     titleFontSize: num({ min: 8, integer: true }),
     titleGap: px,
+    messageFontSize: num({ min: 8, integer: true }),
+    messagePadding: px,
+    panelColour: hexColour,
     loadingBar: obj({ width: px, height: px, colour: hexColour, trackColour: hexColour }),
   }),
-  // Placeholder "cover" background art in art units (RESPONSIVE.md section 5).
+  // Placeholder "cover" background art in art units (RESPONSIVE.md section 4).
   background: obj({
     width: num({ min: 1 }),
     height: num({ min: 1 }),
@@ -88,6 +91,12 @@ export const layoutSchema = obj({
     padding: px,
     buttonHeight: px,
     buttonMaxWidth: px,
+  }),
+  // RESPONSIVE.md section 5.
+  text: obj({
+    bodySize: num({ min: 8, integer: true }),
+    minSize: num({ min: 8, integer: true }),
+    maxSize: num({ min: 8, integer: true }),
   }),
   lineArea: obj({
     previewShare: share,

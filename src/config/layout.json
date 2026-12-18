@@ -53,5 +53,10 @@
     "previewShare": 0.15,
     "poleInsetShare": 0.05,
     "ropeHeightShare": 0.35
+  },
+  "text": {
+    "bodySize": 16,
+    "minSize": 14,
+    "maxSize": 48
   }
 }

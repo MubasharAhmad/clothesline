@@ -27,4 +27,9 @@ describe('parseUrlFlags', () => {
       largeText: true,
     });
   });
+
+  it('reads a debug overlay name and ignores a bad one', () => {
+    expect(parseUrlFlags('?debug=layout')).toEqual({ test: false, debug: 'layout' });
+    expect(parseUrlFlags('?debug=<x>')).toEqual({ test: false });
+  });
 });
