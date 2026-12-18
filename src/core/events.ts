@@ -1,0 +1,26 @@
+// Domain events the core emits after each action. Views listen and animate;
+// the core never waits for them (FEATURES 25.2).
+
+import type { Colour } from './types';
+
+/** Something that happened in the game, in the order it happened. */
+export type GameEvent =
+  /** An item flew from the pile to a line. */
+  | { type: 'itemMoved'; itemId: string; lineId: string; slot: number }
+  /** An item flew from the pile into a basket slot. */
+  | { type: 'itemToBasket'; itemId: string; basketSlot: number }
+  /** A basket item jumped to a line that just arrived. */
+  | { type: 'basketAutoMove'; itemId: string; lineId: string; slot: number }
+  /** A full line dried and left its slot. */
+  | { type: 'lineDried'; lineId: string; slot: number }
+  /** The next queued line slid into a slot. */
+  | { type: 'lineArrived'; lineId: string; slot: number }
+  /** A face-down item was uncovered and showed its colour. */
+  | { type: 'itemRevealed'; itemId: string; colour: Colour }
+  /** A covered item was tapped; nothing changed (the view plays a wobble). */
+  | { type: 'itemBlocked'; itemId: string }
+  /** The basket has one free slot left. */
+  | { type: 'basketWarning'; used: number; slots: number };
+
+/** The name of one kind of event. */
+export type GameEventType = GameEvent['type'];
