@@ -37,6 +37,19 @@ export const displaySchema = obj({
     titleGap: px,
     loadingBar: obj({ width: px, height: px, colour: hexColour, trackColour: hexColour }),
   }),
+  // Placeholder "cover" background art in art units (RESPONSIVE.md section 5).
+  background: obj({
+    width: num({ min: 1 }),
+    height: num({ min: 1 }),
+    keep: obj({ x: num({ min: 0 }), y: num({ min: 0 }), w: num({ min: 1 }), h: num({ min: 1 }) }),
+    skyColour: hexColour,
+    sunColour: hexColour,
+    hillColour: hexColour,
+    farHillColour: hexColour,
+    groundColour: hexColour,
+    sun: obj({ x: num({ min: 0 }), y: num({ min: 0 }), radius: num({ min: 1 }) }),
+    horizon: share,
+  }),
 });
 
 const region = obj({ share });

@@ -16,5 +16,26 @@
       "colour": "#ffffff",
       "trackColour": "#219ebc"
     }
+  },
+  "background": {
+    "width": 1600,
+    "height": 1000,
+    "keep": {
+      "x": 500,
+      "y": 300,
+      "w": 600,
+      "h": 400
+    },
+    "skyColour": "#8ecae6",
+    "sunColour": "#ffd166",
+    "hillColour": "#95d5b2",
+    "farHillColour": "#b7e4c7",
+    "groundColour": "#74c69d",
+    "sun": {
+      "x": 1300,
+      "y": 180,
+      "radius": 90
+    },
+    "horizon": 0.72
   }
 }

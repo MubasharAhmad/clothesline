@@ -1,5 +1,7 @@
 import type { LayoutSpec, Rect, RegionName } from '@layout/index';
 import type { GameObjects } from 'phaser';
+import { getGameConfig } from '../gameRegistry';
+import { BackgroundView } from '../views/BackgroundView';
 import { BaseScene } from '../scenes/BaseScene';
 import { SceneKey } from '../scenes/sceneKeys';
 import { setTestHook } from './testHooks';
@@ -25,6 +27,7 @@ const labelInset = 4;
 /** Draws the layout engine's boxes for the gameplay screen. */
 export class LayoutDemoScene extends BaseScene {
   protected readonly screen = 'gameplay';
+  private background?: BackgroundView;
   private boxes?: GameObjects.Graphics;
   private labels = new Map<string, GameObjects.Text>();
   private creates = 0;
@@ -36,6 +39,7 @@ export class LayoutDemoScene extends BaseScene {
 
   create(): void {
     this.creates += 1;
+    this.background = new BackgroundView(this, getGameConfig(this).display.background);
     this.boxes = this.add.graphics();
     setTestHook('layoutDemo', {
       spec: () => this.layout,
@@ -51,6 +55,7 @@ export class LayoutDemoScene extends BaseScene {
     const boxes = this.boxes;
     if (boxes === undefined) return;
     boxes.clear();
+    this.background?.layout(spec);
     boxes.lineStyle(1, sideColour);
     for (const side of spec.sides) boxes.strokeRect(side.x, side.y, side.w, side.h);
     const names = Object.keys(spec.regions) as RegionName[];

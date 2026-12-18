@@ -1,7 +1,9 @@
 import { t } from '@i18n/index';
 import type { LayoutSpec } from '@layout/index';
 import type { GameObjects } from 'phaser';
+import { setTestHook } from '../debug/testHooks';
 import { getGameConfig } from '../gameRegistry';
+import { BackgroundView } from '../views/BackgroundView';
 import { BaseScene } from './BaseScene';
 import { placeholderAtlas } from './PreloadScene';
 import { SceneKey } from './sceneKeys';
@@ -9,6 +11,7 @@ import { SceneKey } from './sceneKeys';
 /** Home screen for now: the game title and two placeholder items where Play will go. */
 export class HomeScene extends BaseScene {
   protected readonly screen = 'home';
+  private background?: BackgroundView;
   private title?: GameObjects.Text;
   private items: GameObjects.Image[] = [];
 
@@ -17,7 +20,11 @@ export class HomeScene extends BaseScene {
   }
 
   create(): void {
-    const ui = getGameConfig(this).display.ui;
+    const display = getGameConfig(this).display;
+    const ui = display.ui;
+    const background = new BackgroundView(this, display.background);
+    this.background = background;
+    setTestHook('background', { bounds: () => background.bounds });
     this.title = this.add
       .text(0, 0, t('game.title'), {
         fontFamily: 'system-ui, sans-serif',
@@ -37,6 +44,7 @@ export class HomeScene extends BaseScene {
   }
 
   protected onLayout(spec: LayoutSpec): void {
+    this.background?.layout(spec);
     const gap = getGameConfig(this).display.ui.titleGap;
     const title = spec.regions.title ?? spec.column;
     this.title?.setResolution(this.renderScale);
