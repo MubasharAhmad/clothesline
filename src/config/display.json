@@ -1,0 +1,5 @@
+{
+  "maxRenderScale": 2,
+  "backgroundColour": "#8ecae6",
+  "minViewport": { "width": 320, "height": 480 }
+}

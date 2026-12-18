@@ -59,3 +59,9 @@ Date: 2026-12-18 · Status: decided
 Choice: In src/core and src/layout, ESLint blocks importing phaser, the browser globals (window, document), storage, timers and Math.random. Prettier formats code and config files; Markdown docs are left out so tables and wording stay as written.
 Why: AGENTS.md rules 1 and 4 (pure core, seeded randomness) are enforced by the linter, not by memory.
 Revisit if: a pure module needs a timer-like API; pass a clock in instead.
+
+## D10: Hand-written config checker instead of zod
+Date: 2026-12-18 · Status: decided
+Choice: src/config/schema.ts, about 100 lines: number, string, boolean, list and object checks that throw ConfigError with the file and field path. Types come from the schemas, so JSON and types can't drift.
+Why: The config shapes are simple; this adds no dependency and stays pure, so core code and the mobile build can use it.
+Revisit if: remote config (Phase 17) needs unions, defaults or transforms that make the checker grow past its size.

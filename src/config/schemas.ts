@@ -1,0 +1,70 @@
+import { bool, type Check, list, num, obj, str } from './schema';
+
+const hexColour = str(/^#[0-9a-fA-F]{6}$/, 'a colour like "#8ecae6"');
+const share = num({ min: 0, max: 1 });
+const px = num({ min: 0, integer: true });
+
+// FEATURES.md sections 5, 11 and 14.
+export const balanceSchema = obj({
+  basketSlots: num({ min: 1, max: 10, integer: true }),
+  coinsPerWin: obj({
+    normal: px,
+    hard: px,
+    superHard: px,
+  }),
+  lives: obj({
+    max: num({ min: 1, integer: true }),
+    refillMinutes: num({ min: 1 }),
+    refillAllCoins: px,
+    adLivesPerDay: px,
+  }),
+  continueCoins: list(px, 1),
+  adsFreeLevels: px,
+  adsFreeMinutes: num({ min: 0 }),
+});
+
+// RESPONSIVE.md sections 2 and 3.
+export const displaySchema = obj({
+  maxRenderScale: num({ min: 1, max: 4 }),
+  backgroundColour: hexColour,
+  minViewport: obj({ width: px, height: px }),
+});
+
+const region = obj({ share });
+const sizedRegion = obj({ share, min: px, max: px });
+
+// RESPONSIVE.md section 4.
+export const layoutSchema = obj({
+  portraitMaxAspect: num({ min: 0.1, max: 10 }),
+  compactMaxHeight: px,
+  portraitColumnMaxWidthFactor: share,
+  frameColumnWidthFactor: share,
+  safeMarginMin: px,
+  safeMarginShortSideFactor: share,
+  minButtonSize: px,
+  minItemHitSize: px,
+  regions: obj({
+    topBar: sizedRegion,
+    lines: region,
+    basket: region,
+    pile: region,
+    boosterBar: sizedRegion,
+  }),
+});
+
+// Feature switches; remote config can change them later (Phase 17).
+export const featuresSchema = obj({
+  ads: bool,
+  shop: bool,
+  dailyReward: bool,
+  dailyChallenge: bool,
+  missions: bool,
+  events: bool,
+  laundryRace: bool,
+});
+
+type Checked<C> = C extends Check<infer T> ? T : never;
+export type BalanceConfig = Checked<typeof balanceSchema>;
+export type DisplayConfig = Checked<typeof displaySchema>;
+export type LayoutConfig = Checked<typeof layoutSchema>;
+export type FeaturesConfig = Checked<typeof featuresSchema>;

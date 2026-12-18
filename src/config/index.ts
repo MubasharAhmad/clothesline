@@ -1,2 +1,3 @@
-// Public entry for src/config/. Empty until a later step adds code here; it lets the @config alias be checked now.
-export {};
+export { ConfigError } from './schema';
+export type { BalanceConfig, DisplayConfig, FeaturesConfig, LayoutConfig } from './schemas';
+export { type GameConfig, loadConfig, parseConfig, type RawConfig } from './loadConfig';

@@ -1,0 +1,54 @@
+import balanceJson from './balance.json';
+import displayJson from './display.json';
+import featuresJson from './features.json';
+import layoutJson from './layout.json';
+import type { Check } from './schema';
+import {
+  type BalanceConfig,
+  balanceSchema,
+  type DisplayConfig,
+  displaySchema,
+  type FeaturesConfig,
+  featuresSchema,
+  type LayoutConfig,
+  layoutSchema,
+} from './schemas';
+
+export interface GameConfig {
+  balance: BalanceConfig;
+  display: DisplayConfig;
+  layout: LayoutConfig;
+  features: FeaturesConfig;
+}
+
+export interface RawConfig {
+  balance: unknown;
+  display: unknown;
+  layout: unknown;
+  features: unknown;
+}
+
+/** Checks one config file; errors start with the file name, e.g. "display.json.maxRenderScale must be ...". */
+export function checkConfigFile<T>(fileName: string, raw: unknown, check: Check<T>): T {
+  return check(raw, fileName);
+}
+
+/** Checks raw config data and returns it typed. Throws ConfigError on the first problem. */
+export function parseConfig(raw: RawConfig): GameConfig {
+  return {
+    balance: checkConfigFile('balance.json', raw.balance, balanceSchema),
+    display: checkConfigFile('display.json', raw.display, displaySchema),
+    layout: checkConfigFile('layout.json', raw.layout, layoutSchema),
+    features: checkConfigFile('features.json', raw.features, featuresSchema),
+  };
+}
+
+/** Loads and checks the config files bundled with the game. */
+export function loadConfig(): GameConfig {
+  return parseConfig({
+    balance: balanceJson,
+    display: displayJson,
+    layout: layoutJson,
+    features: featuresJson,
+  });
+}

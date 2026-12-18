@@ -1,0 +1,8 @@
+{
+  "basketSlots": 5,
+  "coinsPerWin": { "normal": 20, "hard": 40, "superHard": 60 },
+  "lives": { "max": 5, "refillMinutes": 30, "refillAllCoins": 900, "adLivesPerDay": 5 },
+  "continueCoins": [900, 1900, 2900],
+  "adsFreeLevels": 15,
+  "adsFreeMinutes": 10
+}
