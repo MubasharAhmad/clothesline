@@ -11,6 +11,7 @@ const scenes = [
   { name: 'home', scene: 'Home', query: '' },
   { name: 'gameplay-demo', scene: 'LayoutDemo', query: '&demo=layout' },
 ] as const;
+const screenshotTimeout = 90_000;
 
 function deviceFor(projectName: string): MatrixDevice {
   const device = deviceMatrix.find((entry) => entry.id === projectName);
@@ -42,7 +43,8 @@ for (const entry of scenes) {
     expect(report.texts.length).toBeGreaterThan(0);
     expect(checkLayoutReport(report)).toEqual([]);
 
-    await expect(page).toHaveScreenshot(`${entry.name}.png`);
+    // Taking two matching 4K pictures with software WebGL can take most of a minute.
+    await expect(page).toHaveScreenshot(`${entry.name}.png`, { timeout: screenshotTimeout });
   });
 }
 

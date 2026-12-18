@@ -76,6 +76,7 @@ export class LayoutDemoScene extends BaseScene {
       { size: sampleSize, colour: sampleColour, bold: true },
       config.layout.text,
     );
+    sample.object.setName('sampleText');
     this.sample = sample;
     setTestHook('layoutDemo', {
       spec: () => this.layout,
@@ -157,8 +158,12 @@ export class LayoutDemoScene extends BaseScene {
         fontSize: `${String(labelSize)}px`,
         color: '#023047',
       });
+      text.setName(`label:${name}`);
       this.labels.set(name, text);
     }
+    // A narrow region (the compact booster strip) gets a smaller label, never one past its edge.
+    const room = Math.max(1, area.w - 2 * labelInset);
+    text.setScale(Math.min(1, room / Math.max(1, text.width)));
     text.setResolution(this.renderScale).setPosition(area.x + labelInset, area.y + labelInset);
   }
 }
