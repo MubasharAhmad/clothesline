@@ -19,8 +19,10 @@ export const balanceSchema = obj({
     adLivesPerDay: px,
   }),
   continueCoins: list(px, 1),
+  continueExtraSlots: num({ min: 1, max: 10, integer: true }),
   adsFreeLevels: px,
   adsFreeMinutes: num({ min: 0 }),
+  threeStarBasketMax: num({ min: 0, integer: true }),
 });
 
 // RESPONSIVE.md sections 2 and 3.

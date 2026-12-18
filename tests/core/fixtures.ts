@@ -1,5 +1,6 @@
 // Shared test levels and helpers for core tests.
-import { type LevelData, loadLevel } from '@core/index';
+import { loadConfig } from '@config/index';
+import { type GameRules, type LevelData, loadLevel } from '@core/index';
 import basicJson from '../../levels/test/basic.json';
 import queueJson from '../../levels/test/queue.json';
 
@@ -20,3 +21,9 @@ export function level(
   change?.(raw);
   return loadLevel(raw);
 }
+
+/** Rule numbers from the real balance config. */
+export const rules: GameRules = {
+  continueExtraSlots: loadConfig().balance.continueExtraSlots,
+  threeStarBasketMax: loadConfig().balance.threeStarBasketMax,
+};

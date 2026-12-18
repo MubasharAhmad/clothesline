@@ -1,7 +1,7 @@
 // Domain events the core emits after each action. Views listen and animate;
 // the core never waits for them (FEATURES 25.2).
 
-import type { Colour, GameStats, LossReason } from './types';
+import type { Colour, GameStats, LossReason, Stars } from './types';
 
 /** Something that happened in the game, in the order it happened. */
 export type GameEvent =
@@ -22,7 +22,7 @@ export type GameEvent =
   /** The basket has one free slot left. */
   | { type: 'basketWarning'; used: number; slots: number }
   /** Every item is hung and every line has dried (FEATURES 4.6). */
-  | { type: 'levelWon'; stats: GameStats }
+  | { type: 'levelWon'; stars: Stars; stats: GameStats }
   /** The basket filled up, or nothing can be tapped and the level is not won. */
   | { type: 'levelLost'; reason: LossReason };
 

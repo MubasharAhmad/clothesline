@@ -1,9 +1,9 @@
-// Win and lose rules (FEATURES 4.6).
+// Win and lose rules (FEATURES 4.6) and stars (FEATURES 6.3).
 
 import { isBasketFull } from './basket';
 import type { GameEvent } from './events';
 import { allLinesDone } from './lines';
-import type { GameState, LossReason } from './types';
+import type { GameRules, GameState, GameStats, LossReason, Stars } from './types';
 
 /** Won when the pile and basket are empty and every line that held clothes has dried. */
 export function isWon(state: GameState): boolean {
@@ -21,12 +21,26 @@ export function findLoss(state: GameState): LossReason | null {
   return null;
 }
 
+/** 1 star for a win, 2 without a continue, 3 without a continue and a small basket peak (FEATURES 6.3). */
+export function starsFor(stats: GameStats, rules: GameRules): Stars {
+  if (stats.continuesUsed > 0) return 1;
+  return stats.basketPeak <= rules.threeStarBasketMax ? 3 : 2;
+}
+
+/** The result of a won level, or null while it is not won. */
+export function levelResult(state: GameState): { stars: Stars; stats: GameStats } | null {
+  if (state.status !== 'won') return null;
+  return { stars: starsFor(state.stats, state.rules), stats: { ...state.stats } };
+}
+
 /** Ends the level if it is won or lost: sets the status and returns the event. Changes the state. */
 export function settleEnd(state: GameState): GameEvent[] {
   if (state.status !== 'playing') return [];
   if (isWon(state)) {
     state.status = 'won';
-    return [{ type: 'levelWon', stats: { ...state.stats } }];
+    return [
+      { type: 'levelWon', stars: starsFor(state.stats, state.rules), stats: { ...state.stats } },
+    ];
   }
   const reason = findLoss(state);
   if (reason === null) return [];

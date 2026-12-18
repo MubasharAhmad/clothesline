@@ -6,7 +6,7 @@ import { TapItemCommand } from './commands';
 import type { GameEvent } from './events';
 import { nextLinesPreview } from './lines';
 import { createGameState } from './state';
-import type { Colour, GameState, LevelData } from './types';
+import type { Colour, GameRules, GameState, LevelData } from './types';
 
 /** Called once for every event, in order. */
 export type GameListener = (event: GameEvent) => void;
@@ -20,8 +20,8 @@ export class Game {
   }
 
   /** A new game at the start of a level. */
-  static start(level: LevelData, seed: number): Game {
-    return new Game(createGameState(level, seed));
+  static start(level: LevelData, seed: number, rules: GameRules): Game {
+    return new Game(createGameState(level, seed, rules));
   }
 
   /** The current state. Read it, never change it: every change goes through a command. */
@@ -42,6 +42,11 @@ export class Game {
     this.current = result.state;
     this.emit(result.events);
     return result.events;
+  }
+
+  /** Adds play time reported by the game layer, while the level is being played. */
+  addTime(ms: number): void {
+    if (this.current.status === 'playing' && ms > 0) this.current.stats.elapsedMs += ms;
   }
 
   /** Ids of the pile items that can be tapped now. */

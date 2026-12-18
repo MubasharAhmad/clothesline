@@ -27,6 +27,7 @@ describe('core types', () => {
       seed: 1,
       rngState: 1,
       board: { width: 10, height: 10 },
+      rules: { continueExtraSlots: 2, threeStarBasketMax: 3 },
       pile: [item],
       lines: {
         active: [{ id: 'line-0', colour: 'red', pegs: 3, filled: [] }, null],

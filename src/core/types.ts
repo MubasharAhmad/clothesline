@@ -153,6 +153,17 @@ export interface GameStats {
   elapsedMs: number;
 }
 
+/** Rule numbers from balance config (FEATURES 6.2, 6.3), kept in the state so saves and replays use the same ones. */
+export interface GameRules {
+  /** Basket slots a continue adds. */
+  continueExtraSlots: number;
+  /** Most items the basket may ever hold for 3 stars. */
+  threeStarBasketMax: number;
+}
+
+/** Stars for a won level (FEATURES 6.3). */
+export type Stars = 1 | 2 | 3;
+
 /** Whether the level is still being played. */
 export type GameStatus = 'playing' | 'won' | 'lost';
 
@@ -167,6 +178,7 @@ export interface GameState {
   /** Current state of the seeded random generator (see random.ts). */
   rngState: number;
   board: BoardSize;
+  rules: GameRules;
   /** Items still on the pile. */
   pile: Item[];
   lines: LineState;

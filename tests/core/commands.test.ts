@@ -2,7 +2,7 @@ import { TapItemCommand } from '@core/commands';
 import { createGameState } from '@core/state';
 import type { GameState } from '@core/types';
 import { describe, expect, it } from 'vitest';
-import { level } from './fixtures';
+import { level, rules } from './fixtures';
 
 /** Taps items in order, returning the final state and every event. */
 function play(
@@ -26,7 +26,7 @@ function play(
 const start = (
   name: 'basic' | 'queue',
   change?: (raw: Record<string, unknown>) => void,
-): GameState => createGameState(level(name, change), 1);
+): GameState => createGameState(level(name, change), 1, rules);
 
 describe('TapItemCommand: to a line', () => {
   it('hangs an uncovered item on its line and leaves the old state untouched', () => {

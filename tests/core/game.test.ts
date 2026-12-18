@@ -1,6 +1,6 @@
 import { Game, type GameEvent, loadLevel } from '@core/index';
 import { describe, expect, it } from 'vitest';
-import { level } from './fixtures';
+import { level, rules } from './fixtures';
 
 function playAll(game: Game, ids: string[]): GameEvent[] {
   const events: GameEvent[] = [];
@@ -18,7 +18,7 @@ const moved = (itemId: string, lineId: string, slot: number): GameEvent => ({
 
 describe('Game: scripted wins', () => {
   it('plays the basic test level to a win', () => {
-    const game = Game.start(level('basic'), 1);
+    const game = Game.start(level('basic'), 1, rules);
     const events = playAll(game, ['r3', 'b3', 'b2', 'b1', 'r1', 'r2']);
     expect(events).toEqual([
       moved('r3', 'line-0', 0),
@@ -31,6 +31,7 @@ describe('Game: scripted wins', () => {
       { type: 'lineDried', lineId: 'line-0', slot: 0 },
       {
         type: 'levelWon',
+        stars: 3,
         stats: { moves: 6, basketPeak: 0, continuesUsed: 0, undosUsed: 0, elapsedMs: 0 },
       },
     ]);
@@ -38,7 +39,7 @@ describe('Game: scripted wins', () => {
   });
 
   it('plays the queue test level to a win through the basket, reveals and the line queue', () => {
-    const game = Game.start(level('queue'), 1);
+    const game = Game.start(level('queue'), 1, rules);
     const events = playAll(game, [
       'g1',
       'g2',
@@ -78,6 +79,7 @@ describe('Game: scripted wins', () => {
       { type: 'lineDried', lineId: 'line-3', slot: 0 },
       {
         type: 'levelWon',
+        stars: 3,
         stats: { moves: 12, basketPeak: 2, continuesUsed: 0, undosUsed: 0, elapsedMs: 0 },
       },
     ]);
@@ -89,6 +91,7 @@ describe('Game: scripted losses', () => {
     const game = Game.start(
       level('queue', (raw) => (raw.basketSlots = 3)),
       1,
+      rules,
     );
     const events = playAll(game, ['g1', 'g2', 'g3']);
     expect(events).toEqual([
@@ -122,7 +125,7 @@ describe('Game: scripted losses', () => {
         { id: 'pairB', kind: 'sock', colour: 'red', x: 6, y: 0, w: 2, h: 2, layer: 0, pegs: 2 },
       ],
     });
-    const game = Game.start(stuck, 1);
+    const game = Game.start(stuck, 1, rules);
     const events = playAll(game, ['r1', 'r2', 'pairA', 'pairB']);
     expect(events.slice(-2)).toEqual([
       { type: 'itemToBasket', itemId: 'pairB', basketSlot: 0 },
@@ -134,13 +137,13 @@ describe('Game: scripted losses', () => {
 
 describe('Game: queries and listeners', () => {
   it('lists tappable items and the next line colours', () => {
-    const game = Game.start(level('queue'), 1);
+    const game = Game.start(level('queue'), 1, rules);
     expect(game.tappableIds().sort()).toEqual(['b3', 'g1', 'g2', 'g3', 'r3', 'r4', 'r5', 'r6']);
     expect(game.nextLines(2)).toEqual(['green', 'red']);
   });
 
   it('stops calling a listener after it unsubscribes', () => {
-    const game = Game.start(level('basic'), 1);
+    const game = Game.start(level('basic'), 1, rules);
     const seen: GameEvent[] = [];
     const stop = game.on((event) => seen.push(event));
     game.tap('r3');
@@ -150,7 +153,7 @@ describe('Game: queries and listeners', () => {
   });
 
   it('returns the events of a blocked tap and changes nothing', () => {
-    const game = Game.start(level('basic'), 1);
+    const game = Game.start(level('basic'), 1, rules);
     const before = game.state;
     expect(game.tap('r1')).toEqual([{ type: 'itemBlocked', itemId: 'r1' }]);
     expect(game.state).toBe(before);
