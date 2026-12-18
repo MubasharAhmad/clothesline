@@ -41,7 +41,7 @@ These do not block the early phases. Each one is needed by the phase shown. Reco
 ## Progress checklist
 
 - [x] Phase 0: Project setup and tooling
-- [ ] Phase 1: Core rules engine (no graphics)
+- [x] Phase 1: Core rules engine (no graphics)
 - [ ] Phase 2: Responsive display foundation
 - [ ] Phase 3: First playable level
 - [ ] Phase 4: Game feel and sound basics
