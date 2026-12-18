@@ -96,7 +96,7 @@ Launch on web = Phases 0 to 19. Launch on mobile = Phases 20 to 22. Phases 23 an
 **Depends on:** Phase 0.
 **FEATURES:** 4, 5.1, 6, 7.1, 25.2.
 
-- [ ] **1.1 Data types.** `Colour`, `ItemKind`, `Item` (id, kind, colour, position and size in board units, layer, faceDown, special data), `Line` (id, colour, pegs, filled), `LevelData`, `GameState`. Files: `src/core/types.ts`. Done when: types compile and are documented with short comments.
+- [x] **1.1 Data types.** `Colour`, `ItemKind`, `Item` (id, kind, colour, position and size in board units, layer, faceDown, special data), `Line` (id, colour, pegs, filled), `LevelData`, `GameState`. Files: `src/core/types.ts`. Done when: types compile and are documented with short comments.
 - [ ] **1.2 Seeded random.** A small seeded PRNG (for example mulberry32) used everywhere randomness is needed. Files: `src/core/random.ts`. Done when: same seed gives the same sequence in tests.
 - [ ] **1.3 Level schema and loader.** JSON schema for a level (FEATURES 7.1) with a version number. `loadLevel(json)` validates and returns `LevelData`, with clear errors. Includes the balance rule (items per colour, counting 2-peg pieces as 2, equal the total pegs of that colour's lines). Files: `src/core/level.ts`, `levels/schema.json`, `levels/test/*.json`. Done when: valid sample levels load; tests cover each kind of invalid file.
 - [ ] **1.4 Pile and cover checks.** `isCovered(item)` using layers and rectangle overlap in board units; `tappableItems(state)`. Files: `src/core/board.ts`. Done when: tests cover single cover, multiple covers, uncovering several items at once.
