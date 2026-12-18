@@ -4,28 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#8ecae6" />
-    <title>Clothesline</title>
     <style>
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100vh;
-        height: 100dvh;
-        overflow: hidden;
-        overscroll-behavior: none;
+      /* Before styles.css loads: the world colour, so the first paint is not white. */
+      html {
         background: #8ecae6;
       }
-      #game {
-        position: fixed;
-        inset: 0;
-      }
-      #game canvas {
-        display: block;
-        touch-action: none;
-      }
     </style>
+    <title>Clothesline</title>
   </head>
   <body>
     <div id="game"></div>

@@ -1,3 +1,4 @@
+import './styles.css';
 import displayConfig from '@config/display.json';
 import { GridTestScene } from '@game/debug/GridTestScene';
 import { enableTestHooks, setTestHook } from '@game/debug/testHooks';
@@ -19,6 +20,7 @@ if (parent === null) {
 }
 const container = parent;
 const flags = parseUrlFlags(window.location.search);
+document.documentElement.style.setProperty('--world-background', displayConfig.backgroundColour);
 if (flags.test) enableTestHooks();
 
 function measure(): DisplaySize {
@@ -39,6 +41,8 @@ const game = new Game({
   type: AUTO,
   parent: container,
   backgroundColor: displayConfig.backgroundColour,
+  // No browser context menu on the canvas only (RESPONSIVE.md section 7).
+  disableContextMenu: true,
   scale: {
     mode: Scale.NONE,
     width: firstBacking.width,

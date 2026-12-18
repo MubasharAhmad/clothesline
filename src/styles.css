@@ -1,0 +1,30 @@
+/* Page setup for every screen size (RESPONSIVE.md section 3.1). */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh; /* fallback for browsers without dvh */
+  height: 100dvh; /* follows the mobile address bar as it shows and hides */
+  overflow: hidden;
+  overscroll-behavior: none; /* no pull-to-refresh or scroll bounce */
+  /* World background colour, so no white shows while loading or resizing. */
+  background: var(--world-background, #8ecae6);
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+}
+
+#game canvas {
+  display: block;
+  /* The canvas handles every touch: no scroll, pinch zoom or double-tap zoom on it.
+     Zoom is not blocked anywhere else on the page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
