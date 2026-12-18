@@ -11,6 +11,17 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "skipLibCheck": true,
+    "paths": {
+      "@core/*": ["./src/core/*"],
+      "@layout/*": ["./src/layout/*"],
+      "@platform/*": ["./src/platform/*"],
+      "@game/*": ["./src/game/*"],
+      "@ui/*": ["./src/ui/*"],
+      "@meta/*": ["./src/meta/*"],
+      "@services/*": ["./src/services/*"],
+      "@config/*": ["./src/config/*"],
+      "@i18n/*": ["./src/i18n/*"]
+    },
 
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -22,5 +33,5 @@
     "noUnusedParameters": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "tests", "vite.config.ts"]
 }

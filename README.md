@@ -21,7 +21,7 @@ A calm, colourful sort puzzle about laundry day. Tap clothes from a messy pile a
 
 ## Status
 
-Step 0.1 done: the project builds and shows an empty full-window canvas. Next step: 0.2 in [docs/PLAN.md](docs/PLAN.md).
+Steps 0.1 and 0.2 done: the project builds, shows an empty full-window canvas, and has its folder structure and path aliases. Next step: 0.3 in [docs/PLAN.md](docs/PLAN.md).
 
 ## Run it
 

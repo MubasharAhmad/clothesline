@@ -47,3 +47,9 @@ Date: 2026-12-18 · Status: decided
 Choice: Pin TypeScript 6.0.3. Phaser 4.3.0 and Vite 8.4.4 are the current releases and are pinned too.
 Why: PLAN step 0.1 asks for the newest TypeScript the lint tools support. npm's latest is 7.1.2, but typescript-eslint 8.76.0 supports only TypeScript below 6.1.0.
 Revisit if: typescript-eslint adds TypeScript 7 support.
+
+## D7: Path aliases defined once, in tsconfig.json
+Date: 2026-12-18 · Status: decided
+Choice: Aliases (`@core/*`, `@game/*` and the other `src/` folders) are listed only in `tsconfig.json` `paths`. Vite reads them with its built-in `resolve.tsconfigPaths` option, so no plugin or extra dependency is needed. Each aliased folder has an `index.ts` entry, empty for now, and `tests/aliases.ts` imports every alias so a broken one fails the type check.
+Why: One list can't drift out of sync, and Vite 8 supports this natively.
+Revisit if: Vitest or another tool fails to resolve the aliases; then add a matching list in its config.
