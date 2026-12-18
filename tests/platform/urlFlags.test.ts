@@ -27,4 +27,11 @@ describe('parseUrlFlags', () => {
       largeText: true,
     });
   });
+
+  it('reads a test debounce only in test mode', () => {
+    expect(parseUrlFlags('?test&debounce=1500')).toEqual({ test: true, debounceMs: 1500 });
+    expect(parseUrlFlags('?debounce=1500')).toEqual({ test: false });
+    expect(parseUrlFlags('?test&debounce=-1')).toEqual({ test: true });
+    expect(parseUrlFlags('?test&debounce=9999')).toEqual({ test: true });
+  });
 });

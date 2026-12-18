@@ -2,6 +2,10 @@ import { expect, type Page, test } from '@playwright/test';
 import { callHook } from './hooks.ts';
 
 // Step 2.4: one viewportChanged per resize, after the changes settle, with the right values.
+// The CI browser draws in software and each emulated resize takes 100 to 500 ms, longer
+// than the real 100 ms debounce, so this test runs with a longer debounce (`?debounce=`).
+// The debounce itself is unit tested with fake timers in tests/platform/viewport.test.ts.
+const testDebounceMs = 1500;
 
 interface ViewportEvent {
   cssWidth: number;
@@ -15,7 +19,7 @@ async function events(page: Page): Promise<ViewportEvent[]> {
 }
 
 test('a resize sends one viewportChanged with the new size', async ({ page }) => {
-  await page.goto('/?test&insets=10,0,20,0');
+  await page.goto(`/?test&insets=10,0,20,0&debounce=${String(testDebounceMs)}`);
   await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
   const start = (await events(page)).length;
   const scale = await page.evaluate(() => window.devicePixelRatio);
@@ -36,7 +40,8 @@ test('a resize sends one viewportChanged with the new size', async ({ page }) =>
     await page.setViewportSize({ width, height: 500 });
     await page.waitForTimeout(20);
   }
-  await page.waitForTimeout(500);
+  await expect.poll(async () => (await events(page)).length).toBe(start + 2);
+  await page.waitForTimeout(testDebounceMs);
   const after = await events(page);
   expect(after).toHaveLength(start + 2);
   expect(after.at(-1)?.cssWidth).toBe(760);

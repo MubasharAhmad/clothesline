@@ -29,7 +29,11 @@ const source = browserViewportSource({
   ...(flags.scale === undefined ? {} : { forcedScale: flags.scale }),
   ...(flags.insets === undefined ? {} : { forcedInsets: flags.insets }),
 });
-const watcher = new ViewportWatcher(source, browserTimers, displayConfig.resizeDebounceMs);
+const watcher = new ViewportWatcher(
+  source,
+  browserTimers,
+  flags.debounceMs ?? displayConfig.resizeDebounceMs,
+);
 const firstBacking = backingSize(watcher.current);
 
 // NONE: we size the canvas ourselves (decision D4): backing store in device

@@ -12,6 +12,12 @@ export interface UrlFlags {
   insets?: Insets;
   /** `?test`: exposes the read-only test hooks on `window.__clothesline`. */
   test: boolean;
+  /**
+   * `?debounce=<ms>`: resize debounce for browser tests, honoured only with `?test`.
+   * The CI browser draws in software, so each emulated resize takes longer than the
+   * real 100 ms debounce; the burst test needs a longer wait to stay meaningful.
+   */
+  debounceMs?: number;
   /** `?lefthanded`: lays screens out mirrored until the settings screen exists (Phase 12). */
   leftHanded?: true;
   /** `?largetext`: turns on large text until the settings screen exists (Phase 12). */
@@ -20,6 +26,7 @@ export interface UrlFlags {
 
 const minForcedScale = 0.5;
 const maxForcedScale = 4;
+const maxDebounceMs = 5000;
 
 function readScale(raw: string | null): number | undefined {
   if (raw === null) return undefined;
@@ -39,6 +46,9 @@ export function parseUrlFlags(search: string): UrlFlags {
   if (parsedInsets !== undefined) flags.insets = parsedInsets;
   const demo = params.get('demo');
   if (demo !== null && /^[a-z-]+$/.test(demo)) flags.demo = demo;
+  const debounce = Number(params.get('debounce') ?? Number.NaN);
+  if (flags.test && Number.isInteger(debounce) && debounce >= 0 && debounce <= maxDebounceMs)
+    flags.debounceMs = debounce;
   if (params.has('lefthanded')) flags.leftHanded = true;
   if (params.has('largetext')) flags.largeText = true;
   return flags;

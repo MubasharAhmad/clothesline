@@ -37,7 +37,7 @@ export const displaySchema = obj({
     titleGap: px,
     loadingBar: obj({ width: px, height: px, colour: hexColour, trackColour: hexColour }),
   }),
-  // Placeholder "cover" background art in art units (RESPONSIVE.md section 5).
+  // Placeholder "cover" background art in art units (RESPONSIVE.md section 4).
   background: obj({
     width: num({ min: 1 }),
     height: num({ min: 1 }),
