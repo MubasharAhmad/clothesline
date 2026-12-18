@@ -27,7 +27,6 @@ jobs:
 
   browser:
     name: Browser tests (device matrix)
-    needs: checks
     runs-on: ubuntu-latest
     permissions:
       # Only to push screenshots to the ci-screenshots branch (D9).
