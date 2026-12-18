@@ -8,6 +8,9 @@ export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results',
   forbidOnly: inCi,
+  // Software WebGL on CI is slow at 4K (a 7680 × 4320 canvas), so allow time to boot.
+  timeout: 60_000,
+  expect: { timeout: 20_000 },
   retries: inCi ? 1 : 0,
   reporter: inCi ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
