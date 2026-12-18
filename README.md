@@ -11,11 +11,14 @@ A calm, colourful sort puzzle about laundry day. Tap clothes from a messy pile a
 
 | File | What it covers |
 | --- | --- |
+| [AGENTS.md](AGENTS.md) | How AI coding agents (and people) work on this repo: stack, commands, folders, rules |
+| [docs/PLAN.md](docs/PLAN.md) | Step-by-step development plan: 25 phases from setup to store release and live updates |
+| [docs/RESPONSIVE.md](docs/RESPONSIVE.md) | Screen size rules: every phone, tablet and desktop size, safe areas and high-density screens |
 | [docs/FEATURES.md](docs/FEATURES.md) | The full game design: concept, rules, level design, progression, boosters, events, economy, UI, art, audio, accessibility, analytics and tech notes |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Technical and product decisions and open questions |
+| [docs/PROGRESS.md](docs/PROGRESS.md) | One line per finished plan step |
 | [docs/README.md](docs/README.md) | Index of the docs folder and how the docs are kept |
-
-The development plan will be added to `docs/` later, once the design is agreed.
 
 ## Status
 
-Design stage. No game code yet.
+Planning done. No game code yet. Next step: Phase 0, step 0.1 in [docs/PLAN.md](docs/PLAN.md).

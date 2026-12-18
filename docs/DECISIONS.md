@@ -1,0 +1,43 @@
+# Clothesline: Decisions Log
+
+Technical and product choices, newest at the bottom. Each entry says what was chosen, why, and what would make us revisit it. Agents add an entry whenever a step makes a real choice (a library, an approach, a changed number) and Mubashar answers the open questions in `PLAN.md` here.
+
+Format:
+
+```
+## D<number>: <title>
+Date: YYYY-MM-DD · Status: decided | open | replaced by D<n>
+Choice: ...
+Why: ...
+Revisit if: ...
+```
+
+---
+
+## D1: Build the web game first with Phaser 4, TypeScript and Vite
+Date: 2026-12-18 · Status: decided
+Choice: Phaser 4 (latest stable at project start), TypeScript strict, Vite, Vitest, Playwright.
+Why: Mubashar asked for a Phaser build first. TypeScript and pure-rule modules keep the code testable and reusable for the mobile port.
+Revisit if: Phaser 4 blocks a needed feature or performance target.
+
+## D2: Plan for a Capacitor wrap as the default mobile route
+Date: 2026-12-18 · Status: decided (final route confirmed at Phase 20.1, see Q6 in PLAN.md)
+Choice: Keep services behind interfaces and the rules free of browser APIs so the web build can be wrapped with Capacitor (FEATURES 26.1 Option A).
+Why: One codebase, all levels and rules reused, fastest path to the stores.
+Revisit if: the Phase 20.1 performance gate fails on low-end Android.
+
+## D3: Responsive layout instead of a fixed 1080 × 1920 canvas
+Date: 2026-12-18 · Status: decided
+Choice: A pure layout engine in CSS px with three modes (portrait, landscape-frame, landscape-compact), safe area insets, and a render scale based on device pixel ratio. Replaces the "FIT 1080 × 1920" note in the first draft of FEATURES 25.1. Full rules in `docs/RESPONSIVE.md`.
+Why: Mubashar asked that the game work on every screen size. A fixed FIT canvas leaves bars on many screens, makes items too small on phones turned sideways, and can't respect notches.
+Revisit if: the Phase 2.1 spike shows a simpler setup meets every RESPONSIVE.md check.
+
+## D4: Phaser scale and render-scale setup
+Date: (Phase 2.1) · Status: open
+Choice: to be recorded by step 2.1.
+
+## D5: Orientation policy in the mobile app
+Date: 2026-12-18 · Status: decided (confirm at Phase 20.5)
+Choice: Phones locked to portrait in the app; tablets and web allow both orientations, so landscape layouts are always built and tested.
+Why: The game is designed for one-hand portrait play; tablets and desktop windows are often landscape.
+Revisit if: playtests show players want landscape on phones.

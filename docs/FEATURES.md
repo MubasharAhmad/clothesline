@@ -1,6 +1,6 @@
 # Clothesline: Game Design and Features
 
-Version: draft v1 (2026-12-18)
+Version: draft v1.1 (2026-12-18)
 Scope: the complete game, from the first playable level to live events and the mobile release.
 
 Release tags used below:
@@ -561,7 +561,7 @@ Home → Shop / Daily reward / Events / Missions / Settings
 - Touch targets at least 48 × 48 dp.
 - The play button is the biggest and brightest element on the home screen.
 - Popups never stack more than one deep; queued popups (daily reward, event news) show one at a time when returning to home.
-- The screen adapts to tall and wide phones and to tablets, and on web to desktop windows (a centered portrait frame with a decorated side background).
+- The screen adapts to every screen size: tall and wide phones in portrait, phones turned sideways (a two-column compact layout), tablets in both orientations, and desktop windows (a centered portrait frame with a decorated side background). Rules in [RESPONSIVE.md](RESPONSIVE.md).
 
 ---
 
@@ -735,7 +735,7 @@ These are starting targets based on what similar puzzle games report; tune once 
 
 - **Engine:** Phaser (latest stable release at project start) with **TypeScript**.
 - **Build tool:** Vite.
-- **Target:** modern mobile and desktop browsers; portrait canvas scaled with Phaser's scale manager (FIT, centered), base resolution 1080 × 1920.
+- **Target:** modern mobile and desktop browsers on every screen size (phones in both orientations, foldables, tablets, desktop and ultrawide), using a responsive layout engine, safe area insets and a render scale based on pixel density. Full rules in [RESPONSIVE.md](RESPONSIVE.md); this replaces the earlier fixed 1080 × 1920 FIT canvas (see DECISIONS.md D3).
 - **Renderer:** WebGL with Canvas fallback.
 
 ### 25.2 Architecture [Launch]
