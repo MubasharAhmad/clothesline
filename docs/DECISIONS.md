@@ -77,3 +77,9 @@ Date: 2026-12-18 · Status: decided
 Choice: Level files (`levels/schema.json`, checked by `loadLevel` in `src/core/level.ts`) give a `board` size in board units, item rectangles (`x`, `y`, `w`, `h`, top-left origin, y down) with a `layer`, all lines in queue order with `activeLines` saying how many start on screen, and `basketSlots` in the file (FEATURES 7.1 lists basket size as a level setting). Optional item fields: `faceDown` (default false), `pegs` (1 or 2, default 1), `special` (rejected until Phase 6 adds a piece). Face-down colours are fixed in the file (FEATURES 7.2 allows that). The core has its own small checker (`src/core/check.ts`), close to `src/config/schema.ts`, because the core may not import from outside `src/core`. A test keeps `schema.json` and the loader's fields and lists the same.
 Why: Board units keep levels independent of screen size (RESPONSIVE.md); fixed face-down colours keep levels deterministic for the solver.
 Revisit if: the two checkers drift; then point `src/config` at `src/core/check.ts`.
+
+## D12: Which line an item goes to when two lines share a colour
+Date: 2026-12-18 · Status: decided
+Choice: FEATURES 4.4 says the item goes to "an active line of that colour" with a free peg. When more than one fits, it goes to the one with the fewest free pegs (closest to drying), then the leftmost. Line slots keep their place on screen: a dried line's slot takes the next queued line, or stays empty when the queue is empty.
+Why: Filling the nearly full line dries it sooner, which is what a player would choose. Fixed slots keep the view calm.
+Revisit if: playtests show players expect the leftmost line, or a booster needs players to pick the line.
