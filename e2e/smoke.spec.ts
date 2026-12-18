@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('the game canvas fills the viewport', async ({ page }, testInfo) => {
+test('boots to Home and the canvas fills the viewport', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -10,8 +10,10 @@ test('the game canvas fills the viewport', async ({ page }, testInfo) => {
   await page.goto('/');
   const canvas = page.locator('#game canvas');
   await expect(canvas).toBeVisible();
-  // Give Phaser a few frames to size and draw.
-  await page.waitForTimeout(500);
+  // Boot, Preload and Home have run (step 0.9).
+  await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
+  // Give Phaser a few frames to draw.
+  await page.waitForTimeout(300);
 
   const viewport = page.viewportSize();
   expect(viewport).not.toBeNull();

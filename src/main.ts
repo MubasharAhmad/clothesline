@@ -1,7 +1,6 @@
+import displayConfig from '@config/display.json';
+import { BootScene, HomeScene, PreloadScene } from '@game/scenes/index';
 import { AUTO, Game, Scale } from 'phaser';
-
-// Placeholder sky colour until display.json arrives in step 0.8.
-const backgroundColour = '#8ecae6';
 
 const parent = document.getElementById('game');
 if (parent === null) {
@@ -13,10 +12,12 @@ if (parent === null) {
 new Game({
   type: AUTO,
   parent,
-  backgroundColor: backgroundColour,
+  // Read raw here only for the first frame's colour; BootScene checks the whole config.
+  backgroundColor: displayConfig.backgroundColour,
   scale: {
     mode: Scale.RESIZE,
     width: '100%',
     height: '100%',
   },
+  scene: [BootScene, PreloadScene, HomeScene],
 });

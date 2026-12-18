@@ -28,6 +28,12 @@ export const displaySchema = obj({
   maxRenderScale: num({ min: 1, max: 4 }),
   backgroundColour: hexColour,
   minViewport: obj({ width: px, height: px }),
+  ui: obj({
+    textColour: hexColour,
+    titleFontSize: num({ min: 8, integer: true }),
+    titleGap: px,
+    loadingBar: obj({ width: px, height: px, colour: hexColour, trackColour: hexColour }),
+  }),
 });
 
 const region = obj({ share });

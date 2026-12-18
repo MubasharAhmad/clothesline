@@ -1,5 +1,11 @@
 {
   "maxRenderScale": 2,
   "backgroundColour": "#8ecae6",
-  "minViewport": { "width": 320, "height": 480 }
+  "minViewport": { "width": 320, "height": 480 },
+  "ui": {
+    "textColour": "#023047",
+    "titleFontSize": 48,
+    "titleGap": 24,
+    "loadingBar": { "width": 240, "height": 12, "colour": "#ffffff", "trackColour": "#219ebc" }
+  }
 }
