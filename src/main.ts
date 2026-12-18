@@ -2,6 +2,7 @@ import './styles.css';
 import displayConfig from '@config/display.json';
 import { GridTestScene } from '@game/debug/GridTestScene';
 import { LayoutDemoScene } from '@game/debug/LayoutDemoScene';
+import { LayoutOverlayScene } from '@game/debug/LayoutOverlay';
 import { enableTestHooks, setTestHook } from '@game/debug/testHooks';
 import { urlFlagsKey } from '@game/gameRegistry';
 import { BootScene, HomeScene, PreloadScene } from '@game/scenes/index';
@@ -49,7 +50,7 @@ const game = new Game({
     width: firstBacking.width,
     height: firstBacking.height,
   },
-  scene: [BootScene, PreloadScene, HomeScene, GridTestScene, LayoutDemoScene],
+  scene: [BootScene, PreloadScene, HomeScene, GridTestScene, LayoutDemoScene, LayoutOverlayScene],
 });
 game.registry.set(urlFlagsKey, flags);
 

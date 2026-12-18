@@ -18,6 +18,8 @@ export interface UrlFlags {
    * real 100 ms debounce; the burst test needs a longer wait to stay meaningful.
    */
   debounceMs?: number;
+  /** `?debug=layout`: turns on a debug overlay. */
+  debug?: string;
   /** `?lefthanded`: lays screens out mirrored until the settings screen exists (Phase 12). */
   leftHanded?: true;
   /** `?largetext`: turns on large text until the settings screen exists (Phase 12). */
@@ -49,6 +51,8 @@ export function parseUrlFlags(search: string): UrlFlags {
   const debounce = Number(params.get('debounce') ?? Number.NaN);
   if (flags.test && Number.isInteger(debounce) && debounce >= 0 && debounce <= maxDebounceMs)
     flags.debounceMs = debounce;
+  const debug = params.get('debug');
+  if (debug !== null && /^[a-z-]+$/.test(debug)) flags.debug = debug;
   if (params.has('lefthanded')) flags.leftHanded = true;
   if (params.has('largetext')) flags.largeText = true;
   return flags;

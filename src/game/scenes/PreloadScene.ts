@@ -40,7 +40,9 @@ export class PreloadScene extends Scene {
   }
 
   create(): void {
-    const demo = getUrlFlags(this).demo;
+    const flags = getUrlFlags(this);
+    if (flags.debug === 'layout') this.scene.launch(SceneKey.LayoutOverlay);
+    const demo = flags.demo;
     const demoScene = demo === undefined ? undefined : demoScenes[demo];
     this.scene.start(demoScene ?? SceneKey.Home);
   }

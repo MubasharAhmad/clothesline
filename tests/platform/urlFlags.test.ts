@@ -28,6 +28,11 @@ describe('parseUrlFlags', () => {
     });
   });
 
+  it('reads a debug overlay name and ignores a bad one', () => {
+    expect(parseUrlFlags('?debug=layout')).toEqual({ test: false, debug: 'layout' });
+    expect(parseUrlFlags('?debug=<x>')).toEqual({ test: false });
+  });
+
   it('reads a test debounce only in test mode', () => {
     expect(parseUrlFlags('?test&debounce=1500')).toEqual({ test: true, debounceMs: 1500 });
     expect(parseUrlFlags('?debounce=1500')).toEqual({ test: false });
