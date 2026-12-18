@@ -24,7 +24,11 @@ export type GameEvent =
   /** Every item is hung and every line has dried (FEATURES 4.6). */
   | { type: 'levelWon'; stars: Stars; stats: GameStats }
   /** The basket filled up, or nothing can be tapped and the level is not won. */
-  | { type: 'levelLost'; reason: LossReason };
+  | { type: 'levelLost'; reason: LossReason }
+  /** The last move was taken back; the state is as it was before it (views redraw from the state). */
+  | { type: 'moveUndone'; itemId: string }
+  /** After a basket loss: the losing move was taken back and the basket grew (FEATURES 6.2). */
+  | { type: 'continued'; basketSlots: number };
 
 /** The name of one kind of event. */
 export type GameEventType = GameEvent['type'];
