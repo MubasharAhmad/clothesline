@@ -6,6 +6,12 @@
     "width": 320,
     "height": 480
   },
+  "performance": {
+    "slowFrameMs": 20,
+    "slowForMs": 3000,
+    "pauseFrameMs": 250,
+    "scaleSteps": [3, 2, 1.5, 1]
+  },
   "ui": {
     "textColour": "#023047",
     "titleFontSize": 48,

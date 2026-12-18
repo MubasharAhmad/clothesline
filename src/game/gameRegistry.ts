@@ -28,3 +28,12 @@ export function getUrlFlags(scene: Scene): UrlFlags {
 }
 
 export const urlFlagsKey = flagsKey;
+
+/** Registry key for the render scale the frame-time monitor chose; the save (a later phase) stores it. */
+export const renderScaleChoiceKey = 'renderScaleChoice';
+
+/** The render scale the frame-time monitor lowered to, or undefined if it has not lowered it. */
+export function getRenderScaleChoice(scene: Scene): number | undefined {
+  const choice: unknown = scene.registry.get(renderScaleChoiceKey);
+  return typeof choice === 'number' ? choice : undefined;
+}

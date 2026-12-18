@@ -31,6 +31,13 @@ export const displaySchema = obj({
   resizeDebounceMs: num({ min: 0, max: 1000, integer: true }),
   backgroundColour: hexColour,
   minViewport: obj({ width: px, height: px }),
+  // Frame-time monitor (RESPONSIVE.md section 9).
+  performance: obj({
+    slowFrameMs: num({ min: 1 }),
+    slowForMs: num({ min: 1 }),
+    pauseFrameMs: num({ min: 1 }),
+    scaleSteps: list(num({ min: 1, max: 4 }), 1),
+  }),
   ui: obj({
     textColour: hexColour,
     titleFontSize: num({ min: 8, integer: true }),

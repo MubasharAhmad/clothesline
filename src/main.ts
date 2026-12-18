@@ -5,6 +5,7 @@ import { LayoutDemoScene } from '@game/debug/LayoutDemoScene';
 import { LayoutOverlayScene } from '@game/debug/LayoutOverlay';
 import { layoutReport } from '@game/debug/layoutReport';
 import { enableTestHooks, setTestHook } from '@game/debug/testHooks';
+import { watchFrameTimes } from '@game/frameWatch';
 import { urlFlagsKey } from '@game/gameRegistry';
 import { BootScene, HomeScene, PreloadScene } from '@game/scenes/index';
 import { browserTimers, browserViewportSource } from '@platform/browserViewport';
@@ -22,12 +23,14 @@ const flags = parseUrlFlags(window.location.search);
 document.documentElement.style.setProperty('--world-background', displayConfig.backgroundColour);
 if (flags.test) enableTestHooks();
 
-// Raw config values are read here only to size the first frame; BootScene
-// checks the whole config before anything is drawn.
+// Raw config values are read here only to size the first frame and to watch
+// frame times; BootScene checks the whole config before anything is drawn.
+// The frame-time monitor may lower the scale cap later (step 2.13).
+let renderScaleCap = displayConfig.maxRenderScale;
 const source = browserViewportSource({
   container: parent,
   probe: createCssInsetProbe(document),
-  maxRenderScale: () => displayConfig.maxRenderScale,
+  maxRenderScale: () => renderScaleCap,
   ...(flags.scale === undefined ? {} : { forcedScale: flags.scale }),
   ...(flags.insets === undefined ? {} : { forcedInsets: flags.insets }),
 });
@@ -78,3 +81,16 @@ watcher.onChange((viewport) => {
   show(viewport);
 });
 watcher.start();
+
+// A forced ?scale= wins, so the monitor only runs without one.
+if (flags.scale === undefined) {
+  watchFrameTimes(game, {
+    settings: displayConfig.performance,
+    startScale: watcher.current.renderScale,
+    testMode: flags.test,
+    onLower: (scale) => {
+      renderScaleCap = scale;
+      watcher.refresh();
+    },
+  });
+}
