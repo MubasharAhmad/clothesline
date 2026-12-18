@@ -4,3 +4,4 @@ export * from './random';
 export * from './level';
 export * from './board';
 export * from './lines';
+export * from './basket';
