@@ -40,7 +40,7 @@ These do not block the early phases. Each one is needed by the phase shown. Reco
 
 ## Progress checklist
 
-- [ ] Phase 0: Project setup and tooling
+- [x] Phase 0: Project setup and tooling
 - [ ] Phase 1: Core rules engine (no graphics)
 - [ ] Phase 2: Responsive display foundation
 - [ ] Phase 3: First playable level
@@ -84,7 +84,7 @@ Launch on web = Phases 0 to 19. Launch on mobile = Phases 20 to 22. Phases 23 an
 - [x] **0.6 Scripts.** Add `dev`, `build`, `preview`, `test`, `test:watch`, `test:e2e`, `lint`, `typecheck`, `format`, `levels:check` (placeholder that exits 0), `ci` (typecheck + lint + test + build). Done when: each script runs.
 - [x] **0.7 CI.** GitHub Actions workflow running `npm ci` and `npm run ci` on every push and pull request, then Playwright tests. Cache npm and Playwright browsers. Done when: a pushed commit shows a green check on GitHub.
 - [x] **0.8 Config loading.** `src/config/` with `balance.json`, `display.json`, `layout.json`, `features.json` (feature switches) and a typed loader with schema checks (zod or a small hand validator; record the choice). Done when: a unit test loads every config file and a broken file fails with a clear message.
-- [ ] **0.9 Boot and Preload scenes.** `BootScene` (reads config, starts Preload) and `PreloadScene` (loading bar, loads a placeholder atlas) then an empty `HomeScene` with the text "Clothesline". Done when: the flow runs in the browser with no console errors.
+- [x] **0.9 Boot and Preload scenes.** `BootScene` (reads config, starts Preload) and `PreloadScene` (loading bar, loads a placeholder atlas) then an empty `HomeScene` with the text "Clothesline". Done when: the flow runs in the browser with no console errors.
 
 **Acceptance:** fresh clone → `npm ci && npm run ci && npm run test:e2e` passes; CI is green; lint blocks Phaser imports in `src/core`.
 

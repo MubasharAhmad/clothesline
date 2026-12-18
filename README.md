@@ -21,7 +21,7 @@ A calm, colourful sort puzzle about laundry day. Tap clothes from a messy pile a
 
 ## Status
 
-Steps 0.1 and 0.2 done: the project builds, shows an empty full-window canvas, and has its folder structure and path aliases. Next step: 0.3 in [docs/PLAN.md](docs/PLAN.md).
+Phase 0 (project setup and tooling) is done: the game boots to an empty Home screen, and tests, lint and CI run on every push. Next: Phase 1, the core rules engine, starting at step 1.1 in [docs/PLAN.md](docs/PLAN.md).
 
 ## Run it
 
@@ -32,4 +32,8 @@ npm install
 npm run dev      # dev server at http://localhost:5173
 npm run build    # production build into dist/
 npm run preview  # serve the build
+npm run ci       # typecheck, lint, format check, unit tests, levels check, build
+npm run test:e2e # browser tests on the 16-device matrix (run once: npx playwright install chromium)
 ```
+
+Screenshots of the game on every device, from the latest CI run on `main`, are on the `ci-screenshots` branch.
