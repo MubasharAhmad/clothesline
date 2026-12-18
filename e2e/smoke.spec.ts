@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+
+test('the game canvas fills the viewport', async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+
+  await page.goto('/');
+  const canvas = page.locator('#game canvas');
+  await expect(canvas).toBeVisible();
+  // Give Phaser a few frames to size and draw.
+  await page.waitForTimeout(500);
+
+  const viewport = page.viewportSize();
+  expect(viewport).not.toBeNull();
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+  if (viewport === null || box === null) return;
+
+  expect(Math.round(box.x)).toBe(0);
+  expect(Math.round(box.y)).toBe(0);
+  expect(Math.round(box.width)).toBe(viewport.width);
+  expect(Math.round(box.height)).toBe(viewport.height);
+
+  // Saved per device so CI can upload them for a look (not compared yet; baselines come in step 2.12).
+  await page.screenshot({ path: `e2e-screenshots/${testInfo.project.name}.png` });
+
+  expect(errors).toEqual([]);
+});

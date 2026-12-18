@@ -1,0 +1,178 @@
+// RESPONSIVE.md section 10: the test device matrix. One Playwright project per entry.
+// Insets can't be emulated by the browser; later steps pass them with ?insets=t,r,b,l.
+
+export type LayoutModeExpected = 'portrait' | 'landscape-frame' | 'landscape-compact';
+
+export interface MatrixDevice {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  scale: number;
+  insets: readonly [top: number, right: number, bottom: number, left: number];
+  touch: boolean;
+  modes: readonly LayoutModeExpected[];
+}
+
+export const deviceMatrix: readonly MatrixDevice[] = [
+  {
+    id: 'small-phone',
+    name: 'Small phone (iPhone SE class)',
+    width: 320,
+    height: 568,
+    scale: 2,
+    insets: [0, 0, 0, 0],
+    touch: true,
+    modes: ['portrait'],
+  },
+  {
+    id: 'standard-phone',
+    name: 'Standard phone',
+    width: 375,
+    height: 667,
+    scale: 2,
+    insets: [20, 0, 0, 0],
+    touch: true,
+    modes: ['portrait'],
+  },
+  {
+    id: 'notch-phone',
+    name: 'Notch phone (iPhone 15 Pro class)',
+    width: 393,
+    height: 852,
+    scale: 3,
+    insets: [59, 0, 34, 0],
+    touch: true,
+    modes: ['portrait'],
+  },
+  {
+    id: 'tall-android',
+    name: 'Tall Android (Pixel class)',
+    width: 412,
+    height: 915,
+    scale: 2.6,
+    insets: [32, 0, 24, 0],
+    touch: true,
+    modes: ['portrait'],
+  },
+  {
+    id: 'foldable-folded',
+    name: 'Foldable, folded',
+    width: 344,
+    height: 882,
+    scale: 3,
+    insets: [24, 0, 16, 0],
+    touch: true,
+    modes: ['portrait'],
+  },
+  {
+    id: 'foldable-open',
+    name: 'Foldable, open',
+    width: 712,
+    height: 800,
+    scale: 2.5,
+    insets: [24, 0, 16, 0],
+    touch: true,
+    modes: ['landscape-frame', 'portrait'],
+  },
+  {
+    id: 'phone-sideways',
+    name: 'Phone sideways',
+    width: 852,
+    height: 393,
+    scale: 3,
+    insets: [0, 59, 21, 59],
+    touch: true,
+    modes: ['landscape-compact'],
+  },
+  {
+    id: 'small-phone-sideways',
+    name: 'Small phone sideways',
+    width: 568,
+    height: 320,
+    scale: 2,
+    insets: [0, 0, 0, 0],
+    touch: true,
+    modes: ['landscape-compact'],
+  },
+  {
+    id: 'tablet-upright',
+    name: 'Tablet upright (iPad mini class)',
+    width: 768,
+    height: 1024,
+    scale: 2,
+    insets: [24, 0, 20, 0],
+    touch: true,
+    modes: ['portrait'],
+  },
+  {
+    id: 'tablet-sideways',
+    name: 'Tablet sideways (iPad Pro class)',
+    width: 1366,
+    height: 1024,
+    scale: 2,
+    insets: [24, 0, 20, 0],
+    touch: true,
+    modes: ['landscape-frame'],
+  },
+  {
+    id: 'laptop',
+    name: 'Laptop',
+    width: 1366,
+    height: 768,
+    scale: 1,
+    insets: [0, 0, 0, 0],
+    touch: false,
+    modes: ['landscape-frame'],
+  },
+  {
+    id: 'desktop-hd',
+    name: 'Desktop HD',
+    width: 1920,
+    height: 1080,
+    scale: 1,
+    insets: [0, 0, 0, 0],
+    touch: false,
+    modes: ['landscape-frame'],
+  },
+  {
+    id: 'desktop-4k',
+    name: 'Desktop 4K',
+    width: 3840,
+    height: 2160,
+    scale: 2,
+    insets: [0, 0, 0, 0],
+    touch: false,
+    modes: ['landscape-frame'],
+  },
+  {
+    id: 'ultrawide',
+    name: 'Ultrawide',
+    width: 3440,
+    height: 1440,
+    scale: 1,
+    insets: [0, 0, 0, 0],
+    touch: false,
+    modes: ['landscape-frame'],
+  },
+  {
+    id: 'short-desktop',
+    name: 'Short desktop window',
+    width: 1200,
+    height: 500,
+    scale: 1,
+    insets: [0, 0, 0, 0],
+    touch: false,
+    modes: ['landscape-compact'],
+  },
+  {
+    id: 'minimum-window',
+    name: 'Minimum window',
+    width: 320,
+    height: 480,
+    scale: 1,
+    insets: [0, 0, 0, 0],
+    touch: false,
+    modes: ['portrait'],
+  },
+];

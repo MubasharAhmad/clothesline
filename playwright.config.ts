@@ -1,0 +1,34 @@
+import { defineConfig } from '@playwright/test';
+import { deviceMatrix } from './e2e/devices.ts';
+
+const port = 4173;
+const inCi = process.env.CI !== undefined;
+
+export default defineConfig({
+  testDir: 'e2e',
+  outputDir: 'test-results',
+  forbidOnly: inCi,
+  retries: inCi ? 1 : 0,
+  reporter: inCi ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: `http://localhost:${String(port)}`,
+    browserName: 'chromium',
+    trace: 'retain-on-failure',
+  },
+  // Tests run against the production build, as players get it.
+  webServer: {
+    command: `npm run build && npx vite preview --port ${String(port)} --strictPort`,
+    url: `http://localhost:${String(port)}`,
+    reuseExistingServer: !inCi,
+    timeout: 120_000,
+  },
+  projects: deviceMatrix.map((device) => ({
+    name: device.id,
+    use: {
+      viewport: { width: device.width, height: device.height },
+      deviceScaleFactor: device.scale,
+      hasTouch: device.touch,
+      isMobile: device.touch,
+    },
+  })),
+});
