@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "test-basic",
+  "difficulty": "normal",
+  "colours": ["red", "blue"],
+  "board": { "width": 10, "height": 10 },
+  "activeLines": 2,
+  "basketSlots": 5,
+  "lines": [
+    { "colour": "red", "pegs": 3 },
+    { "colour": "blue", "pegs": 3 }
+  ],
+  "items": [
+    { "id": "r1", "kind": "tshirt", "colour": "red", "x": 0, "y": 0, "w": 4, "h": 4, "layer": 0 },
+    {
+      "id": "b1",
+      "kind": "trousers",
+      "colour": "blue",
+      "x": 4,
+      "y": 0,
+      "w": 4,
+      "h": 4,
+      "layer": 0
+    },
+    { "id": "r2", "kind": "sock", "colour": "red", "x": 0, "y": 4, "w": 4, "h": 4, "layer": 0 },
+    { "id": "b3", "kind": "cap", "colour": "blue", "x": 7, "y": 6, "w": 3, "h": 3, "layer": 0 },
+    { "id": "b2", "kind": "hoodie", "colour": "blue", "x": 2, "y": 2, "w": 4, "h": 4, "layer": 1 },
+    { "id": "r3", "kind": "scarf", "colour": "red", "x": 3, "y": 3, "w": 2, "h": 2, "layer": 2 }
+  ]
+}

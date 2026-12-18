@@ -71,3 +71,9 @@ Date: 2026-12-18 · Status: decided
 Choice: Playwright (Chromium) with one project per RESPONSIVE.md matrix entry is set up in Phase 0 (steps 0.5 and 0.7) instead of waiting for Phase 2. The cloud machine the AI agent works on can't download browsers, so the suite runs in CI. Each push to main saves one screenshot per device to `e2e-screenshots/`, uploads them as a run artifact, and commits them to the `ci-screenshots` branch so an agent (or anyone) can look at them with `git fetch origin ci-screenshots`. They are not compared to baselines yet; step 2.12 adds baselines on top of this.
 Why: Mubashar asked for a running-game check with screenshots after every step, from now on.
 Revisit if: the `ci-screenshots` branch grows large (prune it) or the agent machine gains a browser.
+
+## D11: Level file format v1 and a core copy of the data checker
+Date: 2026-12-18 · Status: decided
+Choice: Level files (`levels/schema.json`, checked by `loadLevel` in `src/core/level.ts`) give a `board` size in board units, item rectangles (`x`, `y`, `w`, `h`, top-left origin, y down) with a `layer`, all lines in queue order with `activeLines` saying how many start on screen, and `basketSlots` in the file (FEATURES 7.1 lists basket size as a level setting). Optional item fields: `faceDown` (default false), `pegs` (1 or 2, default 1), `special` (rejected until Phase 6 adds a piece). Face-down colours are fixed in the file (FEATURES 7.2 allows that). The core has its own small checker (`src/core/check.ts`), close to `src/config/schema.ts`, because the core may not import from outside `src/core`. A test keeps `schema.json` and the loader's fields and lists the same.
+Why: Board units keep levels independent of screen size (RESPONSIVE.md); fixed face-down colours keep levels deterministic for the solver.
+Revisit if: the two checkers drift; then point `src/config` at `src/core/check.ts`.

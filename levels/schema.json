@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "clothesline-level-v1",
+  "title": "Clothesline level",
+  "description": "One level file (FEATURES 7.1). The game checks it with loadLevel in src/core/level.ts, which also checks the rules a schema can't: each colour's items fill its lines exactly (2-peg items count as 2), item ids are unique, items fit on the board, and every colour used is listed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "difficulty",
+    "colours",
+    "board",
+    "activeLines",
+    "basketSlots",
+    "lines",
+    "items"
+  ],
+  "properties": {
+    "version": { "const": 1, "description": "Level format version." },
+    "id": { "type": "string", "minLength": 1 },
+    "difficulty": { "enum": ["normal", "hard", "superHard"] },
+    "colours": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/colour" }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "description": "Pile area size in board units.",
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "activeLines": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 4,
+      "description": "Lines on screen at once."
+    },
+    "basketSlots": { "type": "integer", "minimum": 1, "maximum": 10, "description": "Normally 5." },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "description": "All lines in queue order; the first activeLines start on screen.",
+      "items": { "$ref": "#/$defs/line" }
+    },
+    "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/item" } },
+    "theme": { "type": "string", "minLength": 1 },
+    "background": { "type": "string", "minLength": 1 },
+    "soundtrack": { "type": "string", "minLength": 1 }
+  },
+  "$defs": {
+    "colour": {
+      "enum": [
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "purple",
+        "pink",
+        "white",
+        "black"
+      ]
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["colour", "pegs"],
+      "properties": {
+        "colour": { "$ref": "#/$defs/colour" },
+        "pegs": { "type": "integer", "minimum": 1, "maximum": 8 }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "colour", "x", "y", "w", "h", "layer"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": [
+            "tshirt",
+            "shirt",
+            "trousers",
+            "shorts",
+            "skirt",
+            "dress",
+            "sock",
+            "scarf",
+            "cap",
+            "hoodie",
+            "towel",
+            "pillowcase",
+            "onesie",
+            "apron",
+            "jumper"
+          ]
+        },
+        "colour": { "$ref": "#/$defs/colour" },
+        "x": { "type": "number", "minimum": 0, "description": "Left edge in board units." },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Top edge in board units; y grows downwards."
+        },
+        "w": { "type": "number", "exclusiveMinimum": 0 },
+        "h": { "type": "number", "exclusiveMinimum": 0 },
+        "layer": { "type": "integer", "minimum": 0, "description": "Higher layers lie on top." },
+        "faceDown": {
+          "type": "boolean",
+          "default": false,
+          "description": "Colour hidden until uncovered."
+        },
+        "pegs": { "enum": [1, 2], "default": 1, "description": "Pegs it takes on a line." },
+        "special": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["piece"],
+          "description": "Special piece settings (Phase 6 onward).",
+          "properties": {
+            "piece": { "type": "string", "minLength": 1 },
+            "params": {
+              "type": "object",
+              "additionalProperties": { "type": ["string", "number", "boolean"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}
