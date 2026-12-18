@@ -1,5 +1,6 @@
 import { t } from '@i18n/index';
-import { type GameObjects, Scene, Scale } from 'phaser';
+import { displayChangedEvent, fitCamera, getDisplay } from '@platform/display';
+import { type GameObjects, Scene } from 'phaser';
 import { getGameConfig } from '../gameRegistry';
 import { placeholderAtlas } from './PreloadScene';
 import { SceneKey } from './sceneKeys';
@@ -23,15 +24,15 @@ export class HomeScene extends Scene {
         color: ui.textColour,
       })
       .setOrigin(0.5)
-      .setResolution(window.devicePixelRatio);
+      .setResolution(getDisplay(this.game).renderScale);
     this.items = [
       this.add.image(0, 0, placeholderAtlas, 'shirt'),
       this.add.image(0, 0, placeholderAtlas, 'sock'),
     ];
 
     this.place();
-    this.scale.on(Scale.Events.RESIZE, this.place);
-    this.events.once('shutdown', () => this.scale.off(Scale.Events.RESIZE, this.place));
+    this.game.events.on(displayChangedEvent, this.place);
+    this.events.once('shutdown', () => this.game.events.off(displayChangedEvent, this.place));
 
     // Lets browser tests wait until the boot flow has finished.
     document.body.dataset.scene = SceneKey.Home;
@@ -39,7 +40,10 @@ export class HomeScene extends Scene {
 
   // Simple centring until the layout engine arrives in Phase 2.
   private readonly place = (): void => {
-    const { width, height } = this.scale;
+    const display = getDisplay(this.game);
+    fitCamera(this.cameras.main, display);
+    this.title?.setResolution(display.renderScale);
+    const { cssWidth: width, cssHeight: height } = display;
     const gap = getGameConfig(this).display.ui.titleGap;
     this.title?.setPosition(width / 2, height / 2);
     const titleBottom = height / 2 + (this.title?.height ?? 0) / 2;

@@ -33,8 +33,10 @@ Why: Mubashar asked that the game work on every screen size. A fixed FIT canvas 
 Revisit if: the Phase 2.1 spike shows a simpler setup meets every RESPONSIVE.md check.
 
 ## D4: Phaser scale and render-scale setup
-Date: (Phase 2.1) · Status: open
-Choice: to be recorded by step 2.1.
+Date: 2026-12-18 · Status: decided (step 2.1)
+Choice: Phaser `Scale.NONE`. `src/platform/display.ts` sizes the canvas itself: backing store = CSS size × render scale, rounded to whole device pixels; CSS size = the `#game` container (the viewport). Each scene's main camera gets origin (0, 0), scroll (0, 0) and zoom = backing size ÷ CSS size per axis (equal to the render scale up to rounding), so game objects are placed in CSS px and `camera.getWorldPoint(pointer)` gives CSS px. Render scale = min(devicePixelRatio, `display.json` maxRenderScale), or `?scale=` in tests. A `display-changed` game event tells scenes to re-fit their camera. Demo scenes open with `?demo=<name>`; read-only test hooks appear on `window.__clothesline` with `?test`.
+Why: the built-in modes either match CSS px (`RESIZE`, soft on 2× and 3× screens; Phaser 4 has no `resolution` setting) or keep a fixed game size (`FIT`, letterboxing). `NONE` plus a zoomed camera gives one device pixel per drawn pixel and keeps layout code in CSS px. Checked in CI (`e2e/display.spec.ts`): a 1 CSS px grid has no grey (blurred) pixels at densities 1, 2 and 3 with the render scale set to match, and taps land within 0.5 CSS px of three markers on all 16 matrix devices.
+Revisit if: a Phaser update adds a resolution setting, or the per-axis zoom causes visible seams at fractional render scales.
 
 ## D5: Orientation policy in the mobile app
 Date: 2026-12-18 · Status: decided (confirm at Phase 20.5)

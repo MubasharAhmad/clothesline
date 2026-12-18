@@ -1,0 +1,22 @@
+import { parseUrlFlags } from '@platform/urlFlags';
+import { describe, expect, it } from 'vitest';
+
+describe('parseUrlFlags', () => {
+  it('returns no flags for an empty address', () => {
+    expect(parseUrlFlags('')).toEqual({ test: false });
+  });
+
+  it('reads scale, demo and test', () => {
+    expect(parseUrlFlags('?scale=1.5&demo=grid&test')).toEqual({
+      scale: 1.5,
+      demo: 'grid',
+      test: true,
+    });
+  });
+
+  it('ignores a bad scale or demo name', () => {
+    expect(parseUrlFlags('?scale=abc&demo=../x')).toEqual({ test: false });
+    expect(parseUrlFlags('?scale=9')).toEqual({ test: false });
+    expect(parseUrlFlags('?scale=0.1')).toEqual({ test: false });
+  });
+});

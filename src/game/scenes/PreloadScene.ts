@@ -1,6 +1,7 @@
 import { Display, Scene } from 'phaser';
-import { getGameConfig } from '../gameRegistry';
-import { SceneKey } from './sceneKeys';
+import { fitCamera, getDisplay } from '@platform/display';
+import { getGameConfig, getUrlFlags } from '../gameRegistry';
+import { demoScenes, SceneKey } from './sceneKeys';
 
 export const placeholderAtlas = 'placeholder';
 
@@ -12,7 +13,9 @@ export class PreloadScene extends Scene {
 
   preload(): void {
     const bar = getGameConfig(this).display.ui.loadingBar;
-    const { width, height } = this.scale;
+    const display = getDisplay(this.game);
+    fitCamera(this.cameras.main, display);
+    const { cssWidth: width, cssHeight: height } = display;
     const x = Math.round((width - bar.width) / 2);
     const y = Math.round((height - bar.height) / 2);
 
@@ -37,6 +40,8 @@ export class PreloadScene extends Scene {
   }
 
   create(): void {
-    this.scene.start(SceneKey.Home);
+    const demo = getUrlFlags(this).demo;
+    const demoScene = demo === undefined ? undefined : demoScenes[demo];
+    this.scene.start(demoScene ?? SceneKey.Home);
   }
 }

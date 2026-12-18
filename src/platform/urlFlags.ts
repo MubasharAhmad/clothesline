@@ -1,0 +1,32 @@
+// Debug and test switches read from the page address (RESPONSIVE.md section 8).
+// Parsing is pure so it can be unit tested; the game reads location.search once at start.
+
+export interface UrlFlags {
+  /** `?scale=1|1.5|2|3`: forces the render scale. */
+  scale?: number;
+  /** `?demo=<name>`: opens a demo scene instead of Home (used by browser tests). */
+  demo?: string;
+  /** `?test`: exposes the read-only test hooks on `window.__clothesline`. */
+  test: boolean;
+}
+
+const minForcedScale = 0.5;
+const maxForcedScale = 4;
+
+function readScale(raw: string | null): number | undefined {
+  if (raw === null) return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < minForcedScale || value > maxForcedScale) return undefined;
+  return value;
+}
+
+/** Reads the debug flags from a query string such as `?scale=2&demo=grid`. Bad values are ignored. */
+export function parseUrlFlags(search: string): UrlFlags {
+  const params = new URLSearchParams(search);
+  const flags: UrlFlags = { test: params.has('test') };
+  const scale = readScale(params.get('scale'));
+  if (scale !== undefined) flags.scale = scale;
+  const demo = params.get('demo');
+  if (demo !== null && /^[a-z-]+$/.test(demo)) flags.demo = demo;
+  return flags;
+}
