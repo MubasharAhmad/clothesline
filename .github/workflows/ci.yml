@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches-ignore: [ci-screenshots]
   pull_request:
 
 permissions:
@@ -28,6 +29,9 @@ jobs:
     name: Browser tests (device matrix)
     needs: checks
     runs-on: ubuntu-latest
+    permissions:
+      # Only to push screenshots to the ci-screenshots branch (D9).
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -59,6 +63,26 @@ jobs:
           path: e2e-screenshots/
           if-no-files-found: ignore
           retention-days: 14
+      - name: Publish screenshots to the ci-screenshots branch
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ ! -d e2e-screenshots ]; then exit 0; fi
+          shots="$RUNNER_TEMP/shots"
+          mkdir -p "$shots" && cp -r e2e-screenshots/. "$shots/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin ci-screenshots; then
+            git checkout -B ci-screenshots FETCH_HEAD
+          else
+            git checkout --orphan ci-screenshots
+          fi
+          git rm -rq --cached . || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r "$shots/." .
+          echo "$GITHUB_SHA" > COMMIT.txt
+          git add -A
+          git commit -qm "Screenshots for ${GITHUB_SHA::7}"
+          git push origin ci-screenshots
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4

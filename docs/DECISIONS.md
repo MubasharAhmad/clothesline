@@ -65,3 +65,9 @@ Date: 2026-12-18 · Status: decided
 Choice: src/config/schema.ts, about 100 lines: number, string, boolean, list and object checks that throw ConfigError with the file and field path. Types come from the schemas, so JSON and types can't drift.
 Why: The config shapes are simple; this adds no dependency and stays pure, so core code and the mobile build can use it.
 Revisit if: remote config (Phase 17) needs unions, defaults or transforms that make the checker grow past its size.
+
+## D9: Browser checks run in GitHub Actions, screenshots go to a branch
+Date: 2026-12-18 · Status: decided
+Choice: Playwright (Chromium) with one project per RESPONSIVE.md matrix entry is set up in Phase 0 (steps 0.5 and 0.7) instead of waiting for Phase 2. The cloud machine the AI agent works on can't download browsers, so the suite runs in CI. Each push to main saves one screenshot per device to `e2e-screenshots/`, uploads them as a run artifact, and commits them to the `ci-screenshots` branch so an agent (or anyone) can look at them with `git fetch origin ci-screenshots`. They are not compared to baselines yet; step 2.12 adds baselines on top of this.
+Why: Mubashar asked for a running-game check with screenshots after every step, from now on.
+Revisit if: the `ci-screenshots` branch grows large (prune it) or the agent machine gains a browser.
