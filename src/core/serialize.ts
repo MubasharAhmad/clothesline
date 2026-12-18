@@ -1,0 +1,143 @@
+// Saving and resuming a level in play. A save holds the state and the moves that can
+// still be undone, so a resumed game plays on exactly as the saved one would.
+
+import {
+  bool,
+  type Check,
+  CheckError,
+  list,
+  nullable,
+  num,
+  obj,
+  oneOf,
+  record,
+  scalar,
+  str,
+} from './check';
+import { TapItemCommand } from './commands';
+import { Game } from './game';
+import { colours, itemKinds, type GameState, type Item } from './types';
+
+/** Save format version. Bump it when GameState changes shape, and add a migration. */
+export const saveVersion = 1;
+
+export class SaveError extends Error {
+  override name = 'SaveError';
+}
+
+/** A save as JSON data. */
+export interface SavedGame {
+  version: number;
+  state: GameState;
+  /** Moves that can still be undone, oldest first, each with the state from before it. */
+  undo: { itemId: string; before: GameState }[];
+}
+
+const whole = num({ integer: true });
+const count = num({ min: 0, integer: true });
+
+const itemCheck: Check<Item> = obj({
+  id: str(1),
+  kind: oneOf(itemKinds),
+  colour: oneOf(colours),
+  x: num({ min: 0 }),
+  y: num({ min: 0 }),
+  w: num({ above: 0 }),
+  h: num({ above: 0 }),
+  layer: count,
+  faceDown: bool,
+  pegs: oneOf([1, 2] as const),
+  special: nullable(obj({ piece: str(1), params: record(scalar) })),
+});
+
+const lineCheck = obj({
+  id: str(1),
+  colour: oneOf(colours),
+  pegs: num({ min: 1, integer: true }),
+  filled: list(itemCheck),
+});
+
+const stateCheck: Check<GameState> = obj({
+  levelId: str(1),
+  seed: num(),
+  rngState: whole,
+  board: obj({ width: num({ above: 0 }), height: num({ above: 0 }) }),
+  rules: obj({ continueExtraSlots: count, threeStarBasketMax: count }),
+  pile: list(itemCheck),
+  lines: obj({ active: list(nullable(lineCheck)), queue: list(lineCheck), dried: list(lineCheck) }),
+  basket: obj({ slots: num({ min: 1, integer: true }), items: list(itemCheck) }),
+  stats: obj({
+    moves: count,
+    basketPeak: count,
+    continuesUsed: count,
+    undosUsed: count,
+    elapsedMs: num({ min: 0 }),
+  }),
+  status: oneOf(['playing', 'won', 'lost'] as const),
+  lossReason: nullable(oneOf(['basketFull', 'stuck'] as const)),
+});
+
+/** Every item id appears once across the pile, basket and lines. */
+function checkUniqueItems(state: GameState, path: string): GameState {
+  const lines = [...state.lines.active, ...state.lines.queue, ...state.lines.dried];
+  const all = [
+    ...state.pile,
+    ...state.basket.items,
+    ...lines.flatMap((line) => line?.filled ?? []),
+  ];
+  const seen = new Set<string>();
+  for (const item of all) {
+    if (seen.has(item.id)) throw new CheckError(`${path} has item "${item.id}" in two places`);
+    seen.add(item.id);
+  }
+  return state;
+}
+
+const savedCheck = obj({
+  version: num({ integer: true }),
+  state: (value, path) => checkUniqueItems(stateCheck(value, path), path),
+  undo: list(
+    obj({
+      itemId: str(1),
+      before: (value, path) => checkUniqueItems(stateCheck(value, path), path),
+    }),
+  ),
+});
+
+/** Turns a game into save text. */
+export function serialize(game: Game): string {
+  const saved: SavedGame = {
+    version: saveVersion,
+    state: game.state,
+    undo: game.undoHistory.map((command) => ({
+      itemId: command.itemId,
+      // Every command in the history has run, so it has a state from before.
+      before: command.stateBefore ?? game.state,
+    })),
+  };
+  return JSON.stringify(saved);
+}
+
+/** Rebuilds a game from save text. Throws SaveError if the text is not a valid save. */
+export function deserialize(text: string): Game {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new SaveError('save is not valid JSON');
+  }
+  try {
+    const version = (json as { version?: unknown } | null)?.version;
+    if (version !== saveVersion) {
+      throw new CheckError(
+        `save.version must be ${String(saveVersion)}, got ${JSON.stringify(version ?? null)}`,
+      );
+    }
+    const saved = savedCheck(json, 'save');
+    const history = saved.undo.map((entry) => new TapItemCommand(entry.itemId, entry.before));
+    return new Game(saved.state, history);
+  } catch (error) {
+    if (error instanceof CheckError) throw new SaveError(error.message);
+    throw error;
+  }
+}

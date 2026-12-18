@@ -55,6 +55,12 @@ export const bool: Check<boolean> = (value, path) => {
   return value;
 };
 
+/** A string, a finite number or a boolean. */
+export const scalar: Check<string | number | boolean> = (value, path) => {
+  if (typeof value === 'string' || typeof value === 'boolean') return value;
+  return num()(value, path);
+};
+
 /** One of a fixed list of values. */
 export function oneOf<const T extends string | number>(values: readonly T[]): Check<T> {
   const expected = `one of ${values.map((v) => JSON.stringify(v)).join(', ')}`;

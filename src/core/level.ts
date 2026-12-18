@@ -2,19 +2,7 @@
 // LevelData, or throws a LevelError naming the field and the problem.
 // levels/schema.json describes the same format for editors; a test keeps the two in step.
 
-import {
-  bool,
-  type Check,
-  CheckError,
-  fail,
-  list,
-  num,
-  obj,
-  oneOf,
-  opt,
-  record,
-  str,
-} from './check';
+import { bool, CheckError, fail, list, num, obj, oneOf, opt, record, scalar, str } from './check';
 import {
   colours,
   type Colour,
@@ -34,11 +22,6 @@ export const supportedPieces: readonly string[] = [];
 export class LevelError extends Error {
   override name = 'LevelError';
 }
-
-const scalar: Check<string | number | boolean> = (value, path) => {
-  if (typeof value === 'string' || typeof value === 'boolean') return value;
-  return num()(value, path);
-};
 
 const specialShape = { piece: str(1), params: opt(record(scalar)) };
 

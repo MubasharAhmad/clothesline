@@ -10,3 +10,4 @@ export * from './state';
 export * from './commands';
 export * from './rules';
 export * from './game';
+export * from './serialize';
