@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Random > keeps the mulberry32 output fixed, so saved games and levels stay valid 1`] = `
+[
+  "0.6270739406",
+  "0.0027357212",
+  "0.5274470400",
+]
+`;

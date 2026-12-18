@@ -1,2 +1,3 @@
 // Public entry for src/core/: the pure game rules.
 export * from './types';
+export * from './random';
