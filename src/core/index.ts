@@ -11,3 +11,4 @@ export * from './commands';
 export * from './rules';
 export * from './game';
 export * from './serialize';
+export * from './replay';

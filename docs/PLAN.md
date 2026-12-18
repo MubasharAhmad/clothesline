@@ -107,7 +107,7 @@ Launch on web = Phases 0 to 19. Launch on mobile = Phases 20 to 22. Phases 23 an
 - [x] **1.9 Win, lose, stars and stats.** Win and lose rules (FEATURES 4.6), stars (6.3), stats tracked per level (moves, basket peak, continues used, time). Files: `src/core/rules.ts`. Done when: tests cover 1, 2 and 3 star outcomes.
 - [x] **1.10 Undo and continue.** Undo of the last move (not across a dried line). Continue = +2 basket slots and undo of the overflowing move. Files: `src/core/commands.ts`, `src/core/game.ts`. Done when: tests cover undo limits and continue.
 - [x] **1.11 Save and load state.** `serialize(state)` and `deserialize(json)` with a version number; a level can be saved mid-play and resumed exactly. Files: `src/core/serialize.ts`. Done when: round-trip tests pass for states taken at random points of scripted games.
-- [ ] **1.12 Replay.** A move log that can replay a level from its seed and moves. Files: `src/core/replay.ts`. Done when: replaying a recorded game reproduces the same final state.
+- [x] **1.12 Replay.** A move log that can replay a level from its seed and moves. Files: `src/core/replay.ts`. Done when: replaying a recorded game reproduces the same final state.
 
 **Acceptance:** `src/core` coverage at least 90% lines; no imports outside `src/core`; two hand-made test levels can be won from a test script.
 
