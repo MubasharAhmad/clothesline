@@ -4,6 +4,7 @@
 // CSS px and never multiply by devicePixelRatio themselves.
 
 import type { Cameras, Game } from 'phaser';
+import type { Viewport } from './viewport';
 
 export interface DisplaySize {
   /** Viewport width in CSS px. */
@@ -44,15 +45,15 @@ export function cameraZoom(display: DisplaySize): { x: number; y: number } {
 
 const displayKey = 'display';
 
-/** Game event emitted after the canvas changed size or render scale; scenes re-fit their camera. */
+/** Game event emitted with the new Viewport after the canvas changed; scenes re-fit and re-lay out. */
 export const displayChangedEvent = 'display-changed';
 
-/** The current display size, stored by applyDisplay. */
-export function getDisplay(game: Game): DisplaySize {
+/** The current viewport (size, render scale and insets), stored by applyDisplay. */
+export function getDisplay(game: Game): Viewport {
   const value: unknown = game.registry.get(displayKey);
   if (value === undefined) throw new Error('Display is not set up yet; call applyDisplay first.');
   // Safe: only applyDisplay writes this key.
-  return value as DisplaySize;
+  return value as Viewport;
 }
 
 /**
@@ -60,9 +61,9 @@ export function getDisplay(game: Game): DisplaySize {
  * Phaser's NONE scale mode leaves the CSS size to us; refresh() then works out
  * the pointer scale from the canvas's real on-page size.
  */
-export function applyDisplay(game: Game, display: DisplaySize): void {
+export function applyDisplay(game: Game, display: Viewport): void {
   const backing = backingSize(display);
-  game.registry.set(displayKey, { ...display });
+  game.registry.set(displayKey, { ...display, insets: { ...display.insets } });
   game.scale.resize(backing.width, backing.height);
   const style = game.canvas.style;
   style.width = `${String(display.cssWidth)}px`;

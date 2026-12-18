@@ -28,6 +28,7 @@ export const balanceSchema = obj({
 // RESPONSIVE.md sections 2 and 3.
 export const displaySchema = obj({
   maxRenderScale: num({ min: 1, max: 4 }),
+  resizeDebounceMs: num({ min: 0, max: 1000, integer: true }),
   backgroundColour: hexColour,
   minViewport: obj({ width: px, height: px }),
   ui: obj({

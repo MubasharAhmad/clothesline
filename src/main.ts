@@ -4,43 +4,38 @@ import { GridTestScene } from '@game/debug/GridTestScene';
 import { enableTestHooks, setTestHook } from '@game/debug/testHooks';
 import { urlFlagsKey } from '@game/gameRegistry';
 import { BootScene, HomeScene, PreloadScene } from '@game/scenes/index';
-import {
-  applyDisplay,
-  backingSize,
-  type DisplaySize,
-  getDisplay,
-  renderScaleFor,
-} from '@platform/display';
-import { createCssInsetProbe, readSafeArea } from '@platform/safeArea';
+import { browserTimers, browserViewportSource } from '@platform/browserViewport';
+import { applyDisplay, backingSize, getDisplay } from '@platform/display';
+import { createCssInsetProbe } from '@platform/safeArea';
 import { parseUrlFlags } from '@platform/urlFlags';
+import { type Viewport, ViewportWatcher } from '@platform/viewport';
 import { AUTO, Game, Scale } from 'phaser';
 
 const parent = document.getElementById('game');
 if (parent === null) {
   throw new Error('Missing #game container in index.html');
 }
-const container = parent;
 const flags = parseUrlFlags(window.location.search);
 document.documentElement.style.setProperty('--world-background', displayConfig.backgroundColour);
 if (flags.test) enableTestHooks();
 
-function measure(): DisplaySize {
-  return {
-    cssWidth: container.clientWidth,
-    cssHeight: container.clientHeight,
-    // Read raw here; BootScene checks the whole config before anything is drawn.
-    renderScale: renderScaleFor(window.devicePixelRatio, displayConfig.maxRenderScale, flags.scale),
-  };
-}
-
-const first = measure();
-const firstBacking = backingSize(first);
+// Raw config values are read here only to size the first frame; BootScene
+// checks the whole config before anything is drawn.
+const source = browserViewportSource({
+  container: parent,
+  probe: createCssInsetProbe(document),
+  maxRenderScale: () => displayConfig.maxRenderScale,
+  ...(flags.scale === undefined ? {} : { forcedScale: flags.scale }),
+  ...(flags.insets === undefined ? {} : { forcedInsets: flags.insets }),
+});
+const watcher = new ViewportWatcher(source, browserTimers, displayConfig.resizeDebounceMs);
+const firstBacking = backingSize(watcher.current);
 
 // NONE: we size the canvas ourselves (decision D4): backing store in device
 // pixels, CSS size in CSS px, cameras zoomed by the render scale.
 const game = new Game({
   type: AUTO,
-  parent: container,
+  parent,
   backgroundColor: displayConfig.backgroundColour,
   // No browser context menu on the canvas only (RESPONSIVE.md section 7).
   disableContextMenu: true,
@@ -52,18 +47,26 @@ const game = new Game({
   scene: [BootScene, PreloadScene, HomeScene, GridTestScene],
 });
 game.registry.set(urlFlagsKey, flags);
-const insetProbe = createCssInsetProbe(document);
-setTestHook('display', () => ({ ...getDisplay(game) }));
-setTestHook('safeArea', () => readSafeArea(insetProbe, flags.insets));
 
-function resizeToPage(): void {
-  applyDisplay(game, measure());
+const viewportLog: Viewport[] = [];
+setTestHook('display', () => ({ ...getDisplay(game) }));
+setTestHook('safeArea', () => ({ ...getDisplay(game).insets }));
+setTestHook('viewportEvents', () => viewportLog.map((entry) => ({ ...entry })));
+
+function show(viewport: Viewport): void {
+  applyDisplay(game, viewport);
 }
 
 // Phaser boots at once when the page is already parsed (it always is for a
 // module script); otherwise wait for its boot so the Scale Manager exists.
-if (game.isBooted) resizeToPage();
-else game.events.once('boot', resizeToPage);
+if (game.isBooted) show(watcher.current);
+else
+  game.events.once('boot', () => {
+    show(watcher.current);
+  });
 
-// Step 2.4 replaces this with the debounced viewport watcher.
-window.addEventListener('resize', resizeToPage);
+watcher.onChange((viewport) => {
+  viewportLog.push(viewport);
+  show(viewport);
+});
+watcher.start();
