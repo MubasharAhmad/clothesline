@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "test:e2e": "playwright test e2e/viewport.spec.ts e2e/layout.spec.ts --project=small-phone --project=desktop-hd --retries=0",
+    "test:e2e": "playwright test e2e/viewport.spec.ts e2e/layout.spec.ts e2e/page.spec.ts e2e/smoke.spec.ts --project=small-phone --project=desktop-hd --retries=0",
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "format": "prettier --write .",

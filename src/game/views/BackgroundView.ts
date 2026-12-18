@@ -11,6 +11,8 @@ const farHillWidthShare = 0.7;
 const nearHillWidthShare = 0.9;
 const farHillRise = 0.18;
 const nearHillRise = 0.12;
+/** Texture key for the baked placeholder art. */
+const textureKey = 'background-placeholder';
 
 function colour(hex: string): number {
   return Display.Color.HexStringToColor(hex).color;
@@ -22,13 +24,20 @@ function colour(hex: string): number {
  */
 export class BackgroundView {
   private readonly art: BackgroundArt;
-  private readonly graphics: GameObjects.Graphics;
+  private readonly image: GameObjects.Image;
   private placed: Rect = { x: 0, y: 0, w: 0, h: 0 };
 
   constructor(scene: Scene, art: BackgroundArt) {
     this.art = art;
-    this.graphics = scene.add.graphics().setDepth(-1);
-    this.draw();
+    // Drawn once into a texture: one image per frame is far cheaper than
+    // filling several full-screen shapes every frame.
+    if (!scene.textures.exists(textureKey)) {
+      const graphics = scene.make.graphics({}, false);
+      this.draw(graphics);
+      graphics.generateTexture(textureKey, art.width, art.height);
+      graphics.destroy();
+    }
+    this.image = scene.add.image(0, 0, textureKey).setOrigin(0).setDepth(-1);
   }
 
   /** Where the art sits now, in CSS px. */
@@ -40,16 +49,15 @@ export class BackgroundView {
   layout(spec: LayoutSpec): void {
     const fit = coverFit(this.art, spec.viewport);
     this.placed = fit.rect;
-    this.graphics.setPosition(fit.rect.x, fit.rect.y).setScale(fit.scale);
+    this.image.setPosition(fit.rect.x, fit.rect.y).setScale(fit.scale);
   }
 
   destroy(): void {
-    this.graphics.destroy();
+    this.image.destroy();
   }
 
-  private draw(): void {
+  private draw(g: GameObjects.Graphics): void {
     const { width, height, horizon, sun } = this.art;
-    const g = this.graphics;
     const groundY = height * horizon;
     g.fillStyle(colour(this.art.skyColour));
     g.fillRect(0, 0, width, height);
