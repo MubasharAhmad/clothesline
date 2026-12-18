@@ -3,6 +3,9 @@ import { deviceMatrix } from './e2e/devices.ts';
 
 const port = 4173;
 const inCi = process.env.CI !== undefined;
+/** Device pixels above which software WebGL on CI needs longer per test (4K, ultrawide). */
+const largeScreenPixels = 4_000_000;
+const largeScreenTimeout = 180_000;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -27,6 +30,9 @@ export default defineConfig({
   },
   projects: deviceMatrix.map((device) => ({
     name: device.id,
+    ...(device.width * device.height * device.scale ** 2 > largeScreenPixels
+      ? { timeout: largeScreenTimeout }
+      : {}),
     use: {
       viewport: { width: device.width, height: device.height },
       deviceScaleFactor: device.scale,

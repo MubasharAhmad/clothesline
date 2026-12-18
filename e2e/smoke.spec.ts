@@ -27,7 +27,7 @@ test('boots to Home and the canvas fills the viewport', async ({ page }, testInf
   expect(Math.round(box.height)).toBe(viewport.height);
 
   // Saved per device so CI can upload them for a look (not compared yet; baselines come in step 2.12).
-  await page.screenshot({ path: `e2e-screenshots/${testInfo.project.name}.png` });
+  await page.screenshot({ path: `e2e-screenshots/${testInfo.project.name}.png`, scale: 'css' });
 
   expect(errors).toEqual([]);
 });
