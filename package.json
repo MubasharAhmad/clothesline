@@ -11,13 +11,15 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "typecheck": "tsc -b"
+    "lint": "eslint .",
+    "typecheck": "tsc -b",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "levels:check": "node tools/levels-check.mjs",
+    "ci": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run levels:check && npm run build"
   },
   "dependencies": {
     "phaser": "4.3.0"

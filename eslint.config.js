@@ -73,6 +73,11 @@ export default tseslint.config(
     },
   },
   {
+    // Command line tools print their results.
+    files: ['tools/**'],
+    rules: { 'no-console': 'off' },
+  },
+  {
     files: ['**/*.js', '**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: { ...globals.node } },
