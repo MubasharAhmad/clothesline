@@ -3,3 +3,4 @@ export * from './rect';
 export * from './types';
 export * from './computeLayout';
 export * from './checkLayout';
+export * from './boardFit';

@@ -76,6 +76,11 @@ export const layoutSchema = obj({
     buttonHeight: px,
     buttonMaxWidth: px,
   }),
+  lineArea: obj({
+    previewShare: share,
+    poleInsetShare: share,
+    ropeHeightShare: share,
+  }),
 });
 
 // Feature switches; remote config can change them later (Phase 17).

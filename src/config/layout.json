@@ -48,5 +48,10 @@
     "padding": 16,
     "buttonHeight": 56,
     "buttonMaxWidth": 280
+  },
+  "lineArea": {
+    "previewShare": 0.15,
+    "poleInsetShare": 0.05,
+    "ropeHeightShare": 0.35
   }
 }
