@@ -6,3 +6,4 @@ export * from './checkLayout';
 export * from './boardFit';
 export * from './cover';
 export * from './tooSmall';
+export * from './textFit';

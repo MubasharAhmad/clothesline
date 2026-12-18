@@ -1,4 +1,6 @@
-import type { LayoutSpec, Rect, RegionName } from '@layout/index';
+import { inset, type LayoutSpec, type Rect, type RegionName } from '@layout/index';
+import { t } from '@i18n/index';
+import { FittedText } from '@ui/text';
 import type { GameObjects } from 'phaser';
 import { getGameConfig } from '../gameRegistry';
 import { BackgroundView } from '../views/BackgroundView';
@@ -24,6 +26,9 @@ const buttonColour = 0xffffff;
 const regionAlpha = 1;
 const labelSize = 14;
 const labelInset = 4;
+/** Wanted size of the sample text; it shrinks and wraps to fit the pile region. */
+const sampleSize = 28;
+const sampleColour = '#023047';
 
 /** Draws the layout engine's boxes for the gameplay screen. */
 export class LayoutDemoScene extends BaseScene {
@@ -31,6 +36,7 @@ export class LayoutDemoScene extends BaseScene {
   private background?: BackgroundView;
   private boxes?: GameObjects.Graphics;
   private labels = new Map<string, GameObjects.Text>();
+  private sample?: FittedText;
   private creates = 0;
   private layouts = 0;
 
@@ -40,12 +46,23 @@ export class LayoutDemoScene extends BaseScene {
 
   create(): void {
     this.creates += 1;
-    this.background = new BackgroundView(this, getGameConfig(this).display.background);
+    const config = getGameConfig(this);
+    this.background = new BackgroundView(this, config.display.background);
     this.boxes = this.add.graphics();
+    this.labels = new Map();
+    // Step 2.11: a long string that must fit the pile region at every size.
+    const sample = new FittedText(
+      this,
+      t('demo.longText'),
+      { size: sampleSize, colour: sampleColour, bold: true },
+      config.layout.text,
+    );
+    this.sample = sample;
     setTestHook('layoutDemo', {
       spec: () => this.layout,
       creates: () => this.creates,
       layouts: () => this.layouts,
+      sampleText: () => ({ box: sample.box, bounds: sample.bounds(), fit: sample.fit }),
     });
     this.startLayout();
     document.body.dataset.scene = SceneKey.LayoutDemo;
@@ -68,6 +85,14 @@ export class LayoutDemoScene extends BaseScene {
     outline(boxes, spec.safe, outlineColour);
     outline(boxes, spec.content, outlineColour);
     for (const button of spec.buttons) outline(boxes, button.rect, buttonColour, 2);
+    const pile = spec.regions.pile;
+    if (pile !== undefined) {
+      this.sample?.layout({
+        box: inset(pile, spec.margin),
+        textScale: spec.textScale,
+        renderScale: this.renderScale,
+      });
+    }
     for (const [name, text] of this.labels) text.setVisible(names.includes(name as RegionName));
   }
 

@@ -92,6 +92,12 @@ export const layoutSchema = obj({
     buttonHeight: px,
     buttonMaxWidth: px,
   }),
+  // RESPONSIVE.md section 5.
+  text: obj({
+    bodySize: num({ min: 8, integer: true }),
+    minSize: num({ min: 8, integer: true }),
+    maxSize: num({ min: 8, integer: true }),
+  }),
   lineArea: obj({
     previewShare: share,
     poleInsetShare: share,
