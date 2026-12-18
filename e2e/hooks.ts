@@ -7,10 +7,18 @@ declare global {
   }
 }
 
-/** Calls `window.__clothesline[name][method]()` (or `[name]()` with no method) in the page. */
-export async function callHook<T>(page: Page, name: string, method?: string): Promise<T> {
+/**
+ * Calls `window.__clothesline[name][method](...args)` (or `[name](...args)` with
+ * no method) in the page. Arguments must be JSON-safe.
+ */
+export async function callHook<T>(
+  page: Page,
+  name: string,
+  method?: string,
+  args: readonly (string | number)[] = [],
+): Promise<T> {
   return page.evaluate(
-    ([hookName, hookMethod]) => {
+    ([hookName, hookMethod, hookArgs]) => {
       const hooks = window.__clothesline;
       if (hooks === undefined) throw new Error('Test hooks are off; add ?test to the address');
       const value = hooks[hookName];
@@ -20,8 +28,8 @@ export async function callHook<T>(page: Page, name: string, method?: string): Pr
           : (value as Record<string, unknown> | undefined)?.[hookMethod];
       if (typeof target !== 'function')
         throw new Error(`No test hook ${hookName}.${hookMethod ?? ''}`);
-      return (target as () => unknown)();
+      return (target as (...values: unknown[]) => unknown)(...hookArgs);
     },
-    [name, method] as const,
+    [name, method, args] as const,
   ) as Promise<T>;
 }

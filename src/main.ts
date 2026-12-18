@@ -3,6 +3,7 @@ import displayConfig from '@config/display.json';
 import { GridTestScene } from '@game/debug/GridTestScene';
 import { LayoutDemoScene } from '@game/debug/LayoutDemoScene';
 import { LayoutOverlayScene } from '@game/debug/LayoutOverlay';
+import { layoutReport } from '@game/debug/layoutReport';
 import { enableTestHooks, setTestHook } from '@game/debug/testHooks';
 import { urlFlagsKey } from '@game/gameRegistry';
 import { BootScene, HomeScene, PreloadScene } from '@game/scenes/index';
@@ -57,6 +58,7 @@ game.registry.set(urlFlagsKey, flags);
 const viewportLog: Viewport[] = [];
 setTestHook('display', () => ({ ...getDisplay(game) }));
 setTestHook('safeArea', () => ({ ...getDisplay(game).insets }));
+setTestHook('layoutReport', () => layoutReport(game));
 setTestHook('viewportEvents', () => viewportLog.map((entry) => ({ ...entry })));
 
 function show(viewport: Viewport): void {

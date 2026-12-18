@@ -92,3 +92,9 @@ Choice: Regions touch with no gap (spacing is the views' job). The portrait cap 
 Why: keeps every matrix device inside the rules with simple, predictable maths.
 Revisit if: real art needs gaps between regions, or playtests want the pile on the other side in compact mode.
 
+
+## D14: Screenshot baselines come from CI and change only on purpose
+Date: 2026-12-18 · Status: decided (step 2.12)
+Choice: `e2e/responsive.spec.ts` compares each matrix entry's home screen and gameplay demo with a baseline in `e2e/baselines/<project>/<name>.png`, taken at CSS size (`scale: 'css'`) with up to 1% of pixels allowed to differ. Baselines are made by CI's Linux Chromium (software WebGL), because the agent machine has no browser and other systems draw text differently. To make or update them, push a commit whose message contains `[update-baselines]` and says why; CI then runs Playwright with `--update-snapshots`, and the new pictures land in `baselines/` on the `ci-screenshots` branch (and the run artifact) to be reviewed and committed to main in a follow-up commit. A missing baseline fails the test. Running the suite on another system needs `--ignore-snapshots`. The gameplay demo plays a real core game (`levels/test/basic.json`, seed 1) in plain shapes so the resize test can make moves.
+Why: RESPONSIVE.md 10.1 asks for stored baselines updated only on purpose with the reason in the commit message.
+Revisit if: the CI runner image changes how it draws (update all baselines once), or flaky diffs need a higher tolerance.

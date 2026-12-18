@@ -25,6 +25,10 @@ export interface TextPlacement {
   renderScale: number;
 }
 
+/** Data keys on the text object that the layout report reads. */
+export const layoutBoxKey = 'layoutBox';
+export const layoutFitsKey = 'layoutFits';
+
 const defaultFont = 'system-ui, sans-serif';
 
 /** A text object that fits itself inside a box each time it is laid out. */
@@ -84,6 +88,8 @@ export class FittedText {
     text.setWordWrapWidth(fit.wrapWidth ?? null);
     this.lastFit = { ...fit, size: { width: text.width, height: text.height } };
     this.lastPlacement = placement;
+    // Read by the layout report (src/game/debug/layoutReport.ts).
+    text.setData(layoutBoxKey, box).setData(layoutFitsKey, fit.fits);
     const centre = (this.options.align ?? 'centre') === 'centre';
     const rtl = this.options.rtl === true;
     const originX = centre ? 0.5 : rtl ? 1 : 0;

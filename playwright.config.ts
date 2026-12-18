@@ -13,7 +13,13 @@ export default defineConfig({
   forbidOnly: inCi,
   // Software WebGL on CI is slow at 4K (a 7680 × 4320 canvas), so allow time to boot.
   timeout: 60_000,
-  expect: { timeout: 20_000 },
+  expect: {
+    timeout: 20_000,
+    // Screenshot baselines (RESPONSIVE.md section 10.1, check 2): CSS-size
+    // pictures with a small tolerance. Update them only on purpose (D14).
+    toHaveScreenshot: { maxDiffPixelRatio: 0.01, scale: 'css', animations: 'disabled' },
+  },
+  snapshotPathTemplate: '{testDir}/baselines/{projectName}/{arg}{ext}',
   retries: inCi ? 1 : 0,
   reporter: inCi ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {

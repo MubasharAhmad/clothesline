@@ -54,7 +54,20 @@ jobs:
       - name: Install Chromium system libraries
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
-      - run: npm run test:e2e
+      - name: Run browser tests
+        env:
+          # A commit message with [update-baselines] remakes the screenshot baselines (D14).
+          UPDATE_BASELINES: ${{ contains(github.event.head_commit.message, '[update-baselines]') }}
+        run: |
+          if [ "$UPDATE_BASELINES" != "true" ]; then
+            npm run test:e2e
+            exit 0
+          fi
+          status=0
+          npm run test:e2e -- --update-snapshots || status=$?
+          mkdir -p e2e-screenshots/baselines
+          cp -r e2e/baselines/. e2e-screenshots/baselines/ || true
+          exit "$status"
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

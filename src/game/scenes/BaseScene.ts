@@ -28,6 +28,16 @@ export abstract class BaseScene extends Scene {
     return this.currentLayout;
   }
 
+  /** The newest layout, or undefined before `startLayout()`; read by the layout report. */
+  get layoutSpec(): LayoutSpec | undefined {
+    return this.currentLayout;
+  }
+
+  /** True while the "make the window bigger" panel covers this scene. */
+  get tooSmallShowing(): boolean {
+    return this.tooSmallPanel?.visible === true;
+  }
+
   /** Render scale for text and other objects that keep their own resolution. */
   protected get renderScale(): number {
     return getDisplay(this.game).renderScale;

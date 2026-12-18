@@ -1,4 +1,5 @@
-import { inset, type LayoutSpec, type Rect, type RegionName } from '@layout/index';
+import { loadLevel } from '@core/index';
+import { contains, inset, type LayoutSpec, type Rect, type RegionName } from '@layout/index';
 import { t } from '@i18n/index';
 import { FittedText } from '@ui/text';
 import type { GameObjects } from 'phaser';
@@ -6,6 +7,8 @@ import { getGameConfig } from '../gameRegistry';
 import { BackgroundView } from '../views/BackgroundView';
 import { BaseScene } from '../scenes/BaseScene';
 import { SceneKey } from '../scenes/sceneKeys';
+import demoLevel from '../../../levels/test/basic.json';
+import { DemoGameView } from './DemoGameView';
 import { outline } from './outline';
 import { setTestHook } from './testHooks';
 
@@ -29,6 +32,8 @@ const labelInset = 4;
 /** Wanted size of the sample text; it shrinks and wraps to fit the pile region. */
 const sampleSize = 28;
 const sampleColour = '#023047';
+/** Fixed seed so every run of the demo deals the same lines. */
+const demoSeed = 1;
 
 /** Draws the layout engine's boxes for the gameplay screen. */
 export class LayoutDemoScene extends BaseScene {
@@ -37,6 +42,8 @@ export class LayoutDemoScene extends BaseScene {
   private boxes?: GameObjects.Graphics;
   private labels = new Map<string, GameObjects.Text>();
   private sample?: FittedText;
+  private demo?: DemoGameView;
+  private buttonZones = new Map<string, GameObjects.Zone>();
   private creates = 0;
   private layouts = 0;
 
@@ -50,6 +57,18 @@ export class LayoutDemoScene extends BaseScene {
     this.background = new BackgroundView(this, config.display.background);
     this.boxes = this.add.graphics();
     this.labels = new Map();
+    this.buttonZones = new Map();
+    // Step 2.12: a real core game in plain shapes, for the resize test.
+    const demo = new DemoGameView(
+      this,
+      loadLevel(demoLevel),
+      {
+        continueExtraSlots: config.balance.continueExtraSlots,
+        threeStarBasketMax: config.balance.threeStarBasketMax,
+      },
+      demoSeed,
+    );
+    this.demo = demo;
     // Step 2.11: a long string that must fit the pile region at every size.
     const sample = new FittedText(
       this,
@@ -63,6 +82,12 @@ export class LayoutDemoScene extends BaseScene {
       creates: () => this.creates,
       layouts: () => this.layouts,
       sampleText: () => ({ box: sample.box, bounds: sample.bounds(), fit: sample.fit }),
+    });
+    setTestHook('demoGame', {
+      state: () => structuredClone(demo.state),
+      tappable: () => demo.game.tappableIds(),
+      pointOf: (id: string) => demo.pointOf(id),
+      misplaced: () => this.misplacedViews(),
     });
     this.startLayout();
     document.body.dataset.scene = SceneKey.LayoutDemo;
@@ -84,7 +109,14 @@ export class LayoutDemoScene extends BaseScene {
     }
     outline(boxes, spec.safe, outlineColour);
     outline(boxes, spec.content, outlineColour);
-    for (const button of spec.buttons) outline(boxes, button.rect, buttonColour, 2);
+    for (const button of spec.buttons) {
+      outline(boxes, button.rect, buttonColour, 2);
+      this.buttonZone(button.id, button.rect);
+    }
+    for (const [id, zone] of this.buttonZones) {
+      zone.setVisible(spec.buttons.some((button) => button.id === id));
+    }
+    this.demo?.layout(spec, getGameConfig(this).layout);
     const pile = spec.regions.pile;
     if (pile !== undefined) {
       this.sample?.layout({
@@ -94,6 +126,27 @@ export class LayoutDemoScene extends BaseScene {
       });
     }
     for (const [name, text] of this.labels) text.setVisible(names.includes(name as RegionName));
+  }
+
+  /** Names of drawn game shapes that are not inside their region. */
+  private misplacedViews(): string[] {
+    const spec = this.layout;
+    return (this.demo?.views ?? [])
+      .filter((view) => {
+        const region = spec.regions[view.region];
+        return region === undefined || !contains(region, view.rect);
+      })
+      .map((view) => view.name);
+  }
+
+  /** An invisible tap target over each layout button, so the layout report sees it. */
+  private buttonZone(id: string, area: Rect): void {
+    let zone = this.buttonZones.get(id);
+    if (zone === undefined) {
+      zone = this.add.zone(0, 0, 1, 1).setOrigin(0).setName(`button:${id}`).setInteractive();
+      this.buttonZones.set(id, zone);
+    }
+    zone.setPosition(area.x, area.y).setSize(area.w, area.h);
   }
 
   private label(name: string, area: Rect): void {
