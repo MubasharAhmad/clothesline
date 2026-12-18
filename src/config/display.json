@@ -15,7 +15,10 @@
       "height": 12,
       "colour": "#ffffff",
       "trackColour": "#219ebc"
-    }
+    },
+    "messageFontSize": 20,
+    "messagePadding": 24,
+    "panelColour": "#ffffff"
   },
   "background": {
     "width": 1600,

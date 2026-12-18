@@ -35,6 +35,9 @@ export const displaySchema = obj({
     textColour: hexColour,
     titleFontSize: num({ min: 8, integer: true }),
     titleGap: px,
+    messageFontSize: num({ min: 8, integer: true }),
+    messagePadding: px,
+    panelColour: hexColour,
     loadingBar: obj({ width: px, height: px, colour: hexColour, trackColour: hexColour }),
   }),
   // Placeholder "cover" background art in art units (RESPONSIVE.md section 4).

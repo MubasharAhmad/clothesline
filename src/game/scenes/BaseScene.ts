@@ -1,6 +1,8 @@
-import { computeLayout, type LayoutSpec, type ScreenKind } from '@layout/index';
+import { computeLayout, isTooSmall, type LayoutSpec, type ScreenKind } from '@layout/index';
 import { displayChangedEvent, fitCamera, getDisplay } from '@platform/display';
+import { TooSmallPanel } from '@ui/TooSmallPanel';
 import { Scene } from 'phaser';
+import { setTestHook } from '../debug/testHooks';
 import { getGameConfig, getUrlFlags } from '../gameRegistry';
 
 /** Registry key for the newest layout, read by the debug overlay and the layout report. */
@@ -16,6 +18,7 @@ export abstract class BaseScene extends Scene {
   /** Which kind of screen the layout engine should build. */
   protected abstract readonly screen: ScreenKind;
   private currentLayout?: LayoutSpec;
+  private tooSmallPanel: TooSmallPanel | undefined;
 
   /** The newest layout. Only valid after `startLayout()`. */
   protected get layout(): LayoutSpec {
@@ -35,6 +38,7 @@ export abstract class BaseScene extends Scene {
 
   /** Lays the scene out now and on every later viewport change, until the scene shuts down. */
   protected startLayout(): void {
+    this.tooSmallPanel = undefined;
     this.relayout();
     this.game.events.on(displayChangedEvent, this.relayout);
     this.events.once('shutdown', () => this.game.events.off(displayChangedEvent, this.relayout));
@@ -44,6 +48,7 @@ export abstract class BaseScene extends Scene {
   protected readonly relayout = (): void => {
     const display = getDisplay(this.game);
     fitCamera(this.cameras.main, display);
+    const config = getGameConfig(this);
     const flags = getUrlFlags(this);
     const spec = computeLayout(
       {
@@ -54,10 +59,32 @@ export abstract class BaseScene extends Scene {
         largeText: flags.largeText === true,
         screen: this.screen,
       },
-      getGameConfig(this).layout,
+      config.layout,
     );
     this.currentLayout = spec;
     this.registry.set(layoutKey, spec);
     this.onLayout(spec);
+    this.checkSize(
+      spec,
+      isTooSmall(display.cssWidth, display.cssHeight, config.display.minViewport),
+    );
   };
+
+  /** Pauses behind the "make the window bigger" panel while the viewport is too small. */
+  private checkSize(spec: LayoutSpec, tooSmall: boolean): void {
+    if (tooSmall) {
+      this.tooSmallPanel ??= new TooSmallPanel(this, getGameConfig(this).display.ui);
+      this.tooSmallPanel.show(spec.viewport, this.renderScale);
+      if (!this.scene.isPaused()) this.scene.pause();
+    } else {
+      this.tooSmallPanel?.hide();
+      if (this.scene.isPaused()) this.scene.resume();
+    }
+    const panel = this.tooSmallPanel;
+    setTestHook('tooSmall', {
+      visible: () => panel?.visible === true,
+      text: () => panel?.text ?? '',
+      paused: () => this.scene.isPaused(),
+    });
+  }
 }

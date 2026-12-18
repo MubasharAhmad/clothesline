@@ -5,3 +5,4 @@ export * from './computeLayout';
 export * from './checkLayout';
 export * from './boardFit';
 export * from './cover';
+export * from './tooSmall';
