@@ -1,2 +1,5 @@
-// Public entry for src/layout/. Empty until a later step adds code here; it lets the @layout alias be checked now.
-export {};
+// Public entry for src/layout/: the pure layout engine.
+export * from './rect';
+export * from './types';
+export * from './computeLayout';
+export * from './checkLayout';

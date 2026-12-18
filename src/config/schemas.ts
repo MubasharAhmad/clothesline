@@ -59,6 +59,23 @@ export const layoutSchema = obj({
     pile: region,
     boosterBar: sizedRegion,
   }),
+  largeTextFactor: num({ min: 1, max: 2 }),
+  boosterCount: num({ min: 1, max: 8, integer: true }),
+  compactLeftShare: share,
+  home: obj({
+    playWidthFactor: share,
+    playMaxWidth: px,
+    playHeight: sizedRegion,
+    playCentre: share,
+  }),
+  popup: obj({
+    maxWidth: px,
+    maxHeightShare: share,
+    preferredHeight: px,
+    padding: px,
+    buttonHeight: px,
+    buttonMaxWidth: px,
+  }),
 });
 
 // Feature switches; remote config can change them later (Phase 17).
