@@ -5,6 +5,7 @@ import { addToBasket, autoMoveToLine, isBasketFull, isBasketWarning } from './ba
 import { isCovered, revealUncovered, takeFromPile } from './board';
 import type { GameEvent } from './events';
 import { dryLine, findLineFor, hangItem, isFull, lineAt } from './lines';
+import { settleEnd } from './rules';
 import { cloneState } from './state';
 import type { GameState } from './types';
 
@@ -97,6 +98,7 @@ export class TapItemCommand {
         slots: state.basket.slots,
       });
     }
+    events.push(...settleEnd(state));
     this.before = cloneState(current);
     return { state, events, changed: true };
   }
