@@ -1,3 +1,5 @@
+import { type Insets, parseInsets } from './insets';
+
 // Debug and test switches read from the page address (RESPONSIVE.md section 8).
 // Parsing is pure so it can be unit tested; the game reads location.search once at start.
 
@@ -6,6 +8,8 @@ export interface UrlFlags {
   scale?: number;
   /** `?demo=<name>`: opens a demo scene instead of Home (used by browser tests). */
   demo?: string;
+  /** `?insets=t,r,b,l`: forces the safe area insets in CSS px. */
+  insets?: Insets;
   /** `?test`: exposes the read-only test hooks on `window.__clothesline`. */
   test: boolean;
 }
@@ -26,6 +30,9 @@ export function parseUrlFlags(search: string): UrlFlags {
   const flags: UrlFlags = { test: params.has('test') };
   const scale = readScale(params.get('scale'));
   if (scale !== undefined) flags.scale = scale;
+  const insets = params.get('insets');
+  const parsedInsets = insets === null ? undefined : parseInsets(insets);
+  if (parsedInsets !== undefined) flags.insets = parsedInsets;
   const demo = params.get('demo');
   if (demo !== null && /^[a-z-]+$/.test(demo)) flags.demo = demo;
   return flags;

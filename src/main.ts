@@ -11,6 +11,7 @@ import {
   getDisplay,
   renderScaleFor,
 } from '@platform/display';
+import { createCssInsetProbe, readSafeArea } from '@platform/safeArea';
 import { parseUrlFlags } from '@platform/urlFlags';
 import { AUTO, Game, Scale } from 'phaser';
 
@@ -51,7 +52,9 @@ const game = new Game({
   scene: [BootScene, PreloadScene, HomeScene, GridTestScene],
 });
 game.registry.set(urlFlagsKey, flags);
+const insetProbe = createCssInsetProbe(document);
 setTestHook('display', () => ({ ...getDisplay(game) }));
+setTestHook('safeArea', () => readSafeArea(insetProbe, flags.insets));
 
 function resizeToPage(): void {
   applyDisplay(game, measure());

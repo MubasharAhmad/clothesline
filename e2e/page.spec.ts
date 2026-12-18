@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { deviceMatrix } from './devices.ts';
+import { callHook } from './hooks.ts';
 
 // Step 2.2: on a phone, scrolling, pinching and double-tapping the canvas do nothing.
 
@@ -66,4 +67,14 @@ test('the canvas ignores scroll, pinch and double-tap on a touch screen', async 
     return event.defaultPrevented;
   });
   expect(menuBlocked).toBe(true);
+});
+
+test('the ?insets= override sets the safe area', async ({ page }) => {
+  await page.goto('/?test');
+  await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
+  // Desktop Chromium reports no safe area of its own.
+  expect(await callHook(page, 'safeArea')).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
+  await page.goto('/?test&insets=47,0,34,0');
+  await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
+  expect(await callHook(page, 'safeArea')).toEqual({ top: 47, right: 0, bottom: 34, left: 0 });
 });
