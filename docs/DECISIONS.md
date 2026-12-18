@@ -53,3 +53,9 @@ Date: 2026-12-18 · Status: decided
 Choice: Aliases (`@core/*`, `@game/*` and the other `src/` folders) are listed only in `tsconfig.json` `paths`. Vite reads them with its built-in `resolve.tsconfigPaths` option, so no plugin or extra dependency is needed. Each aliased folder has an `index.ts` entry, empty for now, and `tests/aliases.ts` imports every alias so a broken one fails the type check.
 Why: One list can't drift out of sync, and Vite 8 supports this natively.
 Revisit if: Vitest or another tool fails to resolve the aliases; then add a matching list in its config.
+
+## D8: Lint boundary for pure code, and Prettier scope
+Date: 2026-12-18 · Status: decided
+Choice: In src/core and src/layout, ESLint blocks importing phaser, the browser globals (window, document), storage, timers and Math.random. Prettier formats code and config files; Markdown docs are left out so tables and wording stay as written.
+Why: AGENTS.md rules 1 and 4 (pure core, seeded randomness) are enforced by the linter, not by memory.
+Revisit if: a pure module needs a timer-like API; pass a clock in instead.

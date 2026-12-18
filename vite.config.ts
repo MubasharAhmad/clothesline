@@ -12,10 +12,12 @@ export default defineConfig({
     outDir: 'dist',
     // Phaser alone is larger than Vite's default warning size.
     chunkSizeWarningLimit: 2000,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Keep Phaser in its own file so game code changes don't bust its cache.
-        manualChunks: (id: string) => (id.includes('node_modules/phaser') ? 'phaser' : undefined),
+        codeSplitting: {
+          groups: [{ name: 'phaser', test: /node_modules[\\/]phaser/ }],
+        },
       },
     },
   },
