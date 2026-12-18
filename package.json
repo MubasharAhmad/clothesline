@@ -1,0 +1,22 @@
+{
+  "name": "clothesline",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A calm, colourful sort puzzle about laundry day.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}

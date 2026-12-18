@@ -21,4 +21,15 @@ A calm, colourful sort puzzle about laundry day. Tap clothes from a messy pile a
 
 ## Status
 
-Planning done. No game code yet. Next step: Phase 0, step 0.1 in [docs/PLAN.md](docs/PLAN.md).
+Step 0.1 done: the project builds and shows an empty full-window canvas. Next step: 0.2 in [docs/PLAN.md](docs/PLAN.md).
+
+## Run it
+
+Needs Node 22.12 or newer.
+
+```
+npm install
+npm run dev      # dev server at http://localhost:5173
+npm run build    # production build into dist/
+npm run preview  # serve the build
+```

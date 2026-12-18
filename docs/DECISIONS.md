@@ -41,3 +41,9 @@ Date: 2026-12-18 · Status: decided (confirm at Phase 20.5)
 Choice: Phones locked to portrait in the app; tablets and web allow both orientations, so landscape layouts are always built and tested.
 Why: The game is designed for one-hand portrait play; tablets and desktop windows are often landscape.
 Revisit if: playtests show players want landscape on phones.
+
+## D6: TypeScript 6.0.3, not TypeScript 7
+Date: 2026-12-18 · Status: decided
+Choice: Pin TypeScript 6.0.3. Phaser 4.3.0 and Vite 8.4.4 are the current releases and are pinned too.
+Why: PLAN step 0.1 asks for the newest TypeScript the lint tools support. npm's latest is 7.1.2, but typescript-eslint 8.76.0 supports only TypeScript below 6.1.0.
+Revisit if: typescript-eslint adds TypeScript 7 support.

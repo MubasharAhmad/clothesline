@@ -7,3 +7,4 @@ Format: `YYYY-MM-DD | step | what was done | note`
 | Date | Step | Done | Note |
 | --- | --- | --- | --- |
 | 2026-12-18 | docs | Design (FEATURES.md), plan (PLAN.md), screen size spec (RESPONSIVE.md), agent guide (AGENTS.md) | No game code yet. Next: step 0.1 |
+| 2026-12-18 | 0.1 | Vite 8.4.4 + TypeScript 6.0.3 (strict) + Phaser 4.3.0 project; full-window sky-blue canvas (Scale.RESIZE); `dev`, `build`, `preview` scripts | TypeScript 6.0.3 not 7.x, see D6. Build checked; the canvas could not be viewed in a browser in the cloud session, so check `npm run dev` locally. Next: 0.2 |
