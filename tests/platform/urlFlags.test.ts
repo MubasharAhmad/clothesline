@@ -19,4 +19,12 @@ describe('parseUrlFlags', () => {
     expect(parseUrlFlags('?scale=9')).toEqual({ test: false });
     expect(parseUrlFlags('?scale=0.1')).toEqual({ test: false });
   });
+
+  it('reads the left-handed and large text switches', () => {
+    expect(parseUrlFlags('?lefthanded&largetext')).toEqual({
+      test: false,
+      leftHanded: true,
+      largeText: true,
+    });
+  });
 });

@@ -3,6 +3,7 @@ export const SceneKey = {
   Preload: 'Preload',
   Home: 'Home',
   GridTest: 'GridTest',
+  LayoutDemo: 'LayoutDemo',
 } as const;
 
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
@@ -10,4 +11,5 @@ export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 /** Demo scenes that `?demo=<name>` can open instead of Home (browser tests use them). */
 export const demoScenes: Readonly<Record<string, SceneKey>> = {
   grid: SceneKey.GridTest,
+  layout: SceneKey.LayoutDemo,
 };

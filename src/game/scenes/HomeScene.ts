@@ -1,12 +1,14 @@
 import { t } from '@i18n/index';
-import { displayChangedEvent, fitCamera, getDisplay } from '@platform/display';
-import { type GameObjects, Scene } from 'phaser';
+import type { LayoutSpec } from '@layout/index';
+import type { GameObjects } from 'phaser';
 import { getGameConfig } from '../gameRegistry';
+import { BaseScene } from './BaseScene';
 import { placeholderAtlas } from './PreloadScene';
 import { SceneKey } from './sceneKeys';
 
-/** Empty home screen for now: the game title and two placeholder items. */
-export class HomeScene extends Scene {
+/** Home screen for now: the game title and two placeholder items where Play will go. */
+export class HomeScene extends BaseScene {
+  protected readonly screen = 'home';
   private title?: GameObjects.Text;
   private items: GameObjects.Image[] = [];
 
@@ -23,33 +25,27 @@ export class HomeScene extends Scene {
         fontStyle: 'bold',
         color: ui.textColour,
       })
-      .setOrigin(0.5)
-      .setResolution(getDisplay(this.game).renderScale);
+      .setOrigin(0.5);
     this.items = [
       this.add.image(0, 0, placeholderAtlas, 'shirt'),
       this.add.image(0, 0, placeholderAtlas, 'sock'),
     ];
-
-    this.place();
-    this.game.events.on(displayChangedEvent, this.place);
-    this.events.once('shutdown', () => this.game.events.off(displayChangedEvent, this.place));
+    this.startLayout();
 
     // Lets browser tests wait until the boot flow has finished.
     document.body.dataset.scene = SceneKey.Home;
   }
 
-  // Simple centring until the layout engine arrives in Phase 2.
-  private readonly place = (): void => {
-    const display = getDisplay(this.game);
-    fitCamera(this.cameras.main, display);
-    this.title?.setResolution(display.renderScale);
-    const { cssWidth: width, cssHeight: height } = display;
+  protected onLayout(spec: LayoutSpec): void {
     const gap = getGameConfig(this).display.ui.titleGap;
-    this.title?.setPosition(width / 2, height / 2);
-    const titleBottom = height / 2 + (this.title?.height ?? 0) / 2;
+    const title = spec.regions.title ?? spec.column;
+    this.title?.setResolution(this.renderScale);
+    this.title?.setPosition(title.x + title.w / 2, title.y + title.h / 2);
+    // The placeholders sit where the Play button will go (Phase 4).
+    const play = spec.regions.play ?? spec.column;
     this.items.forEach((item, index) => {
       const offset = (index - (this.items.length - 1) / 2) * (item.width + gap);
-      item.setPosition(width / 2 + offset, titleBottom + gap + item.height / 2);
+      item.setPosition(play.x + play.w / 2 + offset, play.y + play.h / 2);
     });
-  };
+  }
 }
