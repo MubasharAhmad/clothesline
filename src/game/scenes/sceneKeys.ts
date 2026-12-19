@@ -5,6 +5,7 @@ export const SceneKey = {
   GridTest: 'GridTest',
   LayoutDemo: 'LayoutDemo',
   LayoutOverlay: 'LayoutOverlay',
+  ArtGallery: 'ArtGallery',
 } as const;
 
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
@@ -13,4 +14,5 @@ export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 export const demoScenes: Readonly<Record<string, SceneKey>> = {
   grid: SceneKey.GridTest,
   layout: SceneKey.LayoutDemo,
+  art: SceneKey.ArtGallery,
 };

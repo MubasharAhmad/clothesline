@@ -1,5 +1,6 @@
 import './styles.css';
 import displayConfig from '@config/display.json';
+import { ArtGalleryScene } from '@game/debug/ArtGalleryScene';
 import { GridTestScene } from '@game/debug/GridTestScene';
 import { LayoutDemoScene } from '@game/debug/LayoutDemoScene';
 import { LayoutOverlayScene } from '@game/debug/LayoutOverlay';
@@ -54,7 +55,15 @@ const game = new Game({
     width: firstBacking.width,
     height: firstBacking.height,
   },
-  scene: [BootScene, PreloadScene, HomeScene, GridTestScene, LayoutDemoScene, LayoutOverlayScene],
+  scene: [
+    BootScene,
+    PreloadScene,
+    HomeScene,
+    GridTestScene,
+    LayoutDemoScene,
+    LayoutOverlayScene,
+    ArtGalleryScene,
+  ],
 });
 game.registry.set(urlFlagsKey, flags);
 

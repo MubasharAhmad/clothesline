@@ -42,7 +42,7 @@ These do not block the early phases. Each one is needed by the phase shown. Reco
 
 - [x] Phase 0: Project setup and tooling
 - [x] Phase 1: Core rules engine (no graphics)
-- [ ] Phase 2: Responsive display foundation
+- [x] Phase 2: Responsive display foundation
 - [ ] Phase 3: First playable level
 - [ ] Phase 4: Game feel and sound basics
 - [ ] Phase 5: Level tools: solver, generator, preview

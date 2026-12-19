@@ -112,6 +112,63 @@ export const layoutSchema = obj({
   }),
 });
 
+const colourArt = obj({
+  fill: hexColour,
+  // Colour-blind pattern (FEATURES 20); "plain" draws none.
+  pattern: str(
+    /^(stripes|dots|stars|checks|waves|zigzag|hearts|triangles|plain|crosshatch)$/,
+    'a pattern name',
+  ),
+  patternTint: hexColour,
+});
+const ms = num({ min: 0, integer: true });
+
+// Placeholder art colours and animation timings (FEATURES 5.1, 17, 20; PLAN Phase 3).
+export const artSchema = obj({
+  itemFrameSize: num({ min: 16, max: 512, integer: true }),
+  colours: obj({
+    red: colourArt,
+    orange: colourArt,
+    yellow: colourArt,
+    green: colourArt,
+    teal: colourArt,
+    blue: colourArt,
+    purple: colourArt,
+    pink: colourArt,
+    white: colourArt,
+    black: colourArt,
+  }),
+  faceDownTint: hexColour,
+  coveredShade: share,
+  outlineColour: hexColour,
+  ropeColour: hexColour,
+  poleColour: hexColour,
+  pegColour: hexColour,
+  basketColour: hexColour,
+  slotColour: hexColour,
+  warningColour: hexColour,
+  panelColour: hexColour,
+  dimColour: hexColour,
+  dimAlpha: share,
+  buttonColour: hexColour,
+  buttonTextColour: hexColour,
+  starColour: hexColour,
+  starEmptyColour: hexColour,
+  animation: obj({
+    flyMs: ms,
+    staggerMs: ms,
+    dryDelayMs: ms,
+    dryMs: ms,
+    arriveMs: ms,
+    shiftMs: ms,
+    revealMs: ms,
+    wobbleMs: ms,
+    resultDelayMs: ms,
+    fastQueueLength: num({ min: 1, integer: true }),
+    fastTimeScale: num({ min: 1, max: 20 }),
+  }),
+});
+
 // Feature switches; remote config can change them later (Phase 17).
 export const featuresSchema = obj({
   ads: bool,
@@ -128,3 +185,4 @@ export type BalanceConfig = Checked<typeof balanceSchema>;
 export type DisplayConfig = Checked<typeof displaySchema>;
 export type LayoutConfig = Checked<typeof layoutSchema>;
 export type FeaturesConfig = Checked<typeof featuresSchema>;
+export type ArtConfig = Checked<typeof artSchema>;

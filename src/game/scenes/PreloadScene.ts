@@ -1,9 +1,8 @@
 import { Display, Scene } from 'phaser';
 import { fitCamera, getDisplay } from '@platform/display';
+import { placeholderAtlas } from '../assets/frames';
 import { getGameConfig, getUrlFlags } from '../gameRegistry';
 import { demoScenes, SceneKey } from './sceneKeys';
-
-export const placeholderAtlas = 'placeholder';
 
 /** Shows a loading bar while the first assets load, then opens Home. */
 export class PreloadScene extends Scene {
