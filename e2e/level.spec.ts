@@ -128,3 +128,20 @@ test('step 3.4: lines, pegs, tags and the preview stay in the line area', async 
     if (lines !== undefined) expect(inside(lines, part.rect), part.name).toBe(true);
   }
 });
+
+test('step 3.5: basket slots fit the basket and stay at least 40 px', async ({
+  page,
+}, testInfo) => {
+  test.skip(!threeSizes.includes(testInfo.project.name), 'runs on three sizes');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-queue');
+  const spec = await callHook<{ regions: Record<string, Box> }>(page, 'level', 'spec');
+  const slots = await callHook<Box[]>(page, 'level', 'basketSlots');
+  expect(slots).toHaveLength(5);
+  const basket = spec.regions.basket;
+  for (const slot of slots) {
+    expect(Math.min(slot.w, slot.h)).toBeGreaterThanOrEqual(40);
+    if (basket !== undefined) expect(inside(basket, slot)).toBe(true);
+  }
+  expect(await callHook<number>(page, 'level', 'warningSlot')).toBe(-1);
+});

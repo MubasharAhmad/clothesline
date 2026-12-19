@@ -65,6 +65,8 @@ export class LevelScene extends BaseScene {
         })),
       misplaced: () => board.misplaced(),
       lineParts: () => board.lines.partBounds(),
+      basketSlots: () => board.basket.slotRects,
+      warningSlot: () => board.basket.warningSlot,
     });
     this.startLayout();
     document.body.dataset.scene = SceneKey.Level;

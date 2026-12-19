@@ -4,6 +4,7 @@ import { contains, type LayoutSettings, type LayoutSpec, type Rect } from '@layo
 import type { Scene } from 'phaser';
 import { type BoardModel, lineCatalog, modelFromState } from '../model/boardModel';
 import { type BoardGeometry, boardGeometry, itemRect } from '../model/placement';
+import { BasketView } from './BasketView';
 import { depth } from './depths';
 import { ItemView } from './ItemView';
 import { LinesView } from './LinesView';
@@ -17,6 +18,7 @@ export class BoardView {
   readonly items = new Map<string, ItemView>();
   readonly pile = new PileView();
   readonly lines: LinesView;
+  readonly basket: BasketView;
   private current: BoardModel;
   private spec?: LayoutSpec;
   private settings?: LayoutSettings;
@@ -30,6 +32,7 @@ export class BoardView {
     this.slotCount = state.lines.active.length;
     this.lines = new LinesView(scene, art, this.slotCount);
     this.lines.catalog = lineCatalog(state);
+    this.basket = new BasketView(scene, art);
     for (const info of this.current.items.values())
       this.items.set(info.id, new ItemView(scene, info, art));
   }
@@ -76,6 +79,7 @@ export class BoardView {
     this.geometry = geom;
     this.pile.draw(this.current, geom, this.items, spec.regions.pile ?? geom.fit.rect);
     this.lines.draw(this.current, geom);
+    this.basket.draw(this.current, geom);
     for (const [id, place] of this.current.places) {
       if (place.at === 'pile') continue;
       this.placeItem(id);
