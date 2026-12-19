@@ -8,7 +8,7 @@ import { AnimationQueue } from '../fx/AnimationQueue';
 import { lineCatalog } from '../model/boardModel';
 import { pickItem } from '../model/placement';
 import { setTestHook } from '../debug/testHooks';
-import { getGameConfig } from '../gameRegistry';
+import { getGameConfig, getUrlFlags } from '../gameRegistry';
 import { firstLevelId, getLevel, levelNumber, nextLevelId } from '../levels';
 import { ResultPanel } from '../popups/ResultPanel';
 import { BackgroundView } from '../views/BackgroundView';
@@ -47,6 +47,7 @@ export class LevelScene extends BaseScene {
 
   create(data: LevelSceneData): void {
     const config = getGameConfig(this);
+    const flags = getUrlFlags(this);
     const level = getLevel(data.levelId ?? '') ?? getLevel(firstLevelId());
     if (level === undefined) throw new Error('No level to play.');
     this.levelId = level.id;
@@ -73,6 +74,7 @@ export class LevelScene extends BaseScene {
       onResult: (event) => {
         this.showResult(event);
       },
+      ...(flags.animSpeed === undefined ? {} : { speedFactor: flags.animSpeed }),
     });
     this.panel = new ResultPanel(
       this,

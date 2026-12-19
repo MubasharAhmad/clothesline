@@ -44,4 +44,10 @@ describe('parseUrlFlags', () => {
     expect(parseUrlFlags('?level=dev-1')).toEqual({ test: false, level: 'dev-1' });
     expect(parseUrlFlags('?level=../x')).toEqual({ test: false });
   });
+
+  it('reads an animation speed only in test runs', () => {
+    expect(parseUrlFlags('?test&animspeed=50')).toEqual({ test: true, animSpeed: 50 });
+    expect(parseUrlFlags('?animspeed=50')).toEqual({ test: false });
+    expect(parseUrlFlags('?test&animspeed=0')).toEqual({ test: true });
+  });
 });

@@ -43,6 +43,8 @@ export interface QueueOptions {
   coreState: () => GameState;
   /** Called once a win or loss has played. */
   onResult: (event: GameEvent) => void;
+  /** Plays everything this many times faster (tests only, `?animspeed=`). */
+  speedFactor?: number;
 }
 
 export class AnimationQueue {
@@ -97,11 +99,12 @@ export class AnimationQueue {
   }
 
   private ms(value: number): number {
-    return value / this.speed;
+    return value / (this.speed * (this.options.speedFactor ?? 1));
   }
 
   private later(ms: number, then: () => void): void {
-    if (ms <= 0) {
+    // Under a millisecond (or with a test speed-up) there is no point waiting a frame.
+    if (ms < 1) {
       then();
       return;
     }

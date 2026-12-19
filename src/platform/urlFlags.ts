@@ -26,11 +26,18 @@ export interface UrlFlags {
   largeText?: true;
   /** `?level=<id>`: opens a level straight away (screenshot and play tests use it). */
   level?: string;
+  /**
+   * `?animspeed=<n>`: plays level animations n times faster, honoured only with `?test`.
+   * CI's software renderer draws a 4K canvas so slowly that tests which only
+   * need the end of a level would otherwise wait minutes for its animations.
+   */
+  animSpeed?: number;
 }
 
 const minForcedScale = 0.5;
 const maxForcedScale = 4;
 const maxDebounceMs = 5000;
+const maxAnimSpeed = 1000;
 
 function readScale(raw: string | null): number | undefined {
   if (raw === null) return undefined;
@@ -57,6 +64,9 @@ export function parseUrlFlags(search: string): UrlFlags {
   if (debug !== null && /^[a-z-]+$/.test(debug)) flags.debug = debug;
   if (params.has('lefthanded')) flags.leftHanded = true;
   if (params.has('largetext')) flags.largeText = true;
+  const animSpeed = Number(params.get('animspeed') ?? Number.NaN);
+  if (flags.test && Number.isFinite(animSpeed) && animSpeed >= 1 && animSpeed <= maxAnimSpeed)
+    flags.animSpeed = animSpeed;
   const level = params.get('level');
   if (level !== null && /^[a-z0-9-]+$/.test(level)) flags.level = level;
   return flags;

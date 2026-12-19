@@ -24,8 +24,14 @@ function deviceFor(projectName: string): MatrixDevice {
   return device;
 }
 
-async function openLevel(page: Page, device: MatrixDevice, levelId: string): Promise<void> {
-  await page.goto(`/?test&insets=${device.insets.join(',')}&level=${levelId}`);
+async function openLevel(
+  page: Page,
+  device: MatrixDevice,
+  levelId: string,
+  animSpeed?: number,
+): Promise<void> {
+  const speed = animSpeed === undefined ? '' : `&animspeed=${String(animSpeed)}`;
+  await page.goto(`/?test&insets=${device.insets.join(',')}&level=${levelId}${speed}`);
   await expect(page.locator('body[data-scene="Level"]')).toBeAttached();
   await expect.poll(async () => callHook<string>(page, 'level', 'id')).toBe(levelId);
 }
@@ -215,6 +221,9 @@ test('step 3.7: fast taps end with every item in its place', async ({ page }, te
   expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
 });
 
+/** Animation speed-up for the panel test, so 4K software rendering doesn't wait minutes. */
+const panelTestSpeed = 1000;
+
 interface PanelShown {
   title: string;
   stars: number;
@@ -236,7 +245,8 @@ test('step 3.8: the win and lose panels show and work', async ({ page }, testInf
   // Plays a level with animations; slow on CI's software renderer.
   test.slow();
   const device = deviceFor(testInfo.project.name);
-  await openLevel(page, device, 'test-basic');
+  // This test is about the panels, not the animations before them.
+  await openLevel(page, device, 'test-basic', panelTestSpeed);
   for (const id of solutions['test-basic'] ?? []) await tapItem(page, id, device.touch);
   await settled(page);
   const won = await callHook<PanelShown | null>(page, 'level', 'panel');
@@ -254,7 +264,7 @@ test('step 3.8: the win and lose panels show and work', async ({ page }, testInf
   expect(typeof next).toBe('string');
   expect(before).toBe('test-basic');
 
-  await openLevel(page, device, 'test-lose');
+  await openLevel(page, device, 'test-lose', panelTestSpeed);
   const taps = losses['test-lose'] ?? [];
   for (const id of taps.slice(0, -1)) await tapItem(page, id, device.touch);
   await settled(page);
