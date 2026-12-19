@@ -2,7 +2,8 @@ import type { ArtConfig } from '@config/index';
 import type { Rect } from '@layout/index';
 import type { GameObjects, Scene, Tweens } from 'phaser';
 import { partFrames, placeholderAtlas } from '../assets/frames';
-import { hex } from '../assets/palette';
+import { hex, mix } from '../assets/palette';
+import type { FxPiece } from '../fx/lineFx';
 import type { Motion } from '../fx/motion';
 import type { BoardModel } from '../model/boardModel';
 import type { BoardGeometry } from '../model/placement';
@@ -139,6 +140,42 @@ export class BasketView {
       },
       () => undefined,
     );
+  }
+
+  /**
+   * The basket overflowed (the fail sound's visual cue): it flushes the warning
+   * colour, with a shake under full motion.
+   */
+  fail(duration: number): FxPiece {
+    const shaking = this.motion.pick(
+      'fail.basket',
+      () => true,
+      () => false,
+    );
+    this.setWarning(-1);
+    const reach = Math.max(3, this.area.h * shakeShare * 2);
+    const warm = hex(this.art.warningColour);
+    const plain = hex(this.art.slotColour);
+    const progress = { t: 0 };
+    const tween = this.scene.tweens.add({
+      targets: progress,
+      t: 1,
+      duration,
+      onUpdate: () => {
+        const t = progress.t;
+        const strength = Math.sin(Math.PI * t);
+        for (const image of this.slots) image.setTint(mix(plain, warm, strength));
+        if (shaking) this.offset(Math.sin(t * Math.PI * 8) * reach * (1 - t));
+      },
+    });
+    return {
+      tween,
+      finish: () => {
+        // The basket stays warm-tinted: the level is lost and the panel shows next.
+        for (const image of this.slots) image.setTint(warm);
+        this.offset(0);
+      },
+    };
   }
 
   /** A small side-to-side shake, again every few seconds while the warning lasts. */

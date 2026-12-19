@@ -94,6 +94,11 @@ const map = {
   sounds: Object.fromEntries(soundKeys.map((key, index) => [key, { start: index, duration: 0.5 }])),
 };
 
+/** Lets resolved promises run. */
+async function settle(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 async function setup() {
   const context = new FakeContext();
   const page = new FakePage();
@@ -119,6 +124,7 @@ describe('web audio service', () => {
     expect(audio.played).toEqual([]);
     page.fire('pointerdown');
     expect(audio.unlocked).toBe(true);
+    await settle();
     expect(context.state).toBe('running');
     // The unlock listeners are gone once used.
     expect(page.count('pointerdown')).toBe(0);
@@ -132,6 +138,7 @@ describe('web audio service', () => {
   it('is silent while the page is hidden, and plays again when it comes back', async () => {
     const { audio, context, page } = await setup();
     page.fire('touchend');
+    await settle();
     page.visibilityState = 'hidden';
     page.fire('visibilitychange');
     expect(audio.hidden).toBe(true);
@@ -141,10 +148,27 @@ describe('web audio service', () => {
     expect(audio.play('whoosh')).toBe(false);
     page.visibilityState = 'visible';
     page.fire('visibilitychange');
+    await settle();
     expect(context.state).toBe('running');
     expect(context.gains[0]?.gain.value).toBe(1);
     expect(audio.play('whoosh')).toBe(true);
     expect(audio.played.map((entry) => entry.key)).toEqual(['whoosh']);
+  });
+
+  it('keeps listening when a touch did not get the audio running', async () => {
+    const { audio, context, page } = await setup();
+    context.resume = () => Promise.resolve();
+    page.fire('pointerdown');
+    await settle();
+    expect(audio.unlocked).toBe(true);
+    expect(page.count('touchend')).toBe(1);
+    context.resume = () => {
+      context.state = 'running';
+      return Promise.resolve();
+    };
+    page.fire('touchend');
+    await settle();
+    expect(page.count('touchend')).toBe(0);
   });
 
   it('keeps music and sound effects on separate volumes', async () => {

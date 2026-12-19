@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { callHook } from './hooks.ts';
 import { type Box, deviceFor, openLevel, press, settled, status, tapItem } from './levelHelpers.ts';
-import { solutions } from './solutions.ts';
+import { losses, solutions } from './solutions.ts';
 
 // Phase 4: game feel and sound basics.
 
@@ -226,4 +226,113 @@ test('step 4.6: a win throws confetti and flies coins to the counter, from pools
   await expect.poll(async () => callHook<string>(page, 'level', 'id')).not.toBe('test-basic');
   // The counter keeps the session's coins on the next level.
   expect((await callHook<WinShown>(page, 'level', 'win')).coins).toBe(20);
+});
+
+interface AudioShown {
+  ready: boolean;
+  unlocked: boolean;
+  hidden: boolean;
+  state: string;
+  error: string;
+  played: { key: string; rate: number }[];
+}
+
+async function audio(page: Page): Promise<AudioShown> {
+  return callHook<AudioShown>(page, 'audio');
+}
+
+async function setHidden(page: Page, hidden: boolean): Promise<void> {
+  await page.evaluate((value) => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => (value ? 'hidden' : 'visible'),
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+}
+
+/** Each played sound's visual cue is in the effect log (FEATURES 20). */
+const cues: Record<string, string> = {
+  snap: 'flight.land',
+  thump: 'flight.land',
+  whoosh: 'flight.arc',
+  dry: 'dry.puffs',
+  warning: 'basket.warning',
+  unfold: 'item.reveal',
+  win: 'win.confetti',
+  fail: 'fail.basket',
+};
+
+test('steps 4.7 and 4.8: sounds play after the first tap, stay silent when hidden, and each has a visual cue', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  test.skip(testInfo.project.name !== 'standard-phone', 'runs on a phone (mobile emulation)');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-basic');
+  await expect.poll(async () => (await audio(page)).ready).toBe(true);
+  const start = await audio(page);
+  expect(start.error).toBe('');
+  expect(start.unlocked).toBe(false);
+  expect(start.played).toEqual([]);
+
+  // The first tap unlocks sound: the whoosh plays at once, the snap as it lands.
+  await tapItem(page, 'b3', device.touch);
+  await expect
+    .poll(async () => (await audio(page)).played.map((entry) => entry.key))
+    .toEqual(['whoosh', 'snap']);
+  expect((await audio(page)).unlocked).toBe(true);
+  await expect.poll(async () => (await audio(page)).state).toBe('running');
+
+  // A hidden page is silent, though the game still shows every move.
+  await setHidden(page, true);
+  await expect.poll(async () => (await audio(page)).state).toBe('suspended');
+  const flightsBefore = (await fxLog(page)).filter((r) => r.fx === 'flight.arc').length;
+  await tapItem(page, 'r3', device.touch);
+  await settled(page);
+  expect((await fxLog(page)).filter((r) => r.fx === 'flight.arc').length).toBe(flightsBefore + 1);
+  expect((await audio(page)).played).toHaveLength(2);
+  await setHidden(page, false);
+  await expect.poll(async () => (await audio(page)).state).toBe('running');
+
+  // The rest of the level: the snap rises with each peg on a line; dry and win sound.
+  for (const id of ['b2', 'r1', 'b1', 'r2']) await tapItem(page, id, device.touch);
+  await settled(page);
+  const played = (await audio(page)).played;
+  // b3 (first peg), b2 and r1 (second pegs), b1 and r2 (third pegs); r3 was silent.
+  const snaps = played
+    .filter((entry) => entry.key === 'snap')
+    .map((entry) => Math.round(entry.rate * 100) / 100);
+  expect(snaps).toEqual([1, 1.06, 1.06, 1.12, 1.12]);
+  const keys = new Set(played.map((entry) => entry.key));
+  for (const key of ['whoosh', 'snap', 'dry', 'win']) expect(keys.has(key), key).toBe(true);
+
+  // A loss: basket thumps, the warning at 4 of 5, then the gentle fail sound.
+  await openLevel(page, device, 'test-lose', 20);
+  await expect.poll(async () => (await audio(page)).ready).toBe(true);
+  await tapItem(page, 'g1', device.touch);
+  for (const id of (losses['test-lose'] ?? []).slice(1)) await tapItem(page, id, device.touch);
+  await settled(page);
+  const lost = new Set((await audio(page)).played.map((entry) => entry.key));
+  for (const key of ['thump', 'warning', 'fail']) expect(lost.has(key), key).toBe(true);
+  const loseLog = await fxLog(page);
+  for (const key of lost)
+    expect(
+      loseLog.some((r) => r.fx === cues[key]),
+      key,
+    ).toBe(true);
+
+  // Face-down items unfold with a sound.
+  await openLevel(page, device, 'test-queue', 20);
+  await expect.poll(async () => (await audio(page)).ready).toBe(true);
+  for (const id of solutions['test-queue'] ?? []) await tapItem(page, id, device.touch);
+  await settled(page);
+  const queued = new Set((await audio(page)).played.map((entry) => entry.key));
+  expect(queued.has('unfold')).toBe(true);
+  const queueLog = await fxLog(page);
+  for (const key of queued)
+    expect(
+      queueLog.some((r) => r.fx === cues[key]),
+      key,
+    ).toBe(true);
 });

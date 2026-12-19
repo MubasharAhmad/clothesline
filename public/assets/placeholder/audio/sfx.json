@@ -1,0 +1,37 @@
+{
+  "sampleRate": 22050,
+  "sounds": {
+    "snap": {
+      "start": 0,
+      "duration": 0.09002
+    },
+    "whoosh": {
+      "start": 0.19002,
+      "duration": 0.28
+    },
+    "dry": {
+      "start": 0.57002,
+      "duration": 1
+    },
+    "thump": {
+      "start": 1.67002,
+      "duration": 0.18
+    },
+    "warning": {
+      "start": 1.95002,
+      "duration": 0.36
+    },
+    "unfold": {
+      "start": 2.41002,
+      "duration": 0.3
+    },
+    "win": {
+      "start": 2.81002,
+      "duration": 1.3
+    },
+    "fail": {
+      "start": 4.21002,
+      "duration": 0.9
+    }
+  }
+}

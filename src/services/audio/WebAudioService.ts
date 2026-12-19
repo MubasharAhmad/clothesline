@@ -152,21 +152,32 @@ export class WebAudioService implements AudioService {
     this.map = map;
   }
 
-  /** Unlocks audio; runs inside the first touch or key press. */
+  /**
+   * Unlocks audio; runs inside a touch or key press. Some browsers only allow
+   * it in certain events (iOS Safari: touchend), so it keeps listening until
+   * the audio context is running.
+   */
   readonly unlock = (): void => {
-    if (this.isUnlocked) return;
-    this.isUnlocked = true;
+    const context = this.ensureContext();
+    if (!this.isUnlocked) {
+      this.isUnlocked = true;
+      // iOS Safari unlocks only once something plays inside the touch: a silent sample.
+      const silent = context.createBufferSource();
+      silent.buffer = context.createBuffer(1, 1, 22050);
+      silent.connect(context.destination);
+      silent.start(0);
+    }
+    if (this.isHidden) return;
+    void context.resume().then(() => {
+      if (context.state === 'running') this.stopUnlockListeners();
+    });
+  };
+
+  private stopUnlockListeners(): void {
     for (const type of unlockEvents) {
       this.deps.page.removeEventListener(type, this.unlock, { capture: true });
     }
-    const context = this.ensureContext();
-    // iOS Safari unlocks only once something plays inside the touch: a silent sample.
-    const silent = context.createBufferSource();
-    silent.buffer = context.createBuffer(1, 1, 22050);
-    silent.connect(context.destination);
-    silent.start(0);
-    if (!this.isHidden) void context.resume();
-  };
+  }
 
   setVolumes(volumes: Volumes): void {
     this.current = { music: clamp(volumes.music), sfx: clamp(volumes.sfx) };

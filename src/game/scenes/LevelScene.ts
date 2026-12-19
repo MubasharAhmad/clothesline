@@ -121,6 +121,7 @@ export class LevelScene extends BaseScene {
         };
       },
       textSizes: config.layout.text,
+      audio: config.audio,
       coreState: () => game.state,
       onResult: (event) => {
         this.showResult(event);

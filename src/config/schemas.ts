@@ -200,6 +200,7 @@ export const artSchema = obj({
     scrapShare: share,
     coinCount: num({ min: 1, max: 50, integer: true }),
     coinsMs: ms,
+    failMs: ms,
   }),
 });
 

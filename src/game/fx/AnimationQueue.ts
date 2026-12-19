@@ -9,8 +9,12 @@ import {
   diffModels,
   type LineCatalog,
   modelFromState,
+  pegOf,
 } from '../model/boardModel';
 import { Random } from '@core/random';
+import type { AudioConfig } from '@config/index';
+import type { SoundKey } from '@services/audio/sounds';
+import { getServices } from '@services/registry';
 import { hex } from '../assets/palette';
 import { lineSlot } from '../model/placement';
 import type { BoardView } from '../views/BoardView';
@@ -72,6 +76,7 @@ export interface QueueOptions {
   /** The screen now, or undefined before the first layout. */
   screen: () => ScreenInfo | undefined;
   textSizes: LayoutConfig['text'];
+  audio: AudioConfig;
   /** The core state now, for the final check. */
   coreState: () => GameState;
   /** Called once a win or loss has played. */
@@ -98,6 +103,7 @@ export class AnimationQueue {
   /** When the last item flying to each line slot lands (scene time, ms). */
   private readonly landAt = new Map<number, number>();
   private playing = false;
+  private warned = false;
   private pending = 0;
   private fixCount = 0;
 
@@ -287,6 +293,7 @@ export class AnimationQueue {
         applyEvent(this.model, event, catalog);
         const view = board.items.get(event.itemId);
         if (view !== undefined) {
+          this.sound('unfold');
           const tween = reveal(
             this.options.scene,
             view,
@@ -317,6 +324,11 @@ export class AnimationQueue {
           for (const piece of this.options.onWin((value) => this.ms(value))) {
             this.track(piece.tween, piece.finish);
           }
+          this.sound('win');
+        } else {
+          const fail = board.basket.fail(this.ms(this.fx.failMs));
+          this.track(fail.tween, fail.finish);
+          this.sound('fail');
         }
         this.later(this.ms(this.anim.resultDelayMs), () => {
           this.options.onResult(event);
@@ -339,6 +351,8 @@ export class AnimationQueue {
     if (view === undefined || to === undefined) return;
     view.setDepth(depth.flying);
     view.setVisible(true);
+    this.options.motion.record('flight.arc');
+    this.sound('whoosh', { volume: this.options.audio.whooshVolume });
     const timing: FlightTiming = { created: this.frame };
     this.flightLog.push(timing);
     if (this.flightLog.length > flightLogLimit) this.flightLog.shift();
@@ -378,10 +392,20 @@ export class AnimationQueue {
     return [...this.model.places].filter(([, place]) => place.at === 'line').map(([id]) => id);
   }
 
-  /** The landing squash (or brief glow) once an item reaches its peg or slot. */
+  /**
+   * The landing squash (or brief glow) once an item reaches its peg or slot,
+   * with the peg snap (higher for each peg filled on that line) or the basket thump.
+   */
   private landing(id: string): void {
     const view = this.options.board.items.get(id);
     if (view === undefined) return;
+    const place = this.model.places.get(id);
+    if (place?.at === 'line') {
+      const rate = 1 + pegOf(this.model, id) * this.options.audio.pegPitchStep;
+      this.sound('snap', { rate });
+    } else if (place?.at === 'basket') {
+      this.sound('thump', { volume: this.options.audio.basketVolume });
+    }
     const tween = land(
       this.options.scene,
       view,
@@ -405,9 +429,17 @@ export class AnimationQueue {
     }
   }
 
+  /** Redraws the basket; the warning sound plays as the warning starts (FEATURES 18.2). */
   private redrawBasket(): void {
     const geom = this.options.board.geom;
     if (geom !== undefined) this.options.board.basket.draw(this.model, geom);
+    if (this.model.warning && !this.warned) this.sound('warning');
+    this.warned = this.model.warning;
+  }
+
+  /** Plays a sound effect; its visual cue plays with it (see cues.ts). */
+  private sound(key: SoundKey, options?: { rate?: number; volume?: number }): void {
+    getServices().audio.play(key, options);
   }
 
   /**
@@ -431,6 +463,7 @@ export class AnimationQueue {
       depth: depth.effects,
     };
     const dryMs = this.ms(this.anim.dryMs);
+    this.sound('dry');
     const shine = glint(scene, look, dryMs * this.fx.glintShare, motion);
     if (shine !== undefined) this.track(shine.tween, shine.finish);
     const points: { x: number; y: number }[] = [];

@@ -72,6 +72,7 @@
     "confettiMs": 2400,
     "scrapShare": 0.035,
     "coinCount": 8,
-    "coinsMs": 1100
+    "coinsMs": 1100,
+    "failMs": 600
   }
 }
