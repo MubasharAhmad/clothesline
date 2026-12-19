@@ -1,8 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { checkLayoutReport, type LayoutReport } from '../src/layout/layoutReport.ts';
-import { deviceMatrix, type MatrixDevice } from './devices.ts';
 import { callHook } from './hooks.ts';
+import {
+  type Box,
+  deviceFor,
+  openLevel,
+  type Point,
+  press,
+  settled,
+  status,
+  tapItem,
+} from './levelHelpers.ts';
 import { losses, solutions } from './solutions.ts';
 
 // Phase 3: the gameplay screen (LevelScene) with a real level.
@@ -10,31 +19,6 @@ import { losses, solutions } from './solutions.ts';
 const threeSizes = ['small-phone', 'phone-sideways', 'laptop'];
 /** Taking two matching 4K pictures with software WebGL can take most of a minute. */
 const screenshotTimeout = 90_000;
-
-interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-function deviceFor(projectName: string): MatrixDevice {
-  const device = deviceMatrix.find((entry) => entry.id === projectName);
-  if (device === undefined) throw new Error(`No matrix entry for project ${projectName}`);
-  return device;
-}
-
-async function openLevel(
-  page: Page,
-  device: MatrixDevice,
-  levelId: string,
-  animSpeed?: number,
-): Promise<void> {
-  const speed = animSpeed === undefined ? '' : `&animspeed=${String(animSpeed)}`;
-  await page.goto(`/?test&insets=${device.insets.join(',')}&level=${levelId}${speed}`);
-  await expect(page.locator('body[data-scene="Level"]')).toBeAttached();
-  await expect.poll(async () => callHook<string>(page, 'level', 'id')).toBe(levelId);
-}
 
 function inside(outer: Box, inner: Box, tolerance = 1): boolean {
   return (
@@ -155,22 +139,6 @@ test('step 3.5: basket slots fit the basket and stay at least 40 px', async ({
   expect(await callHook<number>(page, 'level', 'warningSlot')).toBe(-1);
 });
 
-interface Point {
-  x: number;
-  y: number;
-}
-
-async function tapItem(page: Page, id: string, touch: boolean): Promise<void> {
-  const point = await callHook<Point | undefined>(page, 'level', 'pointOf', [id]);
-  if (point === undefined) throw new Error(`${id} is not on the pile`);
-  if (touch) await page.touchscreen.tap(point.x, point.y);
-  else await page.mouse.click(point.x, point.y);
-}
-
-async function status(page: Page): Promise<string> {
-  return (await callHook<{ status: string }>(page, 'level', 'state')).status;
-}
-
 const twoSizes = ['standard-phone', 'laptop'];
 
 test('step 3.6: tapping through a scripted level wins it', async ({ page }, testInfo) => {
@@ -191,14 +159,6 @@ test('step 3.6: tapping through a scripted level wins it', async ({ page }, test
   }
   await expect.poll(async () => status(page)).toBe('won');
 });
-
-// Animations run on the game clock, which crawls when CI's software renderer
-// draws a large canvas, so waiting for them can take long on big screens.
-async function settled(page: Page): Promise<void> {
-  await expect
-    .poll(async () => callHook<boolean>(page, 'level', 'idle'), { timeout: 120_000 })
-    .toBe(true);
-}
 
 test('step 3.7: fast taps end with every item in its place', async ({ page }, testInfo) => {
   // Plays a level with animations; slow on CI's software renderer.
@@ -228,11 +188,6 @@ interface PanelShown {
   title: string;
   stars: number;
   button: Point;
-}
-
-async function press(page: Page, point: Point, touch: boolean): Promise<void> {
-  if (touch) await page.touchscreen.tap(point.x, point.y);
-  else await page.mouse.click(point.x, point.y);
 }
 
 async function levelReport(page: Page): Promise<LayoutReport> {

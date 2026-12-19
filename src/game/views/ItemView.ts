@@ -2,11 +2,13 @@ import type { ArtConfig } from '@config/index';
 import type { Rect } from '@layout/index';
 import type { GameObjects, Scene } from 'phaser';
 import { itemFrame, partFrames, patternFrame, placeholderAtlas } from '../assets/frames';
-import { colourLook, hex, shade } from '../assets/palette';
+import { colourLook, hex, mix, shade } from '../assets/palette';
 import type { ItemInfo } from '../model/boardModel';
 
 // One clothing item on screen (PLAN step 3.3): a tinted greyscale shape and its
 // colour-blind pattern on top. Face-down items show a crumpled grey shape.
+// Effects (Phase 4) squash, turn, swing and brighten it without changing the
+// rectangle it is placed in, so layout checks always see its real place.
 
 /** How strongly the pattern shows (FEATURES 20: a subtle overlay by default). */
 const patternAlpha = 0.45;
@@ -24,6 +26,14 @@ export class ItemView {
   private readonly art: ArtConfig;
   private placed: Rect = { x: 0, y: 0, w: 0, h: 0 };
   private look: ItemLook = { faceDown: false, covered: false };
+  private scaleX = 1;
+  private scaleY = 1;
+  private angle = 0;
+  /** Turn around the top middle (hanging from a peg) instead of the centre. */
+  private swingFromTop = false;
+  private shapeTint = 0xffffff;
+  private patternTint = 0xffffff;
+  private glow = 0;
 
   constructor(scene: Scene, info: ItemInfo, art: ArtConfig) {
     this.info = info;
@@ -60,12 +70,20 @@ export class ItemView {
     this.applyLook();
   }
 
-  /** Draws the item filling a rectangle. */
+  /** Draws the item filling a rectangle (effects such as squash stay on). */
   place(r: Rect): void {
     this.placed = { ...r };
-    for (const image of this.images()) {
-      image.setPosition(r.x + r.w / 2, r.y + r.h / 2).setDisplaySize(r.w, r.h);
-    }
+    this.applyTransform();
+  }
+
+  /** Back to plain: no squash, turn, swing or glow. */
+  resetEffects(): void {
+    this.scaleX = 1;
+    this.scaleY = 1;
+    this.angle = 0;
+    this.swingFromTop = false;
+    this.applyTransform();
+    this.setGlow(0);
   }
 
   setDepth(depth: number): void {
@@ -84,12 +102,45 @@ export class ItemView {
 
   /** Squeezes the item sideways (1 = normal), for the unfold flip. */
   setSqueeze(amount: number): void {
-    for (const image of this.images()) image.setDisplaySize(this.placed.w * amount, this.placed.h);
+    this.setSquash(amount, 1);
+  }
+
+  /** Stretches the item around its centre (1, 1 = normal), for the landing squash. */
+  setSquash(x: number, y: number): void {
+    this.scaleX = x;
+    this.scaleY = y;
+    this.applyTransform();
   }
 
   /** Turns the item (radians) around its centre, for the blocked wobble. */
   setRotation(angle: number): void {
-    for (const image of this.images()) image.setRotation(angle);
+    this.angle = angle;
+    this.swingFromTop = false;
+    this.applyTransform();
+  }
+
+  /** Turns the item (radians) around its top middle, as clothes swing from a peg. */
+  setSwing(angle: number): void {
+    this.angle = angle;
+    this.swingFromTop = true;
+    this.applyTransform();
+  }
+
+  /** Current turn in radians (sway and wobble), for tests. */
+  get rotation(): number {
+    return this.angle;
+  }
+
+  /** Brightens the item toward white (0 = normal, 1 = white), the still version of motion effects. */
+  setGlow(amount: number): void {
+    this.glow = Math.max(0, Math.min(1, amount));
+    this.shape.setTint(mix(this.shapeTint, 0xffffff, this.glow));
+    this.pattern?.setTint(mix(this.patternTint, 0xffffff, this.glow));
+  }
+
+  /** How bright the item is drawn now (0 = normal). */
+  get glowAmount(): number {
+    return this.glow;
   }
 
   /** Both images, for tweens and clean-up. */
@@ -101,13 +152,32 @@ export class ItemView {
     const look = colourLook(this.art, this.info.colour);
     const factor = this.look.covered ? this.art.coveredShade : 1;
     if (this.look.faceDown) {
-      this.shape.setFrame(partFrames.crumpled).setTint(shade(hex(this.art.faceDownTint), factor));
+      this.shape.setFrame(partFrames.crumpled);
+      this.shapeTint = shade(hex(this.art.faceDownTint), factor);
     } else {
-      this.shape.setFrame(itemFrame(this.info.kind)).setTint(shade(look.fill, factor));
+      this.shape.setFrame(itemFrame(this.info.kind));
+      this.shapeTint = shade(look.fill, factor);
     }
-    this.pattern?.setTint(shade(look.patternTint, factor));
+    this.patternTint = shade(look.patternTint, factor);
+    this.setGlow(this.glow);
     this.pattern?.setVisible(this.shape.visible && !this.look.faceDown);
     // setFrame resets the display size to the frame's size.
     if (this.placed.w > 0) this.place(this.placed);
+  }
+
+  private applyTransform(): void {
+    const r = this.placed;
+    const w = r.w * this.scaleX;
+    const h = r.h * this.scaleY;
+    let x = r.x + r.w / 2;
+    let y = r.y + r.h / 2;
+    if (this.swingFromTop && this.angle !== 0) {
+      // The centre turns around the top middle point.
+      x -= Math.sin(this.angle) * (h / 2);
+      y += (Math.cos(this.angle) - 1) * (h / 2);
+    }
+    for (const image of this.images()) {
+      image.setPosition(x, y).setDisplaySize(w, h).setRotation(this.angle);
+    }
   }
 }

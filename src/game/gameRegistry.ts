@@ -1,6 +1,7 @@
 import type { GameConfig } from '@config/index';
 import type { UrlFlags } from '@platform/urlFlags';
 import type { Scene } from 'phaser';
+import { Motion } from './fx/motion';
 
 const configKey = 'config';
 const flagsKey = 'flags';
@@ -36,4 +37,20 @@ export const renderScaleChoiceKey = 'renderScaleChoice';
 export function getRenderScaleChoice(scene: Scene): number | undefined {
   const choice: unknown = scene.registry.get(renderScaleChoiceKey);
   return typeof choice === 'number' ? choice : undefined;
+}
+
+const motionKey = 'motion';
+
+/** The shared motion setting (step 4.9); made with the default the first time it is asked for. */
+export function getMotion(scene: Scene): Motion {
+  const stored: unknown = scene.registry.get(motionKey);
+  if (stored instanceof Motion) return stored;
+  const motion = new Motion();
+  scene.registry.set(motionKey, motion);
+  return motion;
+}
+
+/** Stores the motion setting main.ts made from the page flags and the system preference. */
+export function setMotion(scene: { registry: Scene['registry'] }, motion: Motion): void {
+  scene.registry.set(motionKey, motion);
 }

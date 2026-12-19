@@ -8,7 +8,7 @@ import { AnimationQueue } from '../fx/AnimationQueue';
 import { lineCatalog } from '../model/boardModel';
 import { pickItem } from '../model/placement';
 import { setTestHook } from '../debug/testHooks';
-import { getGameConfig, getUrlFlags } from '../gameRegistry';
+import { getGameConfig, getMotion, getUrlFlags } from '../gameRegistry';
 import { firstLevelId, getLevel, levelNumber, nextLevelId } from '../levels';
 import { ResultPanel } from '../popups/ResultPanel';
 import { BackgroundView } from '../views/BackgroundView';
@@ -23,6 +23,8 @@ import { SceneKey } from './sceneKeys';
 
 /** Every level starts from the same seed until the level flow picks seeds (Phase 8). */
 const levelSeed = 1;
+/** Taps kept for the timing check. */
+const tapLogLimit = 40;
 
 export interface LevelSceneData {
   levelId?: string;
@@ -40,6 +42,8 @@ export class LevelScene extends BaseScene {
   private result: GameEvent | undefined;
   private panel?: ResultPanel;
   private levelId = '';
+  /** Game frame of each tap, for the step 4.1 timing check. */
+  private tapFrames: number[] = [];
 
   constructor() {
     super(SceneKey.Level);
@@ -52,6 +56,8 @@ export class LevelScene extends BaseScene {
     if (level === undefined) throw new Error('No level to play.');
     this.levelId = level.id;
     this.result = undefined;
+    this.tapFrames = [];
+    const motion = getMotion(this);
     const game = Game.start(level, levelSeed, {
       continueExtraSlots: config.balance.continueExtraSlots,
       threeStarBasketMax: config.balance.threeStarBasketMax,
@@ -70,6 +76,7 @@ export class LevelScene extends BaseScene {
       board,
       art: config.art,
       catalog: lineCatalog(game.state),
+      motion,
       coreState: () => game.state,
       onResult: (event) => {
         this.showResult(event);
@@ -113,6 +120,10 @@ export class LevelScene extends BaseScene {
       lineParts: () => board.lines.partBounds(),
       basketSlots: () => board.basket.slotRects,
       warningSlot: () => board.basket.warningSlot,
+      timing: () => ({
+        taps: [...this.tapFrames],
+        flights: (this.queue?.flights ?? []).map((flight) => ({ ...flight })),
+      }),
     });
     this.startLayout();
     document.body.dataset.scene = SceneKey.Level;
@@ -139,6 +150,8 @@ export class LevelScene extends BaseScene {
     const core = this.core;
     const geom = this.board?.geom;
     if (core === undefined || geom === undefined || core.state.status !== 'playing') return;
+    this.tapFrames.push(this.game.loop.frame);
+    if (this.tapFrames.length > tapLogLimit) this.tapFrames.shift();
     const id = pickItem(core.state.pile, geom.fit, x, y, getGameConfig(this).layout.minItemHitSize);
     if (id !== undefined) this.show(core.tap(id));
   }

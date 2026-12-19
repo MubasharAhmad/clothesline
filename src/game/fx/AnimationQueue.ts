@@ -10,6 +10,8 @@ import {
 } from '../model/boardModel';
 import type { BoardView } from '../views/BoardView';
 import { depth } from '../views/depths';
+import { flyArc, land } from './flight';
+import type { Motion } from './motion';
 import { blowAway, flip, flyTo } from './tweens';
 
 // Plays core events on screen in order (PLAN step 3.7). The core is always
@@ -19,10 +21,17 @@ import { blowAway, flip, flyTo } from './tweens';
 // checked against the core state and any difference is fixed (and counted, so
 // tests can see that none was needed).
 
-type Animation = ReturnType<typeof config>;
-function config(art: ArtConfig): ArtConfig['animation'] {
-  return art.animation;
+type Animation = ArtConfig['animation'];
+type Fx = ArtConfig['fx'];
+
+/** When a flight was made and first moved, as game frame numbers (step 4.1 timing check). */
+export interface FlightTiming {
+  created: number;
+  firstFrame?: number;
 }
+
+/** Flights kept for the timing check. */
+const flightLogLimit = 40;
 
 interface Entry {
   events: GameEvent[];
@@ -31,7 +40,8 @@ interface Entry {
 
 interface Running {
   tween: Tweens.Tween;
-  finish: () => void;
+  /** Puts the final state in place; `completed` is false when a re-layout ended it early. */
+  finish: (completed: boolean) => void;
 }
 
 export interface QueueOptions {
@@ -39,6 +49,7 @@ export interface QueueOptions {
   board: BoardView;
   art: ArtConfig;
   catalog: LineCatalog;
+  motion: Motion;
   /** The core state now, for the final check. */
   coreState: () => GameState;
   /** Called once a win or loss has played. */
@@ -50,6 +61,8 @@ export interface QueueOptions {
 export class AnimationQueue {
   private readonly options: QueueOptions;
   private readonly anim: Animation;
+  private readonly fx: Fx;
+  private readonly flightLog: FlightTiming[] = [];
   private readonly entries: Entry[] = [];
   private readonly running = new Set<Running>();
   /** When the last item flying to each line slot lands (scene time, ms). */
@@ -60,7 +73,17 @@ export class AnimationQueue {
 
   constructor(options: QueueOptions) {
     this.options = options;
-    this.anim = config(options.art);
+    this.anim = options.art.animation;
+    this.fx = options.art.fx;
+  }
+
+  /** Recent flights, newest last. */
+  get flights(): readonly FlightTiming[] {
+    return this.flightLog;
+  }
+
+  private get frame(): number {
+    return this.options.scene.game.loop.frame;
   }
 
   /** Times the final check had to fix the screen (0 when every animation ended in the right place). */
@@ -86,7 +109,7 @@ export class AnimationQueue {
   finishAll(): void {
     for (const entry of [...this.running]) {
       entry.tween.stop();
-      entry.finish();
+      entry.finish(false);
     }
   }
 
@@ -116,21 +139,26 @@ export class AnimationQueue {
     });
   }
 
-  /** Keeps a tween so a re-layout can end it; `finish` puts its final state in place. */
-  private track(tween: Tweens.Tween, finish: () => void): void {
+  /**
+   * Keeps a tween so a re-layout can end it; `finish` puts its final state in
+   * place, and hears whether the tween ran to its end.
+   */
+  private track(tween: Tweens.Tween, finish: (completed: boolean) => void): void {
     let done = false;
     const entry: Running = {
       tween,
-      finish: () => {
+      finish: (completed) => {
         if (done) return;
         done = true;
         this.running.delete(entry);
-        finish();
+        finish(completed);
         this.checkSettled();
       },
     };
     this.running.add(entry);
-    tween.setCallback('onComplete', entry.finish);
+    tween.setCallback('onComplete', () => {
+      entry.finish(true);
+    });
   }
 
   private pump(): void {
@@ -232,8 +260,35 @@ export class AnimationQueue {
     if (view === undefined || to === undefined) return;
     view.setDepth(depth.flying);
     view.setVisible(true);
-    this.track(flyTo(scene, view, to, this.ms(this.anim.flyMs)), () => {
+    const timing: FlightTiming = { created: this.frame };
+    this.flightLog.push(timing);
+    if (this.flightLog.length > flightLogLimit) this.flightLog.shift();
+    const tween = flyArc(scene, view, to, {
+      duration: this.ms(this.anim.flyMs),
+      arc: this.fx,
+      onFirstFrame: () => {
+        timing.firstFrame = this.frame;
+      },
+    });
+    this.track(tween, (completed) => {
       board.placeItem(id);
+      // A flight ended early by a re-layout snaps into place without a landing.
+      if (completed) this.landing(id);
+    });
+  }
+
+  /** The landing squash (or brief glow) once an item reaches its peg or slot. */
+  private landing(id: string): void {
+    const view = this.options.board.items.get(id);
+    if (view === undefined) return;
+    const tween = land(
+      this.options.scene,
+      view,
+      { duration: this.ms(this.fx.landMs), squash: this.fx.landSquash, glow: this.fx.landGlow },
+      this.options.motion,
+    );
+    this.track(tween, () => {
+      view.resetEffects();
     });
   }
 
@@ -286,7 +341,7 @@ export class AnimationQueue {
     for (const entry of [...this.running]) {
       if (board.lines.layers(slot).some((layer) => entry.tween.hasTarget(layer))) {
         entry.tween.stop();
-        entry.finish();
+        entry.finish(false);
       }
     }
     board.lines.drawSlot(this.model, geom, slot);

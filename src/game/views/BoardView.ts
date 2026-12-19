@@ -91,7 +91,7 @@ export class BoardView {
     const view = this.items.get(id);
     if (view === undefined) return;
     const r = this.targetOf(id);
-    view.setRotation(0);
+    view.resetEffects();
     view.setAlpha(1);
     if (r === undefined) {
       view.setVisible(false);

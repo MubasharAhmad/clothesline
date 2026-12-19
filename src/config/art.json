@@ -40,5 +40,13 @@
     "resultDelayMs": 350,
     "fastQueueLength": 6,
     "fastTimeScale": 3
+  },
+  "fx": {
+    "arcShare": 0.3,
+    "minArc": 24,
+    "maxArc": 160,
+    "landMs": 220,
+    "landSquash": 0.2,
+    "landGlow": 0.45
   }
 }

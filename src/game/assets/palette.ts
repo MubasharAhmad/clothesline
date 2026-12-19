@@ -33,3 +33,14 @@ export function shade(colour: number, factor: number): number {
   const b = Math.round((colour & 0xff) * factor);
   return (r << 16) | (g << 8) | b;
 }
+
+/** Blends two colours channel by channel (0 = a, 1 = b). */
+export function mix(a: number, b: number, amount: number): number {
+  const t = Math.max(0, Math.min(1, amount));
+  const channel = (shift: number): number => {
+    const from = (a >> shift) & 0xff;
+    const to = (b >> shift) & 0xff;
+    return Math.round(from + (to - from) * t) << shift;
+  };
+  return channel(16) | channel(8) | channel(0);
+}

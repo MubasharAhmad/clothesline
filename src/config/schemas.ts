@@ -167,6 +167,15 @@ export const artSchema = obj({
     fastQueueLength: num({ min: 1, integer: true }),
     fastTimeScale: num({ min: 1, max: 20 }),
   }),
+  // Game feel (FEATURES 17.3 and 19, PLAN Phase 4).
+  fx: obj({
+    arcShare: share,
+    minArc: px,
+    maxArc: px,
+    landMs: ms,
+    landSquash: share,
+    landGlow: share,
+  }),
 });
 
 // Feature switches; remote config can change them later (Phase 17).
