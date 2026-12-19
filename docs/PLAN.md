@@ -208,7 +208,7 @@ For **every** piece, the step covers: core rule in `src/core/pieces/<piece>.ts`,
 - [x] **6.2 Face-down item** (level 6).
 - [x] **6.3 Sock pair** (level 15): 2 pegs on a line, 1 slot in the basket.
 - [x] **6.4 Big towel** (level 25): 2 pegs.
-- [ ] **6.5 Laundry bag** (level 35): tap to take the top item of a hidden stack.
+- [x] **6.5 Laundry bag** (level 35): tap to take the top item of a hidden stack.
 - [ ] **6.6 Muddy item and wash tub** (level 50): tub slot, clean after 3 other moves, basket if tub busy.
 - [ ] **6.7 Two-tone shirt** (level 65): either colour's line.
 - [ ] **6.8 Bird on the line** (level 80): blocks a peg until a neighbouring line dries.

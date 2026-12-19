@@ -1,16 +1,56 @@
 {
   "itemFrameSize": 128,
   "colours": {
-    "red": { "fill": "#e63946", "pattern": "stripes", "patternTint": "#ffffff" },
-    "orange": { "fill": "#f48c06", "pattern": "dots", "patternTint": "#ffffff" },
-    "yellow": { "fill": "#ffd60a", "pattern": "stars", "patternTint": "#7a5c00" },
-    "green": { "fill": "#2a9d8f", "pattern": "checks", "patternTint": "#ffffff" },
-    "teal": { "fill": "#48cae4", "pattern": "waves", "patternTint": "#03506f" },
-    "blue": { "fill": "#3a5ad9", "pattern": "zigzag", "patternTint": "#ffffff" },
-    "purple": { "fill": "#8e44ad", "pattern": "hearts", "patternTint": "#ffffff" },
-    "pink": { "fill": "#ff8fab", "pattern": "triangles", "patternTint": "#8c1c3a" },
-    "white": { "fill": "#f8f9fa", "pattern": "plain", "patternTint": "#6c757d" },
-    "black": { "fill": "#343a40", "pattern": "crosshatch", "patternTint": "#ced4da" }
+    "red": {
+      "fill": "#e63946",
+      "pattern": "stripes",
+      "patternTint": "#ffffff"
+    },
+    "orange": {
+      "fill": "#f48c06",
+      "pattern": "dots",
+      "patternTint": "#ffffff"
+    },
+    "yellow": {
+      "fill": "#ffd60a",
+      "pattern": "stars",
+      "patternTint": "#7a5c00"
+    },
+    "green": {
+      "fill": "#2a9d8f",
+      "pattern": "checks",
+      "patternTint": "#ffffff"
+    },
+    "teal": {
+      "fill": "#48cae4",
+      "pattern": "waves",
+      "patternTint": "#03506f"
+    },
+    "blue": {
+      "fill": "#3a5ad9",
+      "pattern": "zigzag",
+      "patternTint": "#ffffff"
+    },
+    "purple": {
+      "fill": "#8e44ad",
+      "pattern": "hearts",
+      "patternTint": "#ffffff"
+    },
+    "pink": {
+      "fill": "#ff8fab",
+      "pattern": "triangles",
+      "patternTint": "#8c1c3a"
+    },
+    "white": {
+      "fill": "#f8f9fa",
+      "pattern": "plain",
+      "patternTint": "#6c757d"
+    },
+    "black": {
+      "fill": "#343a40",
+      "pattern": "crosshatch",
+      "patternTint": "#ced4da"
+    }
   },
   "faceDownTint": "#b8b8b8",
   "coveredShade": 0.55,
@@ -74,5 +114,18 @@
     "coinCount": 8,
     "coinsMs": 1100,
     "failMs": 600
+  },
+  "pieces": {
+    "bagTopScale": 0.78,
+    "bagTopDrop": 0.2,
+    "bagRevealMs": 260,
+    "bagRevealPop": 0.35,
+    "mudColour": "#6b4a2b",
+    "mudAlpha": 0.85,
+    "stripeAlpha": 0.95,
+    "washMs": 420,
+    "birdSize": 0.75,
+    "birdFlyMs": 700,
+    "bagColour": "#d9c7a3"
   }
 }

@@ -14,6 +14,25 @@ export const solutions: Readonly<Record<string, readonly string[]>> = {
   // Piece levels (Phase 6), from the solver.
   'piece-face-down': ['y3', 'b3', 'r3', 'r1', 'r2', 'g3', 'b1', 'y1', 'g1', 'b2', 'g2', 'y2'],
   'piece-big-towel': ['t4', 'y4', 'y1', 'p3', 't2', 'p1', 'p4', 't1', 'y2', 't3', 'p2', 'y3'],
+  'piece-laundry-bag': [
+    'g6',
+    'r6',
+    'g5',
+    'b5',
+    'b3',
+    'g1',
+    'b2',
+    'r5',
+    'r1',
+    'g4',
+    'b4',
+    'r4',
+    'b1',
+    'r2',
+    'g2',
+    'r3',
+    'g3',
+  ],
   'piece-sock-pair': ['b4', 'b5', 'p4', 'o3', 'p2', 'p1', 'b1', 'o1', 'b2', 'o2', 'b3', 'p3'],
 };
 

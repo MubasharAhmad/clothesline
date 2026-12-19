@@ -1,4 +1,4 @@
-import { isCovered, type BoardSize, type Item } from '@core/index';
+import { hiddenInBag, isCovered, type BoardSize, type Item } from '@core/index';
 import {
   boardRectToCss,
   centred,
@@ -12,7 +12,7 @@ import {
   type LayoutSpec,
   type Rect,
 } from '@layout/index';
-import { type BoardModel, pegOf } from './boardModel';
+import { type BoardModel, pegOf, pileItems } from './boardModel';
 
 // Where everything goes on screen for a layout (PLAN steps 3.3 to 3.6), in CSS
 // px. Pure, so the views and the tests use the same maths.
@@ -37,6 +37,24 @@ export interface LineSlotGeometry {
   itemSize: number;
 }
 
+/** How a bag's top item sits on the bag: its size and drop, as shares of the bag (art config). */
+export interface BagLook {
+  bagTopScale: number;
+  bagTopDrop: number;
+}
+
+/** Where the item peeking out of a bag is drawn, inside the bag's rectangle. */
+export function bagTopRect(bag: Rect, look: BagLook): Rect {
+  const w = bag.w * look.bagTopScale;
+  const h = bag.h * look.bagTopScale;
+  return rect(
+    bag.x + (bag.w - w) / 2,
+    bag.y + bag.h * look.bagTopDrop,
+    w,
+    Math.min(h, bag.h * (1 - look.bagTopDrop)),
+  );
+}
+
 export interface BoardGeometry {
   fit: BoardFit;
   lines: Rect;
@@ -47,6 +65,7 @@ export interface BoardGeometry {
   slotCount: number;
   settings: LayoutSettings;
   leftHanded: boolean;
+  bag: BagLook;
 }
 
 const empty = rect(0, 0, 0, 0);
@@ -75,6 +94,7 @@ export function boardGeometry(
   basketSlots: number,
   spec: LayoutSpec,
   settings: LayoutSettings,
+  bag: BagLook = { bagTopScale: 1, bagTopDrop: 0 },
 ): BoardGeometry {
   const pile = spec.regions.pile ?? empty;
   const lines = spec.regions.lines ?? empty;
@@ -89,6 +109,7 @@ export function boardGeometry(
     slotCount,
     settings,
     leftHanded: spec.leftHanded,
+    bag,
   };
 }
 
@@ -130,8 +151,15 @@ export function itemRect(model: BoardModel, id: string, geom: BoardGeometry): Re
   const item = model.items.get(id);
   if (place === undefined || item === undefined) return undefined;
   switch (place.at) {
-    case 'pile':
-      return boardRectToCss(geom.fit, item);
+    case 'pile': {
+      const r = boardRectToCss(geom.fit, item);
+      if (item.piece !== 'laundryBag') return r;
+      // Items inside a bag are hidden until taken; the top one peeks out (D26).
+      const pile = pileItems(model);
+      const me = pile.find((entry) => entry.id === id);
+      if (me !== undefined && hiddenInBag(me, pile)) return undefined;
+      return bagTopRect(r, geom.bag);
+    }
     case 'line': {
       const line = model.lines[place.slot];
       if (line === null || line === undefined) return undefined;

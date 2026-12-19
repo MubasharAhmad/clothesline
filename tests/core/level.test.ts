@@ -201,13 +201,13 @@ describe('loadLevel: invalid files', () => {
     expectError(
       (raw) =>
         (itemAt(raw, 0).special = {
-          piece: 'laundryBag',
+          piece: 'sleepingCat',
           params: { size: 3, open: false, tag: 'a' },
         }),
-      'level.items[0].special.piece "laundryBag" is not supported yet',
+      'level.items[0].special.piece "sleepingCat" is not supported yet',
     );
     expectError(
-      (raw) => (itemAt(raw, 0).special = { piece: 'laundryBag', params: { size: [3] } }),
+      (raw) => (itemAt(raw, 0).special = { piece: 'sleepingCat', params: { size: [3] } }),
       'level.items[0].special.params.size must be a number',
     );
   });

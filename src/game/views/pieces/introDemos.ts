@@ -179,10 +179,77 @@ function twoPegDemo(piece: string, kind: ItemKind, colour: Colour, twin: boolean
   };
 }
 
+/** A bag with an item peeking out: the item lifts out and the next one pops up, in turn. */
+function laundryBagDemo(ctx: DemoContext): IntroDemo {
+  const side = Math.min(ctx.box.w, ctx.box.h) * 0.75;
+  const r = centred(ctx.box, side, side);
+  const pieces = ctx.art.pieces;
+  const sack = demoPart(ctx, partFrames.bag, r, hex(pieces.bagColour));
+  const w = side * pieces.bagTopScale;
+  const top: Rect = { x: r.x + (side - w) / 2, y: r.y + side * pieces.bagTopDrop, w, h: w };
+  const order: [ItemKind, Colour][] = [
+    ['tshirt', 'red'],
+    ['cap', 'blue'],
+    ['scarf', 'yellow'],
+  ];
+  const items = order.map(([kind, colour]) => demoItem(ctx, kind, colour, top).setVisible(false));
+  let index = 0;
+  const showNext = (): void => {
+    items.forEach((item, i) =>
+      item
+        .setVisible(i === index)
+        .setAlpha(1)
+        .setScale(1),
+    );
+    const item = items[index];
+    if (item !== undefined) item.y = top.y + top.h / 2;
+  };
+  showNext();
+  const step = ctx.motion.pick<Tweens.BaseTween>(
+    'intro.laundryBag',
+    () =>
+      ctx.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: demoLoopMs / 2,
+        repeat: -1,
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 0;
+          const item = items[index];
+          if (item === undefined) return;
+          // Hold, then lift up and fade, then the next item pops in.
+          const lift = Math.max(0, (t - 0.5) / 0.5);
+          item.y = top.y + top.h / 2 - lift * side * 0.5;
+          item.setAlpha(1 - lift);
+        },
+        onRepeat: () => {
+          index = (index + 1) % items.length;
+          showNext();
+        },
+      }),
+    () =>
+      ctx.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: demoLoopMs / 2,
+        repeat: -1,
+        onUpdate: (tween) => {
+          items[index]?.setAlpha(Math.min(1, (1 - (tween.getValue() ?? 0)) * 2));
+        },
+        onRepeat: () => {
+          index = (index + 1) % items.length;
+          showNext();
+        },
+      }),
+  );
+  return { objects: [sack, ...items], tweens: [step] };
+}
+
 const builders: Record<IntroDemoName, DemoBuilder> = {
   faceDown: faceDownDemo,
   sockPair: twoPegDemo('sockPair', 'sock', 'pink', true),
   bigTowel: twoPegDemo('bigTowel', 'towel', 'teal', false),
+  laundryBag: laundryBagDemo,
 };
 
 function isDemoName(piece: string): piece is IntroDemoName {

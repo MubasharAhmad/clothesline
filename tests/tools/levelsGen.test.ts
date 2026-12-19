@@ -131,3 +131,39 @@ describe('levels:gen command', () => {
     expect(result.stdout).toContain('normal: 2 levels');
   });
 });
+
+describe('level generator with special pieces (Phase 6)', () => {
+  const withBags: DifficultyPreset = { ...preset('normal'), linesPerColour: [2, 2], bags: [1, 2] };
+  const levels = Array.from({ length: 4 }, (_, i) =>
+    generateLevel(`gen-bags-${String(i + 1)}`, 'bags', withBags, i + 1, rules),
+  );
+
+  it('puts laundry bags of 3 to 5 items on top of the pile, and the levels pass levels:check', () => {
+    let bags = 0;
+    for (const g of levels) {
+      expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems, g.level.id).toEqual([]);
+      const ids = new Set(
+        g.level.items.flatMap((item) => {
+          const bag = item.special?.piece === 'laundryBag' ? item.special.params.bag : undefined;
+          return typeof bag === 'string' ? [bag] : [];
+        }),
+      );
+      for (const bag of ids) {
+        const inBag = g.level.items.filter((item) => item.special?.params.bag === bag);
+        expect(inBag.length).toBeGreaterThanOrEqual(3);
+        expect(inBag.length).toBeLessThanOrEqual(5);
+      }
+      bags += ids.size;
+    }
+    expect(bags).toBeGreaterThan(0);
+  });
+
+  it('marks 2-peg socks and towels as sock pairs and big towels', () => {
+    for (const g of levels) {
+      for (const item of g.level.items) {
+        if (item.pegs !== 2) continue;
+        expect(item.special?.piece).toBe(item.kind === 'sock' ? 'sockPair' : 'bigTowel');
+      }
+    }
+  });
+});

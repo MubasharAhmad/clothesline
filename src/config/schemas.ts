@@ -202,6 +202,23 @@ export const artSchema = obj({
     coinsMs: ms,
     failMs: ms,
   }),
+  // Special pieces (FEATURES 5.2, PLAN Phase 6).
+  pieces: obj({
+    /** Size of a bag's top item against the bag, and how far down the bag it sits (shares). */
+    bagColour: hexColour,
+    bagTopScale: share,
+    bagTopDrop: share,
+    /** The next item popping up in a bag once the top one is taken. */
+    bagRevealMs: ms,
+    bagRevealPop: share,
+    mudColour: hexColour,
+    mudAlpha: share,
+    stripeAlpha: share,
+    washMs: ms,
+    /** A bird's size against the peg gap, and its flight away. */
+    birdSize: share,
+    birdFlyMs: ms,
+  }),
 });
 
 // Sound (FEATURES 18, PLAN steps 4.7 and 4.8). Paths are relative to the page.

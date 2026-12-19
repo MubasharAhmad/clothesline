@@ -17,7 +17,7 @@ import { PileView } from './PileView';
 
 export class BoardView {
   readonly items = new Map<string, ItemView>();
-  readonly pile = new PileView();
+  readonly pile: PileView;
   readonly lines: LinesView;
   readonly basket: BasketView;
   private current: BoardModel;
@@ -26,8 +26,11 @@ export class BoardView {
   private geometry?: BoardGeometry;
   private readonly board: GameState['board'];
   private readonly slotCount: number;
+  private readonly art: ArtConfig;
 
   constructor(scene: Scene, state: GameState, art: ArtConfig, motion: Motion) {
+    this.art = art;
+    this.pile = new PileView(scene, art, motion);
     this.current = modelFromState(state);
     this.board = state.board;
     this.slotCount = state.lines.active.length;
@@ -86,6 +89,7 @@ export class BoardView {
       this.current.basketSlots,
       spec,
       settings,
+      this.art.pieces,
     );
     this.geometry = geom;
     this.pile.draw(this.current, geom, this.items, spec.regions.pile ?? geom.fit.rect);

@@ -17,11 +17,6 @@ import type { ItemInfo } from '../model/boardModel';
 const patternAlpha = 0.45;
 /** How far a revealed face-down item is washed towards grey in the level preview. */
 const revealWash = 0.4;
-/** Mud blotches: their colour and how strongly they show. */
-const mudColour = 0x6b4a2b;
-const mudAlpha = 0.85;
-/** Second-colour stripes on a two-tone item. */
-const stripeAlpha = 0.95;
 
 export interface ItemLook {
   faceDown: boolean;
@@ -234,8 +229,8 @@ export class ItemView {
 
   private partAlpha(role: Role): number {
     if (role === 'pattern') return patternAlpha;
-    if (role === 'mud') return mudAlpha;
-    if (role === 'second') return stripeAlpha;
+    if (role === 'mud') return this.art.pieces.mudAlpha;
+    if (role === 'second') return this.art.pieces.stripeAlpha;
     return 1;
   }
 
@@ -257,7 +252,7 @@ export class ItemView {
         return shade(second === undefined ? look.fill : colourLook(this.art, second).fill, factor);
       }
       case 'mud':
-        return shade(mudColour, factor);
+        return shade(hex(this.art.pieces.mudColour), factor);
       case 'knot':
         return shade(hex(this.art.faceDownTint), factor * 0.6);
     }

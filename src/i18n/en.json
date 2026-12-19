@@ -17,5 +17,7 @@
   "intro.sockPair.title": "Sock pairs",
   "intro.sockPair.text": "Two socks tied together take 2 pegs. With only 1 peg free they wait in the basket.",
   "intro.bigTowel.title": "Big towels",
-  "intro.bigTowel.text": "A big towel takes 2 pegs on its line, so keep 2 pegs free for it."
+  "intro.bigTowel.text": "A big towel takes 2 pegs on its line, so keep 2 pegs free for it.",
+  "intro.laundryBag.title": "Laundry bags",
+  "intro.laundryBag.text": "Tap a bag to take out the top item. The rest stay hidden until you take them."
 }

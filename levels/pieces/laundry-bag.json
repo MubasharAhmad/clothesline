@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "id": "piece-laundry-bag",
+  "difficulty": "normal",
+  "colours": ["red", "green", "blue"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "green",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "green",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 2
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g1",
+      "kind": "skirt",
+      "colour": "green",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "cap",
+      "colour": "blue",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "scarf",
+      "colour": "red",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g2",
+      "kind": "shorts",
+      "colour": "green",
+      "x": 520,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "dress",
+      "colour": "blue",
+      "x": 270,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "r3",
+      "kind": "hoodie",
+      "colour": "red",
+      "x": 520,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g3",
+      "kind": "apron",
+      "colour": "green",
+      "x": 770,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "shirt",
+      "colour": "blue",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "r4",
+      "kind": "jumper",
+      "colour": "red",
+      "x": 645,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "b4",
+      "kind": "onesie",
+      "colour": "blue",
+      "x": 770,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 2,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag1"
+        }
+      }
+    },
+    {
+      "id": "g4",
+      "kind": "pillowcase",
+      "colour": "green",
+      "x": 770,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 3,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag1"
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "kind": "trousers",
+      "colour": "red",
+      "x": 770,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 4,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag1"
+        }
+      }
+    },
+    {
+      "id": "g5",
+      "kind": "tshirt",
+      "colour": "green",
+      "x": 770,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 5,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag1"
+        }
+      }
+    },
+    {
+      "id": "b5",
+      "kind": "skirt",
+      "colour": "blue",
+      "x": 395,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag2"
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "kind": "sock",
+      "colour": "red",
+      "x": 395,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 2,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag2"
+        }
+      }
+    },
+    {
+      "id": "g6",
+      "kind": "cap",
+      "colour": "green",
+      "x": 395,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 3,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag2"
+        }
+      }
+    }
+  ],
+  "intro": "laundryBag",
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0,
+      "greedyLossRate": 0
+    }
+  }
+}

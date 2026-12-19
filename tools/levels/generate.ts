@@ -2,6 +2,7 @@
 // parameters and a seed, solves it, and keeps it only if it is winnable, readable on the
 // smallest screens and inside the preset's difficulty window. All randomness is seeded.
 import {
+  bagSize,
   type Colour,
   colours as allColours,
   computeMetrics,
@@ -15,7 +16,7 @@ import {
   Random,
   solveLevel,
 } from '@core/index';
-import { CheckError, list, num, obj, oneOf, record } from '@core/check';
+import { CheckError, list, num, obj, oneOf, opt, record } from '@core/check';
 import { difficulties } from '@core/types';
 import { minVisible, smallestItemPx } from './checkLevel.ts';
 
@@ -43,6 +44,8 @@ export interface DifficultyPreset {
   greedyLoss: Range;
   /** Smallest basket peak a win may need, at least. */
   minPeak: number;
+  /** Laundry bags of 3 to 5 items on top of the pile (FEATURES 5.2), optional. */
+  bags?: Range | undefined;
 }
 
 export interface GeneratedLevel {
@@ -143,12 +146,55 @@ const checkPresets = record(
     basketSlots: num({ min: 1, max: 10, integer: true }),
     greedyLoss: range(0),
     minPeak: num({ min: 0, integer: true }),
+    bags: opt(range(0, 3)),
   }),
 );
 
 /** Checks tools/difficulty-presets.json; throws naming the field on a mistake. */
 export function loadPresets(json: unknown): Record<string, DifficultyPreset> {
   return checkPresets(json, 'presets');
+}
+
+interface BaggedPiece {
+  colour: Colour;
+  bag: string;
+  spot: { x: number; y: number; layer: number };
+}
+
+/**
+ * Takes pieces for laundry bags out of `scored` (1-peg pieces from the top of the order) and
+ * gives each bag a free cell on the grid above the top layer; items in a bag stack upwards.
+ */
+function takeBags(
+  rng: Random,
+  scored: { piece: { colour: Colour; pegs: 1 | 2 } }[],
+  count: Range,
+  layers: number,
+): BaggedPiece[] {
+  const grid = grids[layers % 2] ?? grids[0];
+  const cells = rng.shuffle(Array.from({ length: grid.columns ** 2 }, (_, i) => i));
+  const out: BaggedPiece[] = [];
+  const bags = Math.min(inRange(rng, count), cells.length);
+  for (let b = 0; b < bags; b++) {
+    const size = rng.int(bagSize.min, bagSize.max);
+    const singles = scored.filter((entry) => entry.piece.pegs === 1);
+    // Keep most of the pile on the pile.
+    if (singles.length - size < scored.length / 2) break;
+    const cell = cells[b] ?? 0;
+    const x = grid.offset + (cell % grid.columns) * grid.pitch;
+    const y = grid.offset + Math.floor(cell / grid.columns) * grid.pitch;
+    // Take from the top of the order down: the last taken is the top of the bag.
+    const taken = singles.slice(-size).reverse();
+    for (const [k, entry] of taken.entries()) {
+      scored.splice(scored.indexOf(entry), 1);
+      out.push({
+        colour: entry.piece.colour,
+        bag: `bag${String(b + 1)}`,
+        spot: { x, y, layer: layers + k },
+      });
+    }
+  }
+  return out;
 }
 
 /** One candidate level (not yet checked) from a preset and a seed. */
@@ -188,7 +234,9 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
     }))
     .sort((a, b) => a.score - b.score);
   const layers = inRange(rng, preset.layers);
-  const spots = positions(rng, pieces.length, layers);
+  // Bags take 1-peg pieces from the top of the order (colours needed late) and sit above the pile.
+  const bagged = preset.bags === undefined ? [] : takeBags(rng, scored, preset.bags, layers);
+  const spots = positions(rng, scored.length, layers);
   const items = spots.map((spot, i) => {
     const piece = scored[i]?.piece ?? { colour: used[0] ?? 'red', pegs: 1 };
     const faceDown = spot.layer < layers - 1 && rng.next() < preset.faceDownShare;
@@ -208,6 +256,15 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
       ...(special === undefined ? {} : { special: { piece: special } }),
     };
   });
+  const bagItems = bagged.map((entry, i) => ({
+    id: `i${String(items.length + i + 1)}`,
+    kind: rng.pick(onePegKinds),
+    colour: entry.colour,
+    ...entry.spot,
+    w: itemSize,
+    h: itemSize,
+    special: { piece: 'laundryBag', params: { bag: entry.bag } },
+  }));
   return loadLevel({
     version: 1,
     id,
@@ -217,7 +274,7 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
     activeLines,
     basketSlots: preset.basketSlots,
     lines,
-    items,
+    items: [...items, ...bagItems],
   });
 }
 
