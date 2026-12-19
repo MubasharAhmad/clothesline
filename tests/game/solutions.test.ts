@@ -2,7 +2,7 @@ import { loadConfig } from '@config/index';
 import { Game } from '@core/index';
 import { getLevel } from '@game/levels';
 import { describe, expect, it } from 'vitest';
-import { solutions } from '../../e2e/solutions.ts';
+import { losses, solutions } from '../../e2e/solutions.ts';
 import { findWin } from './solve';
 
 // The browser tests tap these orders to win; they must keep winning in the core.
@@ -25,6 +25,19 @@ describe('stored winning tap orders', () => {
         game.tap(tap);
       }
       expect(game.state.status).toBe('won');
+    });
+  }
+
+  for (const [id, taps] of Object.entries(losses)) {
+    it(`loses ${id} with a full basket, with a warning at one slot left`, () => {
+      const level = getLevel(id);
+      expect(level).toBeDefined();
+      if (level === undefined) return;
+      const game = Game.start(level, 1, rules);
+      const events = taps.flatMap((tap) => game.tap(tap));
+      expect(events.some((event) => event.type === 'basketWarning')).toBe(true);
+      expect(game.state.status).toBe('lost');
+      expect(game.state.lossReason).toBe('basketFull');
     });
   }
 

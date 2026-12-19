@@ -3,11 +3,13 @@ import { expect, type Page, test } from '@playwright/test';
 import { checkLayoutReport, type LayoutReport } from '../src/layout/layoutReport.ts';
 import { deviceMatrix, type MatrixDevice } from './devices.ts';
 import { callHook } from './hooks.ts';
-import { solutions } from './solutions.ts';
+import { losses, solutions } from './solutions.ts';
 
 // Phase 3: the gameplay screen (LevelScene) with a real level.
 
 const threeSizes = ['small-phone', 'phone-sideways', 'laptop'];
+/** Taking two matching 4K pictures with software WebGL can take most of a minute. */
+const screenshotTimeout = 90_000;
 
 interface Box {
   x: number;
@@ -205,4 +207,66 @@ test('step 3.7: fast taps end with every item in its place', async ({ page }, te
   expect(await callHook<string | null>(page, 'level', 'result')).toBe('levelWon');
   expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
   expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
+});
+
+interface PanelShown {
+  title: string;
+  stars: number;
+  button: Point;
+}
+
+async function press(page: Page, point: Point, touch: boolean): Promise<void> {
+  if (touch) await page.touchscreen.tap(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
+}
+
+async function levelReport(page: Page): Promise<LayoutReport> {
+  const [report] = await callHook<LayoutReport[]>(page, 'layoutReport');
+  if (report === undefined) throw new Error('No layout report');
+  return report;
+}
+
+test('step 3.8: the win and lose panels show and work', async ({ page }, testInfo) => {
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-basic');
+  for (const id of solutions['test-basic'] ?? []) await tapItem(page, id, device.touch);
+  await settled(page);
+  const won = await callHook<PanelShown | null>(page, 'level', 'panel');
+  expect(won?.title).toBe('Level complete!');
+  expect(won?.stars).toBe(3);
+  const report = await levelReport(page);
+  expect(checkLayoutReport(report)).toEqual([]);
+  expect(report.texts.map((text) => text.name)).toContain('Level/resultTitle');
+  await expect(page).toHaveScreenshot('win-panel.png', { timeout: screenshotTimeout });
+  if (won === null) return;
+  const before = await callHook<string>(page, 'level', 'id');
+  await press(page, won.button, device.touch);
+  await expect.poll(async () => callHook<PanelShown | null>(page, 'level', 'panel')).toBeNull();
+  const next = await callHook<string>(page, 'level', 'id');
+  expect(typeof next).toBe('string');
+  expect(before).toBe('test-basic');
+
+  await openLevel(page, device, 'test-lose');
+  const taps = losses['test-lose'] ?? [];
+  for (const id of taps.slice(0, -1)) await tapItem(page, id, device.touch);
+  await settled(page);
+  // One slot left: that slot glows (FEATURES 4.5).
+  expect(await callHook<number>(page, 'level', 'warningSlot')).toBe(4);
+  for (const id of taps.slice(-1)) await tapItem(page, id, device.touch);
+  await settled(page);
+  const lost = await callHook<PanelShown | null>(page, 'level', 'panel');
+  expect(lost?.title).toBe('The basket is full');
+  expect(lost?.stars).toBe(0);
+  expect(checkLayoutReport(await levelReport(page))).toEqual([]);
+  if (lost === null) return;
+  await press(page, lost.button, device.touch);
+  await expect.poll(async () => callHook<PanelShown | null>(page, 'level', 'panel')).toBeNull();
+  expect(await callHook<string>(page, 'level', 'id')).toBe('test-lose');
+  const state = await callHook<{ stats: { moves: number }; status: string }>(
+    page,
+    'level',
+    'state',
+  );
+  expect(state.stats.moves).toBe(0);
+  expect(state.status).toBe('playing');
 });

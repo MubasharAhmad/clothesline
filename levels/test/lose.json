@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "test-lose",
+  "difficulty": "normal",
+  "colours": ["red", "blue", "green", "yellow"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 2,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "green",
+      "pegs": 3
+    },
+    {
+      "colour": "yellow",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 15,
+      "y": 20,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "trousers",
+      "colour": "red",
+      "x": 345,
+      "y": 20,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "r3",
+      "kind": "sock",
+      "colour": "red",
+      "x": 675,
+      "y": 20,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "tshirt",
+      "colour": "blue",
+      "x": 15,
+      "y": 270,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "trousers",
+      "colour": "blue",
+      "x": 345,
+      "y": 270,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "sock",
+      "colour": "blue",
+      "x": 675,
+      "y": 270,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g1",
+      "kind": "tshirt",
+      "colour": "green",
+      "x": 15,
+      "y": 520,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g2",
+      "kind": "trousers",
+      "colour": "green",
+      "x": 345,
+      "y": 520,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g3",
+      "kind": "sock",
+      "colour": "green",
+      "x": 675,
+      "y": 520,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y1",
+      "kind": "tshirt",
+      "colour": "yellow",
+      "x": 15,
+      "y": 770,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y2",
+      "kind": "trousers",
+      "colour": "yellow",
+      "x": 345,
+      "y": 770,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y3",
+      "kind": "sock",
+      "colour": "yellow",
+      "x": 675,
+      "y": 770,
+      "w": 300,
+      "h": 210,
+      "layer": 0
+    }
+  ]
+}

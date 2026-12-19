@@ -9,7 +9,8 @@ import { lineCatalog } from '../model/boardModel';
 import { pickItem } from '../model/placement';
 import { setTestHook } from '../debug/testHooks';
 import { getGameConfig } from '../gameRegistry';
-import { firstLevelId, getLevel, levelNumber } from '../levels';
+import { firstLevelId, getLevel, levelNumber, nextLevelId } from '../levels';
+import { ResultPanel } from '../popups/ResultPanel';
 import { BackgroundView } from '../views/BackgroundView';
 import { BoardView } from '../views/BoardView';
 import { BoosterBarView } from '../views/BoosterBarView';
@@ -36,7 +37,9 @@ export class LevelScene extends BaseScene {
   private board?: BoardView;
   private taps?: TapInput;
   private queue?: AnimationQueue;
-  private result?: GameEvent;
+  private result: GameEvent | undefined;
+  private panel?: ResultPanel;
+  private levelId = '';
 
   constructor() {
     super(SceneKey.Level);
@@ -46,6 +49,8 @@ export class LevelScene extends BaseScene {
     const config = getGameConfig(this);
     const level = getLevel(data.levelId ?? '') ?? getLevel(firstLevelId());
     if (level === undefined) throw new Error('No level to play.');
+    this.levelId = level.id;
+    this.result = undefined;
     const game = Game.start(level, levelSeed, {
       continueExtraSlots: config.balance.continueExtraSlots,
       threeStarBasketMax: config.balance.threeStarBasketMax,
@@ -69,6 +74,15 @@ export class LevelScene extends BaseScene {
         this.showResult(event);
       },
     });
+    this.panel = new ResultPanel(
+      this,
+      config.art,
+      config.layout.text,
+      config.display.ui.textColour,
+      () => {
+        this.onResultButton();
+      },
+    );
     this.taps = new TapInput(this, (x, y) => {
       this.tapAt(x, y);
     });
@@ -89,6 +103,10 @@ export class LevelScene extends BaseScene {
       idle: () => this.queue?.idle ?? false,
       fixes: () => this.queue?.fixes ?? 0,
       result: () => this.result?.type ?? null,
+      panel: () =>
+        this.panel?.visible === true
+          ? { ...this.panel.shown, button: this.panel.buttonCentre }
+          : null,
       pointOf: (id: string) => this.pointOf(id),
       lineParts: () => board.lines.partBounds(),
       basketSlots: () => board.basket.slotRects,
@@ -111,6 +129,7 @@ export class LevelScene extends BaseScene {
     this.board?.layout(spec, getGameConfig(this).layout);
     const pile = spec.regions.pile;
     if (pile !== undefined) this.taps?.layout(pile);
+    if (this.panel?.visible === true) this.panel.layout(this.layoutFor('popup'), this.renderScale);
   }
 
   /** A tap on the pile at a point in CSS px (step 3.6). */
@@ -139,9 +158,25 @@ export class LevelScene extends BaseScene {
     if (core.state.status !== 'playing' && this.taps !== undefined) this.taps.enabled = false;
   }
 
-  /** The level is won or lost (step 3.8 adds the panels). */
+  /** The level is won or lost: a simple panel with stars and Next, or the reason and Retry (step 3.8). */
   private showResult(event: GameEvent): void {
     this.result = event;
+    const panel = this.panel;
+    if (panel === undefined) return;
+    if (event.type === 'levelWon') {
+      panel.show({ title: t('result.won'), stars: event.stars, button: t('result.next') });
+    } else if (event.type === 'levelLost') {
+      const title = event.reason === 'basketFull' ? t('result.basketFull') : t('result.stuck');
+      panel.show({ title, stars: 0, button: t('result.retry') });
+    } else return;
+    panel.layout(this.layoutFor('popup'), this.renderScale);
+  }
+
+  /** Next after a win, Retry after a loss. */
+  private onResultButton(): void {
+    const won = this.result?.type === 'levelWon';
+    const levelId = won ? nextLevelId(this.levelId) : this.levelId;
+    this.scene.restart({ levelId });
   }
 
   /** Middle of a pile item in CSS px, for tests that tap it like a finger. */

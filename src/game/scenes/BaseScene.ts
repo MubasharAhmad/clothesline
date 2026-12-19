@@ -59,18 +59,7 @@ export abstract class BaseScene extends Scene {
     const display = getDisplay(this.game);
     fitCamera(this.cameras.main, display);
     const config = getGameConfig(this);
-    const flags = getUrlFlags(this);
-    const spec = computeLayout(
-      {
-        width: display.cssWidth,
-        height: display.cssHeight,
-        insets: display.insets,
-        leftHanded: flags.leftHanded === true,
-        largeText: flags.largeText === true,
-        screen: this.screen,
-      },
-      config.layout,
-    );
+    const spec = this.layoutFor(this.screen);
     this.currentLayout = spec;
     this.registry.set(layoutKey, spec);
     this.onLayout(spec);
@@ -79,6 +68,23 @@ export abstract class BaseScene extends Scene {
       isTooSmall(display.cssWidth, display.cssHeight, config.display.minViewport),
     );
   };
+
+  /** A layout for the current viewport and settings, for this or another kind of screen (a popup). */
+  protected layoutFor(screen: ScreenKind): LayoutSpec {
+    const display = getDisplay(this.game);
+    const flags = getUrlFlags(this);
+    return computeLayout(
+      {
+        width: display.cssWidth,
+        height: display.cssHeight,
+        insets: display.insets,
+        leftHanded: flags.leftHanded === true,
+        largeText: flags.largeText === true,
+        screen,
+      },
+      getGameConfig(this).layout,
+    );
+  }
 
   /** Pauses behind the "make the window bigger" panel while the viewport is too small. */
   private checkSize(spec: LayoutSpec, tooSmall: boolean): void {
