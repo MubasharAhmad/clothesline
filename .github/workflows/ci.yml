@@ -84,10 +84,11 @@ jobs:
           mkdir -p "$shots" && cp -r e2e-screenshots/. "$shots/"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # -f: a baseline update leaves changed baselines in the work tree; they are already copied.
           if git fetch --depth=1 origin ci-screenshots; then
-            git checkout -B ci-screenshots FETCH_HEAD
+            git checkout -f -B ci-screenshots FETCH_HEAD
           else
-            git checkout --orphan ci-screenshots
+            git checkout -f --orphan ci-screenshots
           fi
           git rm -rq --cached . || true
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
