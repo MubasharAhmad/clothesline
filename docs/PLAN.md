@@ -43,7 +43,7 @@ These do not block the early phases. Each one is needed by the phase shown. Reco
 - [x] Phase 0: Project setup and tooling
 - [x] Phase 1: Core rules engine (no graphics)
 - [x] Phase 2: Responsive display foundation
-- [ ] Phase 3: First playable level
+- [x] Phase 3: First playable level
 - [ ] Phase 4: Game feel and sound basics
 - [ ] Phase 5: Level tools: solver, generator, preview
 - [ ] Phase 6: Special pieces, part 1
@@ -143,16 +143,16 @@ Launch on web = Phases 0 to 19. Launch on mobile = Phases 20 to 22. Phases 23 an
 **Depends on:** Phases 1 and 2.
 **FEATURES:** 4, 6.1, 6.2 (basic), 16.1 item 4.
 
-- [ ] **3.1 Placeholder art.** Simple generated shapes: a greyscale clothing shape per item kind, tinted by colour; a pattern overlay per colour; line, pole, peg, basket. Pack into one placeholder atlas. Files: `assets/placeholder/`, `tools/make-placeholder-art.ts`. Done when: the atlas loads and every item kind and colour can be drawn.
-- [ ] **3.2 LevelScene skeleton.** Loads a level by id (`?level=` too), creates a `Game` from the core, and holds views for top bar, lines, basket, pile and booster bar placed from the layout spec. Files: `src/game/scenes/LevelScene.ts`. Done when: a test level shows all regions in the right places on three matrix sizes.
-- [ ] **3.3 Item view and pile view.** Draws items from state with layers; covered items darker; face-down drawn crumpled (placeholder). Positions from board units through `boardFit`. Files: `src/game/views/ItemView.ts`, `src/game/views/PileView.ts`. Done when: the pile matches the level file on the smallest and largest matrix sizes.
-- [ ] **3.4 Lines view.** Active lines with pegs, colour tag with pattern icon, next-lines preview. Files: `src/game/views/LinesView.ts`. Done when: 2, 3 and 4 lines fit the line area on every matrix size.
-- [ ] **3.5 Basket view.** 5 or 6 slots, warning glow at 4 of 5. Files: `src/game/views/BasketView.ts`. Done when: slots fit and stay at least 40 px.
-- [ ] **3.6 Tap input.** Pointer tap on the topmost uncovered item sends a `TapItemCommand`; covered items play a wobble. Input is ignored during the win or lose sequence. Files: `src/game/input/TapInput.ts`. Done when: Playwright taps through a scripted level on two matrix sizes and wins.
-- [ ] **3.7 Event-driven animation queue.** Views listen to core events and play simple tweens (move to peg, to basket, line dry and slide, new line in). The core state is always ahead; a queue keeps visuals in order, and taps during animation still work. Files: `src/game/fx/AnimationQueue.ts`. Done when: fast tapping never shows an item in the wrong place after the queue settles.
-- [ ] **3.8 Simple win and lose overlays.** Temporary panels: win (stars, Next), lose (Retry). Files: `src/game/scenes/LevelScene.ts`. Done when: both show and work at all sizes.
-- [ ] **3.9 Resize mid-level.** Views re-anchor on `onLayout`; tweens in flight end at the new positions. Files: views above. Done when: the RESPONSIVE.md resize test passes on a real level.
-- [ ] **3.10 Five test levels.** Hand-made levels 1 to 5 covering 2 to 4 colours, covers and the basket. Files: `levels/dev/`. Done when: each can be won by tapping in Playwright.
+- [x] **3.1 Placeholder art.** Simple generated shapes: a greyscale clothing shape per item kind, tinted by colour; a pattern overlay per colour; line, pole, peg, basket. Pack into one placeholder atlas. Files: `assets/placeholder/`, `tools/make-placeholder-art.ts`. Done when: the atlas loads and every item kind and colour can be drawn.
+- [x] **3.2 LevelScene skeleton.** Loads a level by id (`?level=` too), creates a `Game` from the core, and holds views for top bar, lines, basket, pile and booster bar placed from the layout spec. Files: `src/game/scenes/LevelScene.ts`. Done when: a test level shows all regions in the right places on three matrix sizes.
+- [x] **3.3 Item view and pile view.** Draws items from state with layers; covered items darker; face-down drawn crumpled (placeholder). Positions from board units through `boardFit`. Files: `src/game/views/ItemView.ts`, `src/game/views/PileView.ts`. Done when: the pile matches the level file on the smallest and largest matrix sizes.
+- [x] **3.4 Lines view.** Active lines with pegs, colour tag with pattern icon, next-lines preview. Files: `src/game/views/LinesView.ts`. Done when: 2, 3 and 4 lines fit the line area on every matrix size.
+- [x] **3.5 Basket view.** 5 or 6 slots, warning glow at 4 of 5. Files: `src/game/views/BasketView.ts`. Done when: slots fit and stay at least 40 px.
+- [x] **3.6 Tap input.** Pointer tap on the topmost uncovered item sends a `TapItemCommand`; covered items play a wobble. Input is ignored during the win or lose sequence. Files: `src/game/input/TapInput.ts`. Done when: Playwright taps through a scripted level on two matrix sizes and wins.
+- [x] **3.7 Event-driven animation queue.** Views listen to core events and play simple tweens (move to peg, to basket, line dry and slide, new line in). The core state is always ahead; a queue keeps visuals in order, and taps during animation still work. Files: `src/game/fx/AnimationQueue.ts`. Done when: fast tapping never shows an item in the wrong place after the queue settles.
+- [x] **3.8 Simple win and lose overlays.** Temporary panels: win (stars, Next), lose (Retry). Files: `src/game/scenes/LevelScene.ts`. Done when: both show and work at all sizes.
+- [x] **3.9 Resize mid-level.** Views re-anchor on `onLayout`; tweens in flight end at the new positions. Files: views above. Done when: the RESPONSIVE.md resize test passes on a real level.
+- [x] **3.10 Five test levels.** Hand-made levels 1 to 5 covering 2 to 4 colours, covers and the basket. Files: `levels/dev/`. Done when: each can be won by tapping in Playwright.
 
 **Acceptance:** a person can play and win five levels in desktop Chrome, a phone emulation in portrait and in landscape; the full matrix passes layout and screenshot tests for LevelScene.
 
