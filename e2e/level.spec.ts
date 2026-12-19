@@ -270,3 +270,57 @@ test('step 3.8: the win and lose panels show and work', async ({ page }, testInf
   expect(state.stats.moves).toBe(0);
   expect(state.status).toBe('playing');
 });
+
+const resizeSteps = [
+  { width: 768, height: 1024 },
+  { width: 1366, height: 768 },
+  { width: 568, height: 320 },
+  { width: 320, height: 568 },
+  { width: 568, height: 320 },
+] as const;
+
+interface PlayState {
+  pile: unknown;
+  lines: unknown;
+  basket: unknown;
+  stats: { moves: number };
+}
+
+function playPart(state: PlayState): unknown {
+  return { pile: state.pile, lines: state.lines, basket: state.basket, moves: state.stats.moves };
+}
+
+test('step 3.9: a level keeps its state and places through resizes and rotations', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'standard-phone', 'runs once, on a phone');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-queue');
+  const taps = solutions['test-queue'] ?? [];
+  for (const id of taps.slice(0, 3)) await tapItem(page, id, device.touch);
+  await settled(page);
+  const before = playPart(await callHook<PlayState>(page, 'level', 'state'));
+
+  for (const step of resizeSteps) {
+    await page.setViewportSize(step);
+    await expect
+      .poll(async () => {
+        const spec = await callHook<{ viewport: Box }>(page, 'level', 'spec');
+        return { w: spec.viewport.w, h: spec.viewport.h };
+      })
+      .toEqual({ w: step.width, h: step.height });
+    await settled(page);
+    expect(playPart(await callHook<PlayState>(page, 'level', 'state'))).toEqual(before);
+    expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
+    expect(checkLayoutReport(await levelReport(page))).toEqual([]);
+  }
+
+  // A resize while items are still flying: they end at the new places.
+  for (const id of taps.slice(3, 6)) await tapItem(page, id, device.touch);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await settled(page);
+  expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
+  expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
+  const state = await callHook<PlayState>(page, 'level', 'state');
+  expect(state.stats.moves).toBe(6);
+});
