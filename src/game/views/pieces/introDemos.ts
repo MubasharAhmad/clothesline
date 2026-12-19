@@ -326,12 +326,78 @@ function muddyDemo(ctx: DemoContext): IntroDemo {
   return { objects: [...line.objects, tub, shirt, pips], tweens: [step] };
 }
 
+/** A two-tone shirt hops onto a red line, then (next loop) onto a blue one. */
+function twoToneDemo(ctx: DemoContext): IntroDemo {
+  const half = ctx.box.w / 2;
+  const top: Rect = { x: ctx.box.x, y: ctx.box.y, w: ctx.box.w, h: ctx.box.h * 0.55 };
+  const left = demoLine(ctx, { ...top, w: half * 0.9 }, 'red', 2);
+  const right = demoLine(ctx, { ...top, x: ctx.box.x + half * 1.1, w: half * 0.9 }, 'blue', 2);
+  const size = Math.min(left.pegGap * 0.9, ctx.box.h * 0.4);
+  const start: Rect = {
+    x: ctx.box.x + (ctx.box.w - size) / 2,
+    y: ctx.box.y + ctx.box.h - size,
+    w: size,
+    h: size,
+  };
+  const shirt = demoItem(ctx, 'shirt', 'red', start);
+  const stripes = ctx.scene.add
+    .image(0, 0, placeholderAtlas, patternFrame('shirt', 'stripes') ?? partFrames.crumpled)
+    .setDisplaySize(size, size)
+    .setTint(colourLook(ctx.art, 'blue').fill)
+    .setAlpha(ctx.art.pieces.stripeAlpha);
+  shirt.add(stripes);
+  const home = { x: start.x + size / 2, y: start.y + size / 2 };
+  const targets = [
+    { x: left.pegX[0] ?? home.x, y: left.ropeY + size / 2 },
+    { x: right.pegX[0] ?? home.x, y: right.ropeY + size / 2 },
+  ];
+  let turn = 0;
+  const step = ctx.motion.pick<Tweens.BaseTween>(
+    'intro.twoTone',
+    () =>
+      ctx.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: demoLoopMs,
+        repeat: -1,
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 0;
+          const to = targets[turn % 2] ?? home;
+          const fly = Math.min(1, Math.max(0, (t - 0.2) / 0.3));
+          shirt.setPosition(
+            home.x + (to.x - home.x) * fly,
+            home.y + (to.y - home.y) * fly - Math.sin(Math.PI * fly) * size * 0.6,
+          );
+        },
+        onRepeat: () => {
+          turn += 1;
+        },
+      }),
+    () =>
+      ctx.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: demoLoopMs,
+        repeat: -1,
+        onUpdate: (tween) => {
+          const at = (tween.getValue() ?? 0) < 0.4 ? home : (targets[turn % 2] ?? home);
+          shirt.setPosition(at.x, at.y);
+        },
+        onRepeat: () => {
+          turn += 1;
+        },
+      }),
+  );
+  return { objects: [...left.objects, ...right.objects, shirt], tweens: [step] };
+}
+
 const builders: Record<IntroDemoName, DemoBuilder> = {
   faceDown: faceDownDemo,
   sockPair: twoPegDemo('sockPair', 'sock', 'pink', true),
   bigTowel: twoPegDemo('bigTowel', 'towel', 'teal', false),
   laundryBag: laundryBagDemo,
   muddy: muddyDemo,
+  twoTone: twoToneDemo,
 };
 
 function isDemoName(piece: string): piece is IntroDemoName {

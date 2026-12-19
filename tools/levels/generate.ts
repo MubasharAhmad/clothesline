@@ -48,6 +48,8 @@ export interface DifficultyPreset {
   bags?: Range | undefined;
   /** Share of 1-peg pile items that are muddy (FEATURES 5.2), optional. */
   muddyShare?: number | undefined;
+  /** Share of 1-peg pile items that are two-tone shirts (FEATURES 5.2), optional. */
+  twoToneShare?: number | undefined;
 }
 
 export interface GeneratedLevel {
@@ -150,6 +152,7 @@ const checkPresets = record(
     minPeak: num({ min: 0, integer: true }),
     bags: opt(range(0, 3)),
     muddyShare: opt(share),
+    twoToneShare: opt(share),
   }),
 );
 
@@ -243,10 +246,27 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
   const items = spots.map((spot, i) => {
     const piece = scored[i]?.piece ?? { colour: used[0] ?? 'red', pegs: 1 };
     const faceDown = spot.layer < layers - 1 && rng.next() < preset.faceDownShare;
-    const kind = rng.pick(piece.pegs === 2 ? twoPegKinds : onePegKinds);
+    let kind = rng.pick(piece.pegs === 2 ? twoPegKinds : onePegKinds);
     const muddy =
       piece.pegs === 1 && preset.muddyShare !== undefined && rng.next() < preset.muddyShare;
-    const special = piece.pegs === 2 ? twoPegPiece[kind] : muddy ? 'muddy' : undefined;
+    // A two-tone shirt still balances: it can fill its own colour, which lost it as a single.
+    const twoToneSecond =
+      piece.pegs === 1 &&
+      !muddy &&
+      used.length > 1 &&
+      preset.twoToneShare !== undefined &&
+      rng.next() < preset.twoToneShare
+        ? rng.pick(used.filter((colour) => colour !== piece.colour))
+        : undefined;
+    if (twoToneSecond !== undefined) kind = 'shirt';
+    const special =
+      piece.pegs === 2
+        ? twoPegPiece[kind]
+        : muddy
+          ? 'muddy'
+          : twoToneSecond !== undefined
+            ? 'twoTone'
+            : undefined;
     return {
       id: `i${String(i + 1)}`,
       kind,
@@ -258,7 +278,14 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
       layer: spot.layer,
       ...(faceDown ? { faceDown: true } : {}),
       ...(piece.pegs === 2 ? { pegs: 2 } : {}),
-      ...(special === undefined ? {} : { special: { piece: special } }),
+      ...(special === undefined
+        ? {}
+        : {
+            special:
+              twoToneSecond === undefined
+                ? { piece: special }
+                : { piece: special, params: { second: twoToneSecond } },
+          }),
     };
   });
   const bagItems = bagged.map((entry, i) => ({

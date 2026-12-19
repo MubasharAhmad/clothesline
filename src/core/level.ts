@@ -3,7 +3,7 @@
 // levels/schema.json describes the same format for editors; a test keeps the two in step.
 
 import { metricsShape } from './metrics';
-import { checkLevelPieces, itemPieceNamed, specialPieceNames } from './pieces/index';
+import { checkLevelPieces, itemPieceNamed, pieceOf, specialPieceNames } from './pieces/index';
 import { bool, CheckError, fail, list, num, obj, oneOf, opt, record, scalar, str } from './check';
 import {
   colours,
@@ -150,19 +150,59 @@ function checkRules(level: LevelData): void {
       throw new CheckError(`${path} takes 2 pegs but no ${item.colour} line has 2 or more pegs`);
     }
   });
-  // Balance rule (FEATURES 7.1): every line can be filled exactly.
+  // Balance rule (FEATURES 7.1): every line can be filled exactly. Items that more than one
+  // colour's line takes (two-tone shirts) may fill whichever colour needs them.
+  const flexible = items.filter((it) => pieceOf(it).lineColours(it).length > 1);
+  const deficit = new Map<Colour, number>();
   for (const colour of used) {
     const linePegs = lines.filter((l) => l.colour === colour).reduce((sum, l) => sum + l.pegs, 0);
     const itemPegs = items
-      .filter((it) => it.colour === colour)
+      .filter((it) => it.colour === colour && !flexible.includes(it))
       .reduce((sum, it) => sum + it.pegs, 0);
     if (linePegs === 0)
       throw new CheckError(`level.colours lists "${colour}" but no line has that colour`);
-    if (linePegs !== itemPegs) {
+    if (flexible.length === 0 && linePegs !== itemPegs) {
       throw new CheckError(
         `level is not balanced: ${colour} items need ${String(itemPegs)} pegs but ${colour} lines have ${String(linePegs)}`,
       );
     }
+    deficit.set(colour, linePegs - itemPegs);
+  }
+  if (flexible.length > 0) checkFlexibleBalance(used, deficit, flexible);
+}
+
+/**
+ * With two-tone items: each must fill one of its colours' lines so every colour's lines fill
+ * exactly. Hall's condition: for every set of colours, the flexible pegs that can go to it are
+ * at least what it lacks, and the totals match.
+ */
+function checkFlexibleBalance(
+  used: readonly Colour[],
+  deficit: ReadonlyMap<Colour, number>,
+  flexible: readonly Item[],
+): void {
+  const lacking = [...deficit].filter(([, need]) => need < 0);
+  if (lacking.length > 0) {
+    const [colour, need] = lacking[0] ?? ['', 0];
+    throw new CheckError(
+      `level is not balanced: ${colour} items need ${String(-need)} more pegs than ${colour} lines have`,
+    );
+  }
+  const total = [...deficit.values()].reduce((sum, need) => sum + need, 0);
+  const supply = flexible.reduce((sum, it) => sum + it.pegs, 0);
+  const bad = `level is not balanced: the two-tone items can't fill the lines exactly`;
+  if (total !== supply) throw new CheckError(bad);
+  for (let mask = 1; mask < 1 << used.length; mask++) {
+    const set = used.filter((_, i) => (mask & (1 << i)) !== 0);
+    const need = set.reduce((sum, colour) => sum + (deficit.get(colour) ?? 0), 0);
+    const can = flexible
+      .filter((it) =>
+        pieceOf(it)
+          .lineColours(it)
+          .some((colour) => set.includes(colour)),
+      )
+      .reduce((sum, it) => sum + it.pegs, 0);
+    if (can < need) throw new CheckError(bad);
   }
 }
 

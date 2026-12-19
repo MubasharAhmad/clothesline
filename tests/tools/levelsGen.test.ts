@@ -158,6 +158,26 @@ describe('level generator with special pieces (Phase 6)', () => {
     expect(bags).toBeGreaterThan(0);
   });
 
+  const mixed: DifficultyPreset = {
+    ...preset('normal'),
+    greedyLoss: [0, 1],
+    muddyShare: 0.2,
+    twoToneShare: 0.15,
+  };
+  const mixedLevels = Array.from({ length: 4 }, (_, i) =>
+    generateLevel(`gen-mixed-${String(i + 1)}`, 'mixed', mixed, i + 1, rules),
+  );
+
+  it('adds muddy items and two-tone shirts when the preset asks, and the levels pass levels:check', () => {
+    const pieces = new Set<string>();
+    for (const g of mixedLevels) {
+      expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems).toEqual([]);
+      for (const item of g.level.items) if (item.special !== null) pieces.add(item.special.piece);
+    }
+    expect(pieces).toContain('muddy');
+    expect(pieces).toContain('twoTone');
+  });
+
   it('marks 2-peg socks and towels as sock pairs and big towels', () => {
     for (const g of levels) {
       for (const item of g.level.items) {

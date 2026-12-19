@@ -16,6 +16,7 @@ export { bigTowel } from './bigTowel';
 export { bagOf, bagSize, hiddenInBag, laundryBag } from './laundryBag';
 export { isMuddy, muddyItem } from './muddy';
 export { washTub } from './washTub';
+export { secondColour, twoTone } from './twoTone';
 
 /** Every level piece, in the order their hooks run. Phase 6 adds pieces here. */
 export const levelPieces: readonly LevelPiece[] = [faceDownPiece, washTub];
@@ -31,6 +32,7 @@ export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>
   bigTowel: (level) => level.items.some((item) => item.special?.piece === 'bigTowel'),
   laundryBag: (level) => level.items.some((item) => item.special?.piece === 'laundryBag'),
   muddy: (level) => level.items.some((item) => item.special?.piece === 'muddy'),
+  twoTone: (level) => level.items.some((item) => item.special?.piece === 'twoTone'),
 };
 
 /** Names a level's `intro` field may use. */

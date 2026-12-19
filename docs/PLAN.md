@@ -210,7 +210,7 @@ For **every** piece, the step covers: core rule in `src/core/pieces/<piece>.ts`,
 - [x] **6.4 Big towel** (level 25): 2 pegs.
 - [x] **6.5 Laundry bag** (level 35): tap to take the top item of a hidden stack.
 - [x] **6.6 Muddy item and wash tub** (level 50): tub slot, clean after 3 other moves, basket if tub busy.
-- [ ] **6.7 Two-tone shirt** (level 65): either colour's line.
+- [x] **6.7 Two-tone shirt** (level 65): either colour's line.
 - [ ] **6.8 Bird on the line** (level 80): blocks a peg until a neighbouring line dries.
 
 **Acceptance:** all seven pieces pass their tests; the solver handles mixed levels; each piece has an intro.

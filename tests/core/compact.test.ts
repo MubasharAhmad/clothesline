@@ -108,6 +108,21 @@ const muddyLevels = [11, 12, 13, 14, 15, 16].map((seed) =>
   }),
 );
 
+const twoToneLevels = [21, 22, 23, 24, 25, 26].map((seed) =>
+  randomLevel(seed, {
+    colours: 2 + (seed % 3),
+    linesPerColour: 1 + (seed % 2),
+    pegs: 3,
+    layers: 2 + (seed % 2),
+    activeLines: 2 + (seed % 3),
+    twoPegShare: 0.3,
+    faceDownShare: 0.2,
+    basketSlots: 4 + (seed % 2),
+    muddyShare: 0.15,
+    twoToneShare: 0.35,
+  }),
+);
+
 describe('compact rules', () => {
   it('play exactly like the core in random games on every level file', () => {
     for (const level of fileLevels) {
@@ -123,6 +138,13 @@ describe('compact rules', () => {
 
   it('play exactly like the core on random levels with muddy items and the wash tub', () => {
     for (const level of muddyLevels) {
+      for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
+    }
+  });
+
+  it('play exactly like the core on random levels with two-tone shirts', () => {
+    for (const level of twoToneLevels) {
+      expect(level.items.some((item) => item.special?.piece === 'twoTone')).toBe(true);
       for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
     }
   });

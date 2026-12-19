@@ -295,8 +295,8 @@
           "description": "Special piece settings (Phase 6 onward).",
           "properties": {
             "piece": {
-              "enum": ["sockPair", "bigTowel", "laundryBag", "muddy"],
-              "description": "Special piece name (src/core/pieces). sockPair: 2 pegs, kind sock. bigTowel: 2 pegs, kind towel. laundryBag: params.bag names the bag; 3 to 5 items share its rectangle, one layer each, top layer first. muddy: goes to the wash tub before it can hang."
+              "enum": ["sockPair", "bigTowel", "laundryBag", "muddy", "twoTone"],
+              "description": "Special piece name (src/core/pieces). sockPair: 2 pegs, kind sock. bigTowel: 2 pegs, kind towel. laundryBag: params.bag names the bag; 3 to 5 items share its rectangle, one layer each, top layer first. muddy: goes to the wash tub before it can hang. twoTone: params.second is its second colour; it can hang on either colour's line."
             },
             "params": {
               "type": "object",

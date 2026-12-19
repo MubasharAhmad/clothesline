@@ -51,6 +51,7 @@ export const solutions: Readonly<Record<string, readonly string[]>> = {
     'p3',
     'o2',
   ],
+  'piece-two-tone': ['b3', 'y3', 'yr1', 'y1', 'r3', 'b1', 'r1', 'rb1', 'b2', 'y2', 'r2', 'by1'],
   'piece-sock-pair': ['b4', 'b5', 'p4', 'o3', 'p2', 'p1', 'b1', 'o1', 'b2', 'o2', 'b3', 'p3'],
 };
 

@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "id": "piece-two-tone",
+  "difficulty": "normal",
+  "colours": ["red", "blue", "yellow"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "yellow",
+      "pegs": 3
+    },
+    {
+      "colour": "red",
+      "pegs": 1
+    },
+    {
+      "colour": "blue",
+      "pegs": 1
+    },
+    {
+      "colour": "yellow",
+      "pegs": 1
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "skirt",
+      "colour": "blue",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y1",
+      "kind": "cap",
+      "colour": "yellow",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "rb1",
+      "kind": "shirt",
+      "colour": "red",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "twoTone",
+        "params": {
+          "second": "blue"
+        }
+      }
+    },
+    {
+      "id": "b2",
+      "kind": "shorts",
+      "colour": "blue",
+      "x": 520,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y2",
+      "kind": "dress",
+      "colour": "yellow",
+      "x": 270,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "hoodie",
+      "colour": "red",
+      "x": 520,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "by1",
+      "kind": "tshirt",
+      "colour": "blue",
+      "x": 770,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "twoTone",
+        "params": {
+          "second": "yellow"
+        }
+      }
+    },
+    {
+      "id": "y3",
+      "kind": "scarf",
+      "colour": "yellow",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "yr1",
+      "kind": "shirt",
+      "colour": "yellow",
+      "x": 645,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "special": {
+        "piece": "twoTone",
+        "params": {
+          "second": "red"
+        }
+      }
+    },
+    {
+      "id": "b3",
+      "kind": "onesie",
+      "colour": "blue",
+      "x": 395,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "r3",
+      "kind": "pillowcase",
+      "colour": "red",
+      "x": 395,
+      "y": 645,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    }
+  ],
+  "intro": "twoTone",
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0.735,
+      "greedyLossRate": 0.715
+    }
+  }
+}

@@ -3,6 +3,7 @@
 import { revealUncovered } from './board';
 import { createBasket } from './basket';
 import { createLines } from './lines';
+import { pieceOf } from './pieces/index';
 import { Random } from './random';
 import type { GameRules, GameState, Item, LevelData } from './types';
 
@@ -11,13 +12,20 @@ export function cloneState(state: GameState): GameState {
   return JSON.parse(JSON.stringify(state)) as GameState;
 }
 
+/** Face-down items with this many pegs whose colours a shuffle may swap. */
+export function shuffleGroup<T extends Item>(items: readonly T[], pegs: 1 | 2): T[] {
+  return items.filter(
+    (item) => item.faceDown && item.pegs === pegs && pieceOf(item).fixedColour !== true,
+  );
+}
+
 /**
  * Shuffles colours among the face-down items (FEATURES 7.2), only between items with the same
  * pegs so every line still fills exactly. Changes the items.
  */
 export function shuffleFaceDown(items: Item[], rng: Random): void {
   for (const pegs of [1, 2] as const) {
-    const group = items.filter((item) => item.faceDown && item.pegs === pegs);
+    const group = shuffleGroup(items, pegs);
     const shuffled = rng.shuffle(group.map((item) => item.colour));
     group.forEach((item, i) => {
       item.colour = shuffled[i] ?? item.colour;

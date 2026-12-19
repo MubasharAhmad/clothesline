@@ -4,7 +4,7 @@
 // in both and compare them move by move, and every solution is replayed through the core.
 
 import { isCovered } from './board';
-import { isMuddy } from './pieces/index';
+import { isMuddy, secondColour } from './pieces/index';
 import type { Colour, GameState, Item, Line } from './types';
 
 /** The parts of a game that never change while it is played. */
@@ -13,6 +13,8 @@ export interface CompactLevel {
   ids: string[];
   /** Colour index per item (into `colours`). */
   colour: number[];
+  /** Second colour index per item (a two-tone shirt takes either line), or -1. */
+  colour2: number[];
   pegs: number[];
   /** For each item, the items it covers (lower layer, overlapping). */
   covers: number[][];
@@ -94,6 +96,10 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
   const level: CompactLevel = {
     ids: items.map((item) => item.id),
     colour: items.map((item) => colourIndex(item.colour)),
+    colour2: items.map((item) => {
+      const second = secondColour(item);
+      return second === undefined ? -1 : colourIndex(second);
+    }),
     pegs: items.map((item) => item.pegs),
     covers: items.map(() => []),
     colours,
@@ -176,6 +182,12 @@ export function copyCompact(s: CompactState): CompactState {
   };
 }
 
+/** True when a line's colour takes the item (its own colour, or a two-tone shirt's second). */
+function takes(level: CompactLevel, line: number, item: number): boolean {
+  const colour = level.lineColour[line];
+  return colour === level.colour[item] || colour === level.colour2[item];
+}
+
 /** True while an item still has mud on it. */
 export function compactMuddy(level: CompactLevel, s: CompactState, item: number): boolean {
   return level.muddy[item] === 1 && ((s.cleaned[item >> 4] ?? 0) & (1 << (item & 15))) === 0;
@@ -204,7 +216,7 @@ export function compactLineFor(level: CompactLevel, s: CompactState, item: numbe
   let bestFree = Infinity;
   for (let slot = 0; slot < level.slots; slot++) {
     const line = s.slotLine[slot] ?? -1;
-    if (line === -1 || level.lineColour[line] !== level.colour[item]) continue;
+    if (line === -1 || !takes(level, line, item)) continue;
     const free = (level.linePegs[line] ?? 0) - (s.slotUsed[slot] ?? 0);
     if (free >= (level.pegs[item] ?? 1) && free < bestFree) {
       best = slot;
@@ -235,11 +247,7 @@ function settleSlot(level: CompactLevel, s: CompactState, slot: number): void {
     const keep: number[] = [];
     for (const item of s.basket) {
       const pegs = level.pegs[item] ?? 1;
-      if (
-        level.colour[item] === level.lineColour[line] &&
-        capacity - used >= pegs &&
-        !compactMuddy(level, s, item)
-      )
+      if (takes(level, line, item) && capacity - used >= pegs && !compactMuddy(level, s, item))
         used += pegs;
       else keep.push(item);
     }
@@ -324,6 +332,8 @@ export function compactKey(level: CompactLevel, s: CompactState): string {
   }
   for (const item of s.basket) {
     const mud = compactMuddy(level, s, item) ? 1 : 0;
+    if ((level.colour2[item] ?? -1) !== -1)
+      key += String.fromCharCode(50000 + (level.colour2[item] ?? 0));
     key += String.fromCharCode(
       100 + ((level.colour[item] ?? 0) * 3 + (level.pegs[item] ?? 1)) * 2 + mud,
     );

@@ -15,7 +15,7 @@ import {
   toCompact,
 } from './compact';
 import { Game } from './game';
-import { createGameState } from './state';
+import { createGameState, shuffleGroup } from './state';
 import type { Colour, GameRules, GameState, LevelData } from './types';
 
 export interface SolverOptions {
@@ -282,9 +282,7 @@ export function checkFaceDown(
     unknown: 0,
     firstUnsolvable: null,
   };
-  const groups = [1, 2].map((pegs) =>
-    level.items.filter((item) => item.faceDown && item.pegs === pegs),
-  );
+  const groups = ([1, 2] as const).map((pegs) => shuffleGroup(level.items, pegs));
   const limit = options.maxAssignments ?? faceDownDefaults.maxAssignments;
   let combos: Colour[][][] = [[]];
   if (level.faceDownColours === 'shuffled') {

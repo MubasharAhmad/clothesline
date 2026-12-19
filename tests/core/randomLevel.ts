@@ -14,6 +14,8 @@ export interface RandomLevelOptions {
   basketSlots?: number;
   /** Share of 1-peg items that are muddy (Phase 6). */
   muddyShare?: number;
+  /** Share of 1-peg items that are two-tone shirts, with a random second colour (Phase 6). */
+  twoToneShare?: number;
 }
 
 /** A valid level built from a seed. */
@@ -56,6 +58,18 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
       pegs: piece.pegs,
       ...(piece.pegs === 1 && options.muddyShare !== undefined && rng.next() < options.muddyShare
         ? { special: { piece: 'muddy' } }
+        : {}),
+      ...(piece.pegs === 1 &&
+      used.length > 1 &&
+      options.twoToneShare !== undefined &&
+      rng.next() < options.twoToneShare
+        ? {
+            kind: 'shirt',
+            special: {
+              piece: 'twoTone',
+              params: { second: rng.pick(used.filter((c) => c !== piece.colour)) },
+            },
+          }
         : {}),
     };
   });

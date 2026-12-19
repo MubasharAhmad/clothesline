@@ -26,6 +26,8 @@ export interface ItemPiece {
   readonly pegs?: PegCount;
   /** Kinds the item may be drawn as, or undefined for any kind. */
   readonly kinds?: readonly ItemKind[];
+  /** True when the item's colours must stay as written (face-down shuffles skip it). */
+  readonly fixedColour?: boolean;
   /** Extra level-file checks for one item (its params); throws CheckError naming the field. */
   checkItem?(item: Item, level: LevelData, path: string): void;
   /** Colours of the lines that take the item. */
