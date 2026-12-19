@@ -1,0 +1,264 @@
+// A compact copy of the basic rules for search tools (solver, player bots, generator).
+// Cover links are worked out once, so a move is a few array updates instead of a deep copy of
+// the whole GameState. It must follow the core exactly: tests play thousands of random games
+// in both and compare them move by move, and every solution is replayed through the core.
+
+import { isCovered } from './board';
+import type { Colour, GameState, Item, Line } from './types';
+
+/** The parts of a game that never change while it is played. */
+export interface CompactLevel {
+  /** Item ids; an item is known by its index from here on. */
+  ids: string[];
+  /** Colour index per item (into `colours`). */
+  colour: number[];
+  pegs: number[];
+  /** For each item, the items it covers (lower layer, overlapping). */
+  covers: number[][];
+  colours: Colour[];
+  /** Colour index and pegs per line, in queue order (line ids are "line-<index>"). */
+  lineColour: number[];
+  linePegs: number[];
+  /** Line slots on screen. */
+  slots: number;
+}
+
+/** Whether a compact game is still being played (plain numbers so states copy cheaply). */
+export const CompactStatus = { Playing: 0, Won: 1, Lost: 2 } as const;
+
+/** One of the CompactStatus values. */
+export type CompactStatus = (typeof CompactStatus)[keyof typeof CompactStatus];
+
+/** The parts of a game that change. Copy with `copyCompact` before changing. */
+export interface CompactState {
+  /** One bit per item that has left the pile. */
+  removed: Uint16Array;
+  removedCount: number;
+  /** How many items still on the pile cover each item; 0 means it can be tapped. */
+  coveredBy: Int16Array;
+  /** Line index in each slot, or -1 for an empty slot. */
+  slotLine: Int16Array;
+  /** Pegs used on the line in each slot. */
+  slotUsed: Int16Array;
+  /** Index of the next queued line (equal to the line count when the queue is empty). */
+  nextLine: number;
+  /** Items in the basket, oldest first. */
+  basket: number[];
+  basketSlots: number;
+  basketPeak: number;
+  status: CompactStatus;
+}
+
+function lineIndex(line: Line): number {
+  const index = Number(/^line-(\d+)$/.exec(line.id)?.[1]);
+  if (!Number.isInteger(index)) throw new Error(`unexpected line id ${line.id}`);
+  return index;
+}
+
+/**
+ * Builds the compact form of any game state: the start of a level or a game in progress.
+ * Every item the level ever had is still in the state (pile, lines or basket), so the
+ * level part can be rebuilt from it.
+ */
+export function toCompact(state: GameState): { level: CompactLevel; state: CompactState } {
+  const lines = [
+    ...state.lines.dried,
+    ...state.lines.active.filter((line): line is Line => line !== null),
+    ...state.lines.queue,
+  ].sort((a, b) => lineIndex(a) - lineIndex(b));
+  const items: Item[] = [
+    ...state.pile,
+    ...state.basket.items,
+    ...lines.flatMap((line) => line.filled),
+  ];
+  const index = new Map(items.map((item, i) => [item.id, i]));
+  const colours: Colour[] = [];
+  const colourIndex = (colour: Colour): number => {
+    const found = colours.indexOf(colour);
+    if (found !== -1) return found;
+    colours.push(colour);
+    return colours.length - 1;
+  };
+  const level: CompactLevel = {
+    ids: items.map((item) => item.id),
+    colour: items.map((item) => colourIndex(item.colour)),
+    pegs: items.map((item) => item.pegs),
+    covers: items.map(() => []),
+    colours,
+    lineColour: [],
+    linePegs: [],
+    slots: state.lines.active.length,
+  };
+  lines.forEach((line, i) => {
+    if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
+    level.lineColour.push(colourIndex(line.colour));
+    level.linePegs.push(line.pegs);
+  });
+  // Cover links among items still on the pile; items that left can't cover anything again.
+  const coveredBy = new Int16Array(items.length);
+  for (const top of state.pile) {
+    const t = index.get(top.id) ?? -1;
+    for (const under of state.pile) {
+      if (under.id !== top.id && isCovered(under, [top])) {
+        const u = index.get(under.id) ?? -1;
+        level.covers[t]?.push(u);
+        coveredBy[u] = (coveredBy[u] ?? 0) + 1;
+      }
+    }
+  }
+  const removed = new Uint16Array(Math.ceil(items.length / 16));
+  const onPile = new Set(state.pile.map((item) => item.id));
+  items.forEach((item, i) => {
+    if (!onPile.has(item.id)) removed[i >> 4] = (removed[i >> 4] ?? 0) | (1 << (i & 15));
+  });
+  const slotLine = new Int16Array(level.slots);
+  const slotUsed = new Int16Array(level.slots);
+  state.lines.active.forEach((line, slot) => {
+    slotLine[slot] = line === null ? -1 : lineIndex(line);
+    slotUsed[slot] = line === null ? 0 : line.filled.reduce((sum, item) => sum + item.pegs, 0);
+  });
+  const next = state.lines.queue[0];
+  const statusOf: Record<GameState['status'], CompactStatus> = {
+    playing: CompactStatus.Playing,
+    won: CompactStatus.Won,
+    lost: CompactStatus.Lost,
+  };
+  return {
+    level,
+    state: {
+      removed,
+      removedCount: items.length - state.pile.length,
+      coveredBy,
+      slotLine,
+      slotUsed,
+      nextLine: next === undefined ? lines.length : lineIndex(next),
+      basket: state.basket.items.map((item) => index.get(item.id) ?? -1),
+      basketSlots: state.basket.slots,
+      basketPeak: state.stats.basketPeak,
+      status: statusOf[state.status],
+    },
+  };
+}
+
+/** A copy that can be changed without touching the original. */
+export function copyCompact(s: CompactState): CompactState {
+  return {
+    removed: s.removed.slice(),
+    removedCount: s.removedCount,
+    coveredBy: s.coveredBy.slice(),
+    slotLine: s.slotLine.slice(),
+    slotUsed: s.slotUsed.slice(),
+    nextLine: s.nextLine,
+    basket: s.basket.slice(),
+    basketSlots: s.basketSlots,
+    basketPeak: s.basketPeak,
+    status: s.status,
+  };
+}
+
+/** True when the item is still on the pile. */
+export function onPile(s: CompactState, item: number): boolean {
+  return ((s.removed[item >> 4] ?? 0) & (1 << (item & 15))) === 0;
+}
+
+/** Items that can be tapped now, in index order. */
+export function compactTappable(level: CompactLevel, s: CompactState): number[] {
+  const result: number[] = [];
+  if (s.status !== CompactStatus.Playing) return result;
+  for (let i = 0; i < level.ids.length; i++) {
+    if (s.coveredBy[i] === 0 && onPile(s, i)) result.push(i);
+  }
+  return result;
+}
+
+/** The slot an item would go to (fewest free pegs, then leftmost: D12), or -1. */
+export function compactLineFor(level: CompactLevel, s: CompactState, item: number): number {
+  let best = -1;
+  let bestFree = Infinity;
+  for (let slot = 0; slot < level.slots; slot++) {
+    const line = s.slotLine[slot] ?? -1;
+    if (line === -1 || level.lineColour[line] !== level.colour[item]) continue;
+    const free = (level.linePegs[line] ?? 0) - (s.slotUsed[slot] ?? 0);
+    if (free >= (level.pegs[item] ?? 1) && free < bestFree) {
+      best = slot;
+      bestFree = free;
+    }
+  }
+  return best;
+}
+
+function slotFull(level: CompactLevel, s: CompactState, slot: number): boolean {
+  const line = s.slotLine[slot] ?? -1;
+  return line !== -1 && (s.slotUsed[slot] ?? 0) >= (level.linePegs[line] ?? 0);
+}
+
+/** Dries the line in a slot while it is full, sliding in queued lines and auto-moving basket items. */
+function settleSlot(level: CompactLevel, s: CompactState, slot: number): void {
+  while (slotFull(level, s, slot)) {
+    if (s.nextLine >= level.lineColour.length) {
+      s.slotLine[slot] = -1;
+      s.slotUsed[slot] = 0;
+      return;
+    }
+    const line = s.nextLine;
+    s.nextLine += 1;
+    s.slotLine[slot] = line;
+    let used = 0;
+    const capacity = level.linePegs[line] ?? 0;
+    const keep: number[] = [];
+    for (const item of s.basket) {
+      const pegs = level.pegs[item] ?? 1;
+      if (level.colour[item] === level.lineColour[line] && capacity - used >= pegs) used += pegs;
+      else keep.push(item);
+    }
+    s.basket = keep;
+    s.slotUsed[slot] = used;
+  }
+}
+
+function settleEnd(level: CompactLevel, s: CompactState): void {
+  const pileEmpty = s.removedCount === level.ids.length;
+  let linesDone = s.nextLine >= level.lineColour.length;
+  for (let slot = 0; linesDone && slot < level.slots; slot++) {
+    if ((s.slotLine[slot] ?? -1) !== -1 && (s.slotUsed[slot] ?? 0) > 0) linesDone = false;
+  }
+  if (pileEmpty && s.basket.length === 0 && linesDone) s.status = CompactStatus.Won;
+  else if (s.basket.length >= s.basketSlots || pileEmpty) s.status = CompactStatus.Lost;
+}
+
+/**
+ * Taps an item: to a line of its colour if one has room, else to the basket (FEATURES 4.4).
+ * Changes the state; returns false (and changes nothing) when the tap has no effect.
+ */
+export function compactTap(level: CompactLevel, s: CompactState, item: number): boolean {
+  if (s.status !== CompactStatus.Playing || s.coveredBy[item] !== 0 || !onPile(s, item))
+    return false;
+  const slot = compactLineFor(level, s, item);
+  if (slot === -1 && s.basket.length >= s.basketSlots) return false;
+  s.removed[item >> 4] = (s.removed[item >> 4] ?? 0) | (1 << (item & 15));
+  s.removedCount += 1;
+  for (const under of level.covers[item] ?? []) s.coveredBy[under] = (s.coveredBy[under] ?? 0) - 1;
+  if (slot !== -1) {
+    s.slotUsed[slot] = (s.slotUsed[slot] ?? 0) + (level.pegs[item] ?? 1);
+    settleSlot(level, s, slot);
+  } else {
+    s.basket.push(item);
+    s.basketPeak = Math.max(s.basketPeak, s.basket.length);
+  }
+  settleEnd(level, s);
+  return true;
+}
+
+/**
+ * A string that is the same for two states exactly when every future move plays out the same:
+ * which items left the pile, the lines in each slot, the queue and the basket's colours in order.
+ */
+export function compactKey(level: CompactLevel, s: CompactState): string {
+  let key = String.fromCharCode(...s.removed, s.nextLine, s.basketSlots);
+  for (let slot = 0; slot < level.slots; slot++) {
+    key += String.fromCharCode((s.slotLine[slot] ?? -1) + 1, s.slotUsed[slot] ?? 0);
+  }
+  for (const item of s.basket)
+    key += String.fromCharCode(100 + (level.colour[item] ?? 0) * 2 + (level.pegs[item] ?? 1));
+  return key;
+}

@@ -17,15 +17,25 @@
     "items"
   ],
   "properties": {
-    "version": { "const": 1, "description": "Level format version." },
-    "id": { "type": "string", "minLength": 1 },
-    "difficulty": { "enum": ["normal", "hard", "superHard"] },
+    "version": {
+      "const": 1,
+      "description": "Level format version."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "difficulty": {
+      "enum": ["normal", "hard", "superHard"]
+    },
     "colours": {
       "type": "array",
       "minItems": 1,
       "maxItems": 8,
       "uniqueItems": true,
-      "items": { "$ref": "#/$defs/colour" }
+      "items": {
+        "$ref": "#/$defs/colour"
+      }
     },
     "board": {
       "type": "object",
@@ -33,8 +43,14 @@
       "required": ["width", "height"],
       "description": "Pile area size in board units.",
       "properties": {
-        "width": { "type": "number", "exclusiveMinimum": 0 },
-        "height": { "type": "number", "exclusiveMinimum": 0 }
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     },
     "activeLines": {
@@ -43,17 +59,43 @@
       "maximum": 4,
       "description": "Lines on screen at once."
     },
-    "basketSlots": { "type": "integer", "minimum": 1, "maximum": 10, "description": "Normally 5." },
+    "basketSlots": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Normally 5."
+    },
     "lines": {
       "type": "array",
       "minItems": 1,
       "description": "All lines in queue order; the first activeLines start on screen.",
-      "items": { "$ref": "#/$defs/line" }
+      "items": {
+        "$ref": "#/$defs/line"
+      }
     },
-    "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/item" } },
-    "theme": { "type": "string", "minLength": 1 },
-    "background": { "type": "string", "minLength": 1 },
-    "soundtrack": { "type": "string", "minLength": 1 }
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "faceDownColours": {
+      "enum": ["fixed", "shuffled"],
+      "description": "fixed (default): face-down colours are as written. shuffled: they are shuffled among the face-down items with the same pegs at the start, using the game seed; levels:check must prove every assignment solvable (FEATURES 7.2)."
+    },
+    "theme": {
+      "type": "string",
+      "minLength": 1
+    },
+    "background": {
+      "type": "string",
+      "minLength": 1
+    },
+    "soundtrack": {
+      "type": "string",
+      "minLength": 1
+    }
   },
   "$defs": {
     "colour": {
@@ -75,8 +117,14 @@
       "additionalProperties": false,
       "required": ["colour", "pegs"],
       "properties": {
-        "colour": { "$ref": "#/$defs/colour" },
-        "pegs": { "type": "integer", "minimum": 1, "maximum": 8 }
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "pegs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
       }
     },
     "item": {
@@ -84,7 +132,10 @@
       "additionalProperties": false,
       "required": ["id", "kind", "colour", "x", "y", "w", "h", "layer"],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
         "kind": {
           "enum": [
             "tshirt",
@@ -104,32 +155,57 @@
             "jumper"
           ]
         },
-        "colour": { "$ref": "#/$defs/colour" },
-        "x": { "type": "number", "minimum": 0, "description": "Left edge in board units." },
+        "colour": {
+          "$ref": "#/$defs/colour"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Left edge in board units."
+        },
         "y": {
           "type": "number",
           "minimum": 0,
           "description": "Top edge in board units; y grows downwards."
         },
-        "w": { "type": "number", "exclusiveMinimum": 0 },
-        "h": { "type": "number", "exclusiveMinimum": 0 },
-        "layer": { "type": "integer", "minimum": 0, "description": "Higher layers lie on top." },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Higher layers lie on top."
+        },
         "faceDown": {
           "type": "boolean",
           "default": false,
           "description": "Colour hidden until uncovered."
         },
-        "pegs": { "enum": [1, 2], "default": 1, "description": "Pegs it takes on a line." },
+        "pegs": {
+          "enum": [1, 2],
+          "default": 1,
+          "description": "Pegs it takes on a line."
+        },
         "special": {
           "type": "object",
           "additionalProperties": false,
           "required": ["piece"],
           "description": "Special piece settings (Phase 6 onward).",
           "properties": {
-            "piece": { "type": "string", "minLength": 1 },
+            "piece": {
+              "type": "string",
+              "minLength": 1
+            },
             "params": {
               "type": "object",
-              "additionalProperties": { "type": ["string", "number", "boolean"] }
+              "additionalProperties": {
+                "type": ["string", "number", "boolean"]
+              }
             }
           }
         }

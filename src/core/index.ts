@@ -12,3 +12,6 @@ export * from './rules';
 export * from './game';
 export * from './serialize';
 export * from './replay';
+export * from './compact';
+export * from './solver';
+export * from './sim';

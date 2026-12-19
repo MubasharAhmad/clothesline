@@ -103,6 +103,17 @@ export interface LineSpec {
   pegs: number;
 }
 
+/**
+ * How face-down colours are chosen (FEATURES 7.2). fixed: as written in the level file.
+ * shuffled: at the start, the colours of the face-down items are shuffled among them with the
+ * game seed (only between items with the same pegs, so lines still balance); the solver must
+ * then prove every possible assignment solvable.
+ */
+export const faceDownModes = ['fixed', 'shuffled'] as const;
+
+/** One of the face-down modes. */
+export type FaceDownMode = (typeof faceDownModes)[number];
+
 /** A checked level, as returned by `loadLevel` (FEATURES 7.1). */
 export interface LevelData {
   /** Level file format version. */
@@ -119,6 +130,8 @@ export interface LevelData {
   lines: LineSpec[];
   /** The pile at the start. */
   items: Item[];
+  /** "fixed" unless the file says otherwise. */
+  faceDownColours: FaceDownMode;
   theme?: string;
   background?: string;
   soundtrack?: string;

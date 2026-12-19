@@ -1,0 +1,68 @@
+// Random but valid levels for tests that compare the compact rules, the solver and the bots
+// with the core. Items sit in a grid per layer; each layer is offset so it covers the one below.
+import { colours, type Colour, type LevelData, loadLevel, Random } from '@core/index';
+
+export interface RandomLevelOptions {
+  colours: number;
+  linesPerColour: number;
+  pegs: number;
+  layers: number;
+  activeLines: number;
+  /** Share of colours that get one 2-peg item. */
+  twoPegShare?: number;
+  faceDownShare?: number;
+  basketSlots?: number;
+}
+
+/** A valid level built from a seed. */
+export function randomLevel(seed: number, options: RandomLevelOptions): LevelData {
+  const rng = new Random(seed);
+  const used: Colour[] = rng.shuffle(colours).slice(0, options.colours);
+  const lines = rng.shuffle(
+    used.flatMap((colour) =>
+      Array.from({ length: options.linesPerColour }, () => ({ colour, pegs: options.pegs })),
+    ),
+  );
+  // One entry per item: its colour and pegs, balanced against the lines.
+  const pieces: { colour: Colour; pegs: 1 | 2 }[] = [];
+  for (const colour of used) {
+    let pegs = options.linesPerColour * options.pegs;
+    if (options.pegs >= 2 && rng.next() < (options.twoPegShare ?? 0)) {
+      pieces.push({ colour, pegs: 2 });
+      pegs -= 2;
+    }
+    for (; pegs > 0; pegs--) pieces.push({ colour, pegs: 1 });
+  }
+  const order = rng.shuffle(pieces);
+  const perLayer = Math.ceil(order.length / options.layers);
+  const columns = Math.ceil(Math.sqrt(perLayer));
+  const cell = 1000 / (columns + 1);
+  const items = order.map((piece, i) => {
+    const layer = Math.floor(i / perLayer);
+    const place = i % perLayer;
+    const shift = (layer % 2) * cell * 0.5;
+    return {
+      id: `i${String(i)}`,
+      kind: 'tshirt',
+      colour: piece.colour,
+      x: Math.round((place % columns) * cell + shift),
+      y: Math.round(Math.floor(place / columns) * cell + shift),
+      w: Math.round(cell * 0.9),
+      h: Math.round(cell * 0.9),
+      layer,
+      faceDown: layer < options.layers - 1 && rng.next() < (options.faceDownShare ?? 0),
+      pegs: piece.pegs,
+    };
+  });
+  return loadLevel({
+    version: 1,
+    id: `random-${String(seed)}`,
+    difficulty: 'normal',
+    colours: used,
+    board: { width: 1000, height: 1000 },
+    activeLines: Math.min(options.activeLines, lines.length),
+    basketSlots: options.basketSlots ?? 5,
+    lines,
+    items,
+  });
+}

@@ -7,6 +7,7 @@ import {
   colours,
   type Colour,
   difficulties,
+  faceDownModes,
   type Item,
   itemKinds,
   type LevelData,
@@ -54,6 +55,7 @@ export const levelShape = {
   basketSlots: num({ min: 1, max: 10, integer: true }),
   lines: list(obj(lineShape), 1),
   items: list(obj(itemShape), 1),
+  faceDownColours: opt(oneOf(faceDownModes)),
   theme: opt(str(1)),
   background: opt(str(1)),
   soundtrack: opt(str(1)),
@@ -160,6 +162,7 @@ export function loadLevel(json: unknown): LevelData {
       basketSlots: raw.basketSlots,
       lines: raw.lines,
       items: raw.items.map(toItem),
+      faceDownColours: raw.faceDownColours ?? 'fixed',
     };
     if (raw.theme !== undefined) level.theme = raw.theme;
     if (raw.background !== undefined) level.background = raw.background;
