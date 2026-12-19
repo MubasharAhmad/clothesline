@@ -6,6 +6,7 @@ import { setTestHook } from '../debug/testHooks';
 import { getGameConfig } from '../gameRegistry';
 import { firstLevelId, getLevel, levelNumber } from '../levels';
 import { BackgroundView } from '../views/BackgroundView';
+import { BoardView } from '../views/BoardView';
 import { BoosterBarView } from '../views/BoosterBarView';
 import { TopBarView } from '../views/TopBarView';
 import { BaseScene } from './BaseScene';
@@ -27,6 +28,7 @@ export class LevelScene extends BaseScene {
   private background?: BackgroundView;
   private topBar?: TopBarView;
   private boosters?: BoosterBarView;
+  private board?: BoardView;
 
   constructor() {
     super(SceneKey.Level);
@@ -47,10 +49,21 @@ export class LevelScene extends BaseScene {
       number > 0 ? t('level.title').replace('{number}', String(number)) : t('level.testTitle');
     this.topBar = new TopBarView(this, label, config.display.ui.textColour, config.layout.text);
     this.boosters = new BoosterBarView(this, hex(config.art.slotColour));
+    const board = new BoardView(this, game.state, config.art);
+    this.board = board;
     setTestHook('level', {
       id: () => level.id,
       spec: () => this.layout,
       state: () => structuredClone(game.state),
+      fit: () => board.geom?.fit,
+      items: () =>
+        [...board.items.values()].map((view) => ({
+          id: view.info.id,
+          rect: view.rect,
+          visible: view.visible,
+          ...view.currentLook,
+        })),
+      misplaced: () => board.misplaced(),
     });
     this.startLayout();
     document.body.dataset.scene = SceneKey.Level;
@@ -64,5 +77,6 @@ export class LevelScene extends BaseScene {
     this.background?.layout(spec);
     this.topBar?.layout(spec, this.renderScale);
     this.boosters?.layout(spec);
+    this.board?.layout(spec, getGameConfig(this).layout);
   }
 }

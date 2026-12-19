@@ -30,7 +30,7 @@
   },
   "largeTextFactor": 1.25,
   "boosterCount": 5,
-  "compactLeftShare": 0.45,
+  "compactLeftShare": 0.5,
   "home": {
     "playWidthFactor": 0.6,
     "playMaxWidth": 280,

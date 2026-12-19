@@ -1,0 +1,179 @@
+import { isCovered, type BoardSize, type Item } from '@core/index';
+import {
+  boardRectToCss,
+  centred,
+  fitBoard,
+  inset,
+  layoutLineArea,
+  padHitArea,
+  rect,
+  type BoardFit,
+  type LayoutSettings,
+  type LayoutSpec,
+  type Rect,
+} from '@layout/index';
+import { type BoardModel, pegOf } from './boardModel';
+
+// Where everything goes on screen for a layout (PLAN steps 3.3 to 3.6), in CSS
+// px. Pure, so the views and the tests use the same maths.
+
+/** Share of a peg gap a hung item may be wide, and of a line row it may be tall. */
+const hungWidthShare = 0.9;
+const hungHeightShare = 0.6;
+/** Share of a basket slot's cell the slot frame uses, and of the frame an item uses. */
+const slotShare = 0.9;
+const slotItemInset = 0.12;
+
+/** One line slot on screen, for the line that is in it now. */
+export interface LineSlotGeometry {
+  row: Rect;
+  ropeY: number;
+  startX: number;
+  endX: number;
+  /** Centre x of each peg, left to right. */
+  pegs: number[];
+  pegSpacing: number;
+  /** Height (and one-peg width) of a hung item. */
+  itemSize: number;
+}
+
+export interface BoardGeometry {
+  fit: BoardFit;
+  lines: Rect;
+  basket: Rect;
+  /** The next-lines preview box. */
+  preview: Rect;
+  basketSlots: Rect[];
+  slotCount: number;
+  settings: LayoutSettings;
+  leftHanded: boolean;
+}
+
+const empty = rect(0, 0, 0, 0);
+
+/**
+ * Basket slot frames, side by side and centred in the basket region. A frame
+ * leaves a small gap to its neighbours, but never shrinks below `minSide`
+ * because of that gap.
+ */
+export function basketSlotRects(area: Rect, slots: number, minSide: number): Rect[] {
+  if (slots <= 0) return [];
+  const cellW = area.w / slots;
+  const room = Math.min(cellW, area.h);
+  const side = Math.max(room * slotShare, Math.min(room, minSide));
+  const out: Rect[] = [];
+  for (let i = 0; i < slots; i += 1) {
+    out.push(centred(rect(area.x + i * cellW, area.y, cellW, area.h), side, side));
+  }
+  return out;
+}
+
+/** Positions for the pile, lines and basket in a gameplay layout. */
+export function boardGeometry(
+  board: BoardSize,
+  slotCount: number,
+  basketSlots: number,
+  spec: LayoutSpec,
+  settings: LayoutSettings,
+): BoardGeometry {
+  const pile = spec.regions.pile ?? empty;
+  const lines = spec.regions.lines ?? empty;
+  const basket = spec.regions.basket ?? empty;
+  const preview = layoutLineArea(lines, slotCount, 1, settings, spec.leftHanded).preview;
+  return {
+    fit: fitBoard(board, inset(pile, spec.margin)),
+    lines,
+    basket,
+    preview,
+    basketSlots: basketSlotRects(basket, basketSlots, settings.minItemHitSize),
+    slotCount,
+    settings,
+    leftHanded: spec.leftHanded,
+  };
+}
+
+/** The rope, pegs and item size of one line slot for a line with `pegs` pegs. */
+export function lineSlot(geom: BoardGeometry, slot: number, pegs: number): LineSlotGeometry {
+  const area = layoutLineArea(geom.lines, geom.slotCount, pegs, geom.settings, geom.leftHanded);
+  const line = area.lines[slot];
+  if (line === undefined) {
+    return { row: empty, ropeY: 0, startX: 0, endX: 0, pegs: [], pegSpacing: 0, itemSize: 0 };
+  }
+  const itemSize = Math.min(area.pegSpacing * hungWidthShare, line.row.h * hungHeightShare);
+  return {
+    row: line.row,
+    ropeY: line.y,
+    startX: line.startX,
+    endX: line.endX,
+    pegs: line.pegs,
+    pegSpacing: area.pegSpacing,
+    itemSize,
+  };
+}
+
+/** Where an item hangs: below the rope, centred on its peg (or between its two pegs). */
+export function hungRect(line: LineSlotGeometry, firstPeg: number, pegs: number): Rect {
+  const first = line.pegs[firstPeg] ?? line.startX;
+  const last = line.pegs[firstPeg + pegs - 1] ?? first;
+  const w = line.itemSize + (pegs - 1) * line.pegSpacing;
+  return rect((first + last) / 2 - w / 2, line.ropeY, w, line.itemSize);
+}
+
+/** An item's rectangle inside a basket slot frame. */
+export function basketItemRect(slot: Rect): Rect {
+  return inset(slot, slot.w * slotItemInset);
+}
+
+/** Where an item is drawn now, or undefined when it has left the screen. */
+export function itemRect(model: BoardModel, id: string, geom: BoardGeometry): Rect | undefined {
+  const place = model.places.get(id);
+  const item = model.items.get(id);
+  if (place === undefined || item === undefined) return undefined;
+  switch (place.at) {
+    case 'pile':
+      return boardRectToCss(geom.fit, item);
+    case 'line': {
+      const line = model.lines[place.slot];
+      if (line === null || line === undefined) return undefined;
+      return hungRect(lineSlot(geom, place.slot, line.pegs), pegOf(model, id), item.pegs);
+    }
+    case 'basket': {
+      const slot = geom.basketSlots[place.index];
+      return slot === undefined ? undefined : basketItemRect(slot);
+    }
+    case 'gone':
+      return undefined;
+  }
+}
+
+function within(r: Rect, x: number, y: number): boolean {
+  return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+}
+
+function distanceSq(r: Rect, x: number, y: number): number {
+  return (r.x + r.w / 2 - x) ** 2 + (r.y + r.h / 2 - y) ** 2;
+}
+
+/**
+ * The pile item a tap at (x, y) means (RESPONSIVE.md 4.2): the topmost item
+ * under the finger if it is uncovered; otherwise the nearest uncovered item
+ * whose padded hit area holds the point; otherwise the covered item under the
+ * finger (the core answers that with a "blocked" wobble).
+ */
+export function pickItem(
+  pile: readonly Item[],
+  fit: BoardFit,
+  x: number,
+  y: number,
+  minHitSize: number,
+): string | undefined {
+  const byLayer = [...pile].sort((a, b) => b.layer - a.layer);
+  const top = byLayer.find((item) => within(boardRectToCss(fit, item), x, y));
+  if (top !== undefined && !isCovered(top, pile)) return top.id;
+  const padded = byLayer
+    .filter((item) => !isCovered(item, pile))
+    .map((item) => ({ item, area: padHitArea(boardRectToCss(fit, item), minHitSize) }))
+    .filter((entry) => within(entry.area, x, y))
+    .sort((a, b) => distanceSq(a.area, x, y) - distanceSq(b.area, x, y));
+  return padded[0]?.item.id ?? top?.id;
+}

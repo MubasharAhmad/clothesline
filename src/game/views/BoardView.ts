@@ -1,0 +1,133 @@
+import type { ArtConfig } from '@config/index';
+import type { GameState } from '@core/index';
+import { contains, type LayoutSettings, type LayoutSpec, type Rect } from '@layout/index';
+import type { Scene } from 'phaser';
+import { type BoardModel, modelFromState } from '../model/boardModel';
+import { type BoardGeometry, boardGeometry, itemRect } from '../model/placement';
+import { ItemView } from './ItemView';
+import { PileView } from './PileView';
+
+// Everything on the board (PLAN steps 3.3 to 3.5): one ItemView per item, and
+// the pile, lines and basket views. It draws the screen model; animations move
+// items between the places it gives.
+
+/** Draw order: pile layers at the bottom, then lines and basket, then items on them, then flights. */
+export const depth = { parts: 100, placed: 200, flying: 300 } as const;
+
+export class BoardView {
+  readonly items = new Map<string, ItemView>();
+  readonly pile = new PileView();
+  private current: BoardModel;
+  private spec?: LayoutSpec;
+  private settings?: LayoutSettings;
+  private geometry?: BoardGeometry;
+  private readonly board: GameState['board'];
+  private readonly slotCount: number;
+
+  constructor(scene: Scene, state: GameState, art: ArtConfig) {
+    this.current = modelFromState(state);
+    this.board = state.board;
+    this.slotCount = state.lines.active.length;
+    for (const info of this.current.items.values())
+      this.items.set(info.id, new ItemView(scene, info, art));
+  }
+
+  get model(): BoardModel {
+    return this.current;
+  }
+
+  /** Positions for the current layout; undefined before the first layout. */
+  get geom(): BoardGeometry | undefined {
+    return this.geometry;
+  }
+
+  /** Lays the board out for a new screen size and redraws it. */
+  layout(spec: LayoutSpec, settings: LayoutSettings): void {
+    this.spec = spec;
+    this.settings = settings;
+    this.drawAll();
+  }
+
+  /** Replaces the model (after undo, continue or a check) and redraws everything. */
+  setModel(model: BoardModel): void {
+    this.current = model;
+    this.drawAll();
+  }
+
+  /** Where an item belongs now, or undefined once it has left the screen. */
+  targetOf(id: string): Rect | undefined {
+    return this.geometry === undefined ? undefined : itemRect(this.current, id, this.geometry);
+  }
+
+  /** Puts every part and item where the model says, with no animation. */
+  drawAll(): void {
+    const spec = this.spec;
+    const settings = this.settings;
+    if (spec === undefined || settings === undefined) return;
+    const geom = boardGeometry(
+      this.board,
+      this.slotCount,
+      this.current.basketSlots,
+      spec,
+      settings,
+    );
+    this.geometry = geom;
+    this.pile.draw(this.current, geom, this.items, spec.regions.pile ?? geom.fit.rect);
+    for (const [id, place] of this.current.places) {
+      if (place.at === 'pile') continue;
+      this.placeItem(id);
+    }
+  }
+
+  /** Puts one item where the model says (hidden once it has gone). */
+  placeItem(id: string): void {
+    const view = this.items.get(id);
+    if (view === undefined) return;
+    const r = this.targetOf(id);
+    view.setRotation(0);
+    view.setAlpha(1);
+    if (r === undefined) {
+      view.setVisible(false);
+      return;
+    }
+    if (this.current.places.get(id)?.at !== 'pile') view.setDepth(depth.placed);
+    view.setVisible(true);
+    view.place(r);
+  }
+
+  /**
+   * Names of items that are not where the model says, or outside their region.
+   * Empty once animations have settled (browser tests check this).
+   */
+  misplaced(): string[] {
+    const spec = this.spec;
+    if (spec === undefined) return ['no layout'];
+    const out: string[] = [];
+    const tolerance = 0.5;
+    for (const [id, view] of this.items) {
+      const target = this.targetOf(id);
+      if (target === undefined) {
+        if (view.visible) out.push(`${id} should be hidden`);
+        continue;
+      }
+      const at = view.rect;
+      const off = Math.max(
+        Math.abs(at.x - target.x),
+        Math.abs(at.y - target.y),
+        Math.abs(at.w - target.w),
+        Math.abs(at.h - target.h),
+      );
+      if (!view.visible || off > tolerance) out.push(`${id} is not in its place`);
+      const where = this.current.places.get(id)?.at;
+      const region =
+        where === 'line'
+          ? spec.regions.lines
+          : where === 'basket'
+            ? spec.regions.basket
+            : spec.regions.pile;
+      if (region === undefined || !contains(region, target))
+        out.push(`${id} is outside its region`);
+    }
+    return out;
+  }
+}

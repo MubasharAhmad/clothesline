@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { checkLayoutReport, type LayoutReport } from '../src/layout/layoutReport.ts';
 import { deviceMatrix, type MatrixDevice } from './devices.ts';
@@ -53,4 +54,60 @@ test('step 3.2: a level shows every region in its place', async ({ page }, testI
   for (const region of ['topBar', 'lines', 'basket', 'pile', 'boosterBar']) {
     expect(spec.regions[region], region).toBeDefined();
   }
+});
+
+interface ItemShown {
+  id: string;
+  rect: Box;
+  visible: boolean;
+  faceDown: boolean;
+  covered: boolean;
+}
+
+interface LevelFileItem extends Box {
+  id: string;
+  layer: number;
+  faceDown?: boolean;
+}
+
+const smallestAndLargest = ['minimum-window', 'desktop-4k'];
+
+test('step 3.3: the pile matches the level file', async ({ page }, testInfo) => {
+  test.skip(
+    !smallestAndLargest.includes(testInfo.project.name),
+    'runs on the smallest and largest',
+  );
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-queue');
+  const file = JSON.parse(readFileSync('levels/test/queue.json', 'utf8')) as {
+    items: LevelFileItem[];
+  };
+  const fit = await callHook<{ scale: number; rect: Box }>(page, 'level', 'fit');
+  const shown = await callHook<ItemShown[]>(page, 'level', 'items');
+  expect(shown).toHaveLength(file.items.length);
+  for (const item of file.items) {
+    const view = shown.find((entry) => entry.id === item.id);
+    expect(view?.visible).toBe(true);
+    const want = {
+      x: fit.rect.x + item.x * fit.scale,
+      y: fit.rect.y + item.y * fit.scale,
+      w: item.w * fit.scale,
+      h: item.h * fit.scale,
+    };
+    for (const key of ['x', 'y', 'w', 'h'] as const) {
+      expect(Math.abs((view?.rect[key] ?? Number.NaN) - want[key])).toBeLessThan(0.5);
+    }
+    // Covered: some item on a higher layer overlaps it (FEATURES 4.3).
+    const covered = file.items.some(
+      (other) =>
+        other.layer > item.layer &&
+        other.x < item.x + item.w &&
+        item.x < other.x + other.w &&
+        other.y < item.y + item.h &&
+        item.y < other.y + other.h,
+    );
+    expect(view?.covered, item.id).toBe(covered);
+    expect(view?.faceDown, item.id).toBe(item.faceDown === true && covered);
+  }
+  expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
 });

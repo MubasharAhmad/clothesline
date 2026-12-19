@@ -1,0 +1,226 @@
+import type {
+  Colour,
+  GameEvent,
+  GameState,
+  GameStatus,
+  Item,
+  ItemKind,
+  Line,
+  PegCount,
+} from '@core/index';
+
+// What the screen shows, as plain data (PLAN step 3.7). The core is always
+// ahead of the screen: views play core events one by one into this model and
+// animate each change, so after the last event the model matches the core
+// state again. Pure (no Phaser), so it is unit tested against the core.
+
+/** Where an item is drawn. */
+export type ItemPlace =
+  { at: 'pile' } | { at: 'line'; slot: number } | { at: 'basket'; index: number } | { at: 'gone' };
+
+/** The parts of an item that never change during a level. */
+export interface ItemInfo {
+  id: string;
+  kind: ItemKind;
+  colour: Colour;
+  pegs: PegCount;
+  layer: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface LineModel {
+  id: string;
+  colour: Colour;
+  pegs: number;
+  /** Item ids on the line, oldest first. */
+  items: string[];
+}
+
+export interface BoardModel {
+  items: Map<string, ItemInfo>;
+  places: Map<string, ItemPlace>;
+  faceDown: Set<string>;
+  /** One entry per line slot on screen; null when the slot is empty. */
+  lines: (LineModel | null)[];
+  /** Line ids still to come, next first. */
+  queue: string[];
+  /** Item ids in the basket, oldest first. */
+  basket: string[];
+  basketSlots: number;
+  status: GameStatus;
+  /** True while the basket shows its "one slot left" warning. */
+  warning: boolean;
+}
+
+/** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
+export type LineCatalog = ReadonlyMap<string, { colour: Colour; pegs: number }>;
+
+function info(item: Item): ItemInfo {
+  const { id, kind, colour, pegs, layer, x, y, w, h } = item;
+  return { id, kind, colour, pegs, layer, x, y, w, h };
+}
+
+function lineModel(line: Line): LineModel {
+  return { id: line.id, colour: line.colour, pegs: line.pegs, items: line.filled.map((i) => i.id) };
+}
+
+/** Every line in a state (on screen, queued and dried), by id. */
+export function lineCatalog(state: GameState): LineCatalog {
+  const all = [
+    ...state.lines.active.filter((line): line is Line => line !== null),
+    ...state.lines.queue,
+    ...state.lines.dried,
+  ];
+  return new Map(all.map((line) => [line.id, { colour: line.colour, pegs: line.pegs }]));
+}
+
+/** True when the basket has exactly one free slot (FEATURES 4.5). */
+function warningFor(used: number, slots: number): boolean {
+  return slots - used === 1;
+}
+
+/** The model that matches a core state exactly. */
+export function modelFromState(state: GameState): BoardModel {
+  const items = new Map<string, ItemInfo>();
+  const places = new Map<string, ItemPlace>();
+  const faceDown = new Set<string>();
+  for (const item of state.pile) {
+    items.set(item.id, info(item));
+    places.set(item.id, { at: 'pile' });
+    if (item.faceDown) faceDown.add(item.id);
+  }
+  state.lines.active.forEach((line, slot) => {
+    for (const item of line?.filled ?? []) {
+      items.set(item.id, info(item));
+      places.set(item.id, { at: 'line', slot });
+    }
+  });
+  state.basket.items.forEach((item, index) => {
+    items.set(item.id, info(item));
+    places.set(item.id, { at: 'basket', index });
+  });
+  for (const line of state.lines.dried) {
+    for (const item of line.filled) {
+      items.set(item.id, info(item));
+      places.set(item.id, { at: 'gone' });
+    }
+  }
+  return {
+    items,
+    places,
+    faceDown,
+    lines: state.lines.active.map((line) => (line === null ? null : lineModel(line))),
+    queue: state.lines.queue.map((line) => line.id),
+    basket: state.basket.items.map((item) => item.id),
+    basketSlots: state.basket.slots,
+    status: state.status,
+    warning: warningFor(state.basket.items.length, state.basket.slots),
+  };
+}
+
+function reindexBasket(model: BoardModel): void {
+  model.basket.forEach((id, index) => model.places.set(id, { at: 'basket', index }));
+  model.warning = warningFor(model.basket.length, model.basketSlots);
+}
+
+function hang(model: BoardModel, itemId: string, slot: number): void {
+  model.lines[slot]?.items.push(itemId);
+  model.places.set(itemId, { at: 'line', slot });
+}
+
+/**
+ * Plays one core event into the model. Undo and continue change many things at
+ * once, so for those the caller replaces the model with `modelFromState`.
+ */
+export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCatalog): void {
+  switch (event.type) {
+    case 'itemMoved':
+      hang(model, event.itemId, event.slot);
+      break;
+    case 'itemToBasket':
+      model.basket.splice(event.basketSlot, 0, event.itemId);
+      reindexBasket(model);
+      break;
+    case 'basketAutoMove':
+      model.basket = model.basket.filter((id) => id !== event.itemId);
+      reindexBasket(model);
+      hang(model, event.itemId, event.slot);
+      break;
+    case 'lineDried':
+      for (const id of model.lines[event.slot]?.items ?? []) model.places.set(id, { at: 'gone' });
+      model.lines[event.slot] = null;
+      break;
+    case 'lineArrived': {
+      const line = catalog.get(event.lineId);
+      model.queue = model.queue.filter((id) => id !== event.lineId);
+      if (line !== undefined) {
+        model.lines[event.slot] = {
+          id: event.lineId,
+          colour: line.colour,
+          pegs: line.pegs,
+          items: [],
+        };
+      }
+      break;
+    }
+    case 'itemRevealed':
+      model.faceDown.delete(event.itemId);
+      break;
+    case 'levelWon':
+      model.status = 'won';
+      break;
+    case 'levelLost':
+      model.status = 'lost';
+      break;
+    case 'itemBlocked':
+    case 'basketWarning':
+    case 'moveUndone':
+    case 'continued':
+      break;
+  }
+}
+
+/** Index of the first peg an item uses on its line, or -1 if it is not on a line. */
+export function pegOf(model: BoardModel, itemId: string): number {
+  const place = model.places.get(itemId);
+  if (place?.at !== 'line') return -1;
+  const line = model.lines[place.slot];
+  if (line === null || line === undefined) return -1;
+  let peg = 0;
+  for (const id of line.items) {
+    if (id === itemId) return peg;
+    peg += model.items.get(id)?.pegs ?? 1;
+  }
+  return -1;
+}
+
+/** Item ids still on the pile, as core items (for cover checks). */
+export function pileItems(model: BoardModel): Item[] {
+  const out: Item[] = [];
+  for (const [id, place] of model.places) {
+    const item = model.items.get(id);
+    if (place.at !== 'pile' || item === undefined) continue;
+    out.push({ ...item, faceDown: model.faceDown.has(id), special: null });
+  }
+  return out;
+}
+
+/** Differences between two models, as readable lines; empty when they show the same thing. */
+export function diffModels(a: BoardModel, b: BoardModel): string[] {
+  const out: string[] = [];
+  const ids = new Set([...a.places.keys(), ...b.places.keys()]);
+  for (const id of ids) {
+    const pa = JSON.stringify(a.places.get(id));
+    const pb = JSON.stringify(b.places.get(id));
+    if (pa !== pb) out.push(`${id}: ${pa} vs ${pb}`);
+    if (a.faceDown.has(id) !== b.faceDown.has(id)) out.push(`${id}: face-down differs`);
+  }
+  const fields = ['lines', 'queue', 'basket', 'basketSlots', 'status', 'warning'] as const;
+  for (const field of fields) {
+    if (JSON.stringify(a[field]) !== JSON.stringify(b[field])) out.push(`${field} differs`);
+  }
+  return out;
+}
