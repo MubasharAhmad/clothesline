@@ -186,6 +186,14 @@ export const artSchema = obj({
     blockedAngle: num({ min: 0, max: 1 }),
     blockedTint: hexColour,
     blockedTintAmount: share,
+    hitPauseMs: ms,
+    glowColour: hexColour,
+    glowAlpha: share,
+    glowMs: ms,
+    comboColour: hexColour,
+    comboSize: num({ min: 8, integer: true }),
+    comboPop: share,
+    comboMs: ms,
   }),
 });
 

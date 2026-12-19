@@ -58,6 +58,14 @@
     "revealGlow": 0.6,
     "blockedAngle": 0.12,
     "blockedTint": "#ff8a65",
-    "blockedTintAmount": 0.55
+    "blockedTintAmount": 0.55,
+    "hitPauseMs": 90,
+    "glowColour": "#fff3b0",
+    "glowAlpha": 0.35,
+    "glowMs": 320,
+    "comboColour": "#ffd60a",
+    "comboSize": 40,
+    "comboPop": 0.35,
+    "comboMs": 1100
   }
 }

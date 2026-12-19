@@ -2,6 +2,7 @@ import type { ArtConfig } from '@config/index';
 import type { GameState } from '@core/index';
 import { contains, type LayoutSettings, type LayoutSpec, type Rect } from '@layout/index';
 import type { Scene } from 'phaser';
+import type { Motion } from '../fx/motion';
 import { type BoardModel, lineCatalog, modelFromState } from '../model/boardModel';
 import { type BoardGeometry, boardGeometry, itemRect } from '../model/placement';
 import { BasketView } from './BasketView';
@@ -26,13 +27,13 @@ export class BoardView {
   private readonly board: GameState['board'];
   private readonly slotCount: number;
 
-  constructor(scene: Scene, state: GameState, art: ArtConfig) {
+  constructor(scene: Scene, state: GameState, art: ArtConfig, motion: Motion) {
     this.current = modelFromState(state);
     this.board = state.board;
     this.slotCount = state.lines.active.length;
     this.lines = new LinesView(scene, art, this.slotCount);
     this.lines.catalog = lineCatalog(state);
-    this.basket = new BasketView(scene, art);
+    this.basket = new BasketView(scene, art, motion);
     for (const info of this.current.items.values())
       this.items.set(info.id, new ItemView(scene, info, art));
   }
@@ -44,6 +45,11 @@ export class BoardView {
   /** Positions for the current layout; undefined before the first layout. */
   get geom(): BoardGeometry | undefined {
     return this.geometry;
+  }
+
+  /** Stops listeners that outlive the scene's objects. */
+  destroy(): void {
+    this.basket.destroy();
   }
 
   /** Lays the board out for a new screen size and redraws it. */

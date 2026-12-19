@@ -121,3 +121,63 @@ for (const motion of ['full', 'reduced'] as const) {
     expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
   });
 }
+
+interface WarningShown {
+  slot: number;
+  shaking: boolean;
+  pulsing: boolean;
+}
+
+async function warning(page: Page): Promise<WarningShown> {
+  return callHook<WarningShown>(page, 'level', 'basketWarning');
+}
+
+for (const motion of ['full', 'reduced'] as const) {
+  test(`steps 4.4 and 4.5: basket warning at 4 of 5, then a double dry (${motion} motion)`, async ({
+    page,
+  }, testInfo) => {
+    test.slow();
+    test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
+    const device = deviceFor(testInfo.project.name);
+    await openLevel(page, device, 'test-double', undefined, `motion=${motion}`);
+    const taps = solutions['test-double'] ?? [];
+    // Three blue items wait in the basket: no warning yet.
+    for (const id of taps.slice(0, 3)) await tapItem(page, id, device.touch);
+    await settled(page);
+    expect((await warning(page)).slot).toBe(-1);
+    // A yellow one makes 4 of 5: the basket shakes and the empty slot glows.
+    for (const id of taps.slice(3, 4)) await tapItem(page, id, device.touch);
+    await settled(page);
+    const full = motion === 'full';
+    expect(await warning(page)).toEqual({ slot: 4, shaking: full, pulsing: full });
+    if (full) {
+      await page.screenshot({
+        path: `e2e-screenshots/fx-warning-${testInfo.project.name}.png`,
+        scale: 'css',
+      });
+    }
+    // The third green dries green; blue arrives, fills from the basket and dries too.
+    for (const id of taps.slice(4, 7)) await tapItem(page, id, device.touch);
+    await expect
+      .poll(async () => callHook<string[]>(page, 'level', 'combos'))
+      .toEqual(['Double dry!']);
+    if (full) {
+      await page.screenshot({
+        path: `e2e-screenshots/fx-double-dry-${testInfo.project.name}.png`,
+        scale: 'css',
+      });
+    }
+    await settled(page);
+    // Yellow arrived and took the last basket item: below 4, the warning stops.
+    expect(await warning(page)).toEqual({ slot: -1, shaking: false, pulsing: false });
+    const log = await fxLog(page);
+    expect(pathsOf(log, 'basket.warning')).toEqual([motion]);
+    expect(pathsOf(log, 'dry.glow')).toEqual([motion]);
+    expect(pathsOf(log, 'dry.combo')).toEqual([motion]);
+    for (const id of taps.slice(7)) await tapItem(page, id, device.touch);
+    await settled(page);
+    expect(await status(page)).toBe('won');
+    expect(await callHook<string[]>(page, 'level', 'combos')).toEqual(['Double dry!']);
+    expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
+  });
+}

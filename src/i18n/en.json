@@ -8,5 +8,7 @@
   "result.basketFull": "The basket is full",
   "result.stuck": "No more moves",
   "result.next": "Next",
-  "result.retry": "Retry"
+  "result.retry": "Retry",
+  "combo.double": "Double dry!",
+  "combo.triple": "Triple dry!"
 }

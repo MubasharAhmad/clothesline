@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "test-double",
+  "difficulty": "normal",
+  "colours": ["red", "green", "blue", "yellow"],
+  "board": {
+    "width": 12,
+    "height": 9
+  },
+  "activeLines": 2,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "green",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "yellow",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "b1",
+      "kind": "tshirt",
+      "colour": "blue",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "shorts",
+      "colour": "blue",
+      "x": 3,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "cap",
+      "colour": "blue",
+      "x": 6,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "y1",
+      "kind": "dress",
+      "colour": "yellow",
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "g1",
+      "kind": "shirt",
+      "colour": "green",
+      "x": 0,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "g2",
+      "kind": "sock",
+      "colour": "green",
+      "x": 3,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "g3",
+      "kind": "towel",
+      "colour": "green",
+      "x": 6,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "y2",
+      "kind": "scarf",
+      "colour": "yellow",
+      "x": 9,
+      "y": 3,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "r1",
+      "kind": "hoodie",
+      "colour": "red",
+      "x": 0,
+      "y": 6,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "skirt",
+      "colour": "red",
+      "x": 3,
+      "y": 6,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "r3",
+      "kind": "jumper",
+      "colour": "red",
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    },
+    {
+      "id": "y3",
+      "kind": "apron",
+      "colour": "yellow",
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 3,
+      "layer": 0
+    }
+  ]
+}

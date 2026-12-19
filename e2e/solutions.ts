@@ -7,6 +7,9 @@ export const solutions: Readonly<Record<string, readonly string[]>> = {
   'dev-4': ['p3', 'b3', 'p2', 'r1', 'b2', 't1', 'p1', 'r3', 'b1', 't3', 'r2', 't2'],
   'dev-5': ['b3', 'y1', 'r1', 'g2', 'y2', 'g3', 'r3', 'y3', 'b1', 'g1', 'r2', 'b2'],
   'test-basic': ['b3', 'r3', 'b2', 'r1', 'b1', 'r2'],
+  // Four in the basket (the warning), then green dries, blue arrives and fills
+  // from the basket and dries too (a double dry), and yellow takes the last one.
+  'test-double': ['b1', 'b2', 'b3', 'y1', 'g1', 'g2', 'g3', 'r1', 'r2', 'r3', 'y2', 'y3'],
   'test-queue': ['b3', 'r3', 'g3', 'r4', 'r5', 'r6', 'g1', 'r1', 'r2', 'g2', 'b1', 'b2'],
 };
 

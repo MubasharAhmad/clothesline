@@ -69,7 +69,7 @@ export class LevelScene extends BaseScene {
       number > 0 ? t('level.title').replace('{number}', String(number)) : t('level.testTitle');
     this.topBar = new TopBarView(this, label, config.display.ui.textColour, config.layout.text);
     this.boosters = new BoosterBarView(this, hex(config.art.slotColour));
-    const board = new BoardView(this, game.state, config.art);
+    const board = new BoardView(this, game.state, config.art, motion);
     this.board = board;
     this.queue = new AnimationQueue({
       scene: this,
@@ -77,6 +77,18 @@ export class LevelScene extends BaseScene {
       art: config.art,
       catalog: lineCatalog(game.state),
       motion,
+      screen: () => {
+        const spec = this.layoutSpec;
+        const lines = spec?.regions.lines;
+        if (spec === undefined || lines === undefined) return undefined;
+        return {
+          viewport: spec.viewport,
+          lines,
+          textScale: spec.textScale,
+          renderScale: this.renderScale,
+        };
+      },
+      textSizes: config.layout.text,
       coreState: () => game.state,
       onResult: (event) => {
         this.showResult(event);
@@ -120,7 +132,9 @@ export class LevelScene extends BaseScene {
       lineParts: () => board.lines.partBounds(),
       basketSlots: () => board.basket.slotRects,
       warningSlot: () => board.basket.warningSlot,
+      basketWarning: () => board.basket.warningState,
       motion: () => motion.setting,
+      combos: () => [...(this.queue?.combo.shown ?? [])],
       fxLog: () => motion.log.map((record) => ({ ...record })),
       swaying: () => this.queue?.sway.ids ?? [],
       glowing: () =>
@@ -134,6 +148,7 @@ export class LevelScene extends BaseScene {
     });
     this.events.once('shutdown', () => {
       this.queue?.destroy();
+      this.board?.destroy();
     });
     this.startLayout();
     document.body.dataset.scene = SceneKey.Level;

@@ -3,30 +3,65 @@ import type { Rect } from '@layout/index';
 import type { GameObjects, Scene, Tweens } from 'phaser';
 import { partFrames, placeholderAtlas } from '../assets/frames';
 import { hex } from '../assets/palette';
+import type { Motion } from '../fx/motion';
 import type { BoardModel } from '../model/boardModel';
 import type { BoardGeometry } from '../model/placement';
 import { depth } from './depths';
 
-// The basket (PLAN step 3.5, FEATURES 4.5): a wicker strip with one frame per
-// slot. With one free slot left, that slot glows (the warning).
+// The basket (PLAN steps 3.5 and 4.4, FEATURES 4.5): a wicker strip with one
+// frame per slot. With one free slot left (4 of 5), the basket shakes slightly
+// now and then and the empty slot glows. Under reduced motion there is no
+// shake and the glow stays steady instead of pulsing (no flashing).
 
 const stripAlpha = 0.85;
 const cornerShare = 0.2;
 const glowLow = 0.45;
 const glowMs = 450;
+/** Shake: how far, how long, and the pause before the next one, while the warning lasts. */
+const shakeShare = 0.04;
+const shakeMs = 360;
+const shakeEveryMs = 2200;
 
 export class BasketView {
   private readonly scene: Scene;
   private readonly art: ArtConfig;
   private readonly strip: GameObjects.Graphics;
   private readonly slots: GameObjects.Image[] = [];
+  private readonly motion: Motion;
   private glow: Tweens.Tween | undefined;
+  private shake: Tweens.Tween | undefined;
   private glowing = -1;
+  private area: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private slotCentres: { x: number; y: number }[] = [];
+  private readonly stopListening: () => void;
 
-  constructor(scene: Scene, art: ArtConfig) {
+  constructor(scene: Scene, art: ArtConfig, motion: Motion) {
     this.scene = scene;
     this.art = art;
+    this.motion = motion;
     this.strip = scene.add.graphics().setDepth(depth.parts).setName('basket');
+    // Switching motion while the warning shows changes it at once.
+    this.stopListening = motion.onChange(() => {
+      const slot = this.glowing;
+      this.setWarning(-1);
+      this.setWarning(slot);
+    });
+  }
+
+  /** Stops listening to the motion setting (the scene is ending). */
+  destroy(): void {
+    this.stopListening();
+    this.glow?.stop();
+    this.shake?.stop();
+  }
+
+  /** The warning as shown now, for the browser tests. */
+  get warningState(): { slot: number; shaking: boolean; pulsing: boolean } {
+    return {
+      slot: this.glowing,
+      shaking: this.shake !== undefined,
+      pulsing: this.glow !== undefined,
+    };
   }
 
   /** Slot frames as drawn now, for the browser tests. */
@@ -48,6 +83,9 @@ export class BasketView {
 
   draw(model: BoardModel, geom: BoardGeometry): void {
     const area = geom.basket;
+    this.area = area;
+    this.slotCentres = geom.basketSlots.map((r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 }));
+    this.strip.setX(0);
     this.strip.clear();
     this.strip.fillStyle(hex(this.art.basketColour), stripAlpha);
     this.strip.fillRoundedRect(
@@ -60,7 +98,10 @@ export class BasketView {
     geom.basketSlots.forEach((r, index) => {
       let slot = this.slots[index];
       if (slot === undefined) {
-        slot = this.scene.add.image(0, 0, placeholderAtlas, partFrames.slot).setDepth(depth.parts);
+        slot = this.scene.add
+          .image(0, 0, placeholderAtlas, partFrames.slot)
+          .setDepth(depth.parts)
+          .setTint(hex(this.art.slotColour));
         this.slots.push(slot);
       }
       slot
@@ -72,23 +113,65 @@ export class BasketView {
     this.setWarning(model.warning ? model.basket.length : -1);
   }
 
-  /** Makes one slot glow, or none with -1. */
+  /** Makes one slot glow and the basket shake, or stops both with -1. */
   private setWarning(slot: number): void {
-    if (slot === this.glowing && this.glow !== undefined) return;
+    if (slot === this.glowing) return;
     this.glow?.stop();
     this.glow = undefined;
+    this.stopShake();
     this.glowing = slot;
     this.slots.forEach((image, index) => {
       image.setAlpha(1).setTint(hex(index === slot ? this.art.warningColour : this.art.slotColour));
     });
     const target = this.slots[slot];
     if (target === undefined) return;
-    this.glow = this.scene.tweens.add({
-      targets: target,
-      alpha: glowLow,
-      duration: glowMs,
-      yoyo: true,
+    this.motion.pick(
+      'basket.warning',
+      () => {
+        this.glow = this.scene.tweens.add({
+          targets: target,
+          alpha: glowLow,
+          duration: glowMs,
+          yoyo: true,
+          repeat: -1,
+        });
+        this.startShake();
+      },
+      () => undefined,
+    );
+  }
+
+  /** A small side-to-side shake, again every few seconds while the warning lasts. */
+  private startShake(): void {
+    const reach = Math.max(2, this.area.h * shakeShare);
+    const progress = { t: 0 };
+    this.shake = this.scene.tweens.add({
+      targets: progress,
+      t: 1,
+      duration: shakeMs,
       repeat: -1,
+      repeatDelay: shakeEveryMs,
+      onUpdate: () => {
+        this.offset(Math.sin(progress.t * Math.PI * 6) * reach * (1 - progress.t));
+      },
+      onRepeat: () => {
+        this.offset(0);
+      },
+    });
+  }
+
+  private stopShake(): void {
+    this.shake?.stop();
+    this.shake = undefined;
+    this.offset(0);
+  }
+
+  /** Moves the strip and slot frames sideways (0 = at rest). */
+  private offset(x: number): void {
+    this.strip.setX(x);
+    this.slots.forEach((image, index) => {
+      const centre = this.slotCentres[index];
+      if (centre !== undefined) image.setX(centre.x + x);
     });
   }
 }

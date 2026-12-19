@@ -1,4 +1,6 @@
-import type { ArtConfig } from '@config/index';
+import type { ArtConfig, LayoutConfig } from '@config/index';
+import { t } from '@i18n/index';
+import type { Rect } from '@layout/index';
 import type { GameEvent, GameState } from '@core/index';
 import type { Scene, Tweens } from 'phaser';
 import {
@@ -13,6 +15,7 @@ import { hex } from '../assets/palette';
 import { lineSlot } from '../model/placement';
 import type { BoardView } from '../views/BoardView';
 import { depth } from '../views/depths';
+import { ComboFx } from './comboFx';
 import { flyArc, land } from './flight';
 import { type DryLook, flutterAway, glint, LineSway, puffs } from './lineFx';
 import type { Motion } from './motion';
@@ -42,6 +45,16 @@ const effectSeed = 7;
 interface Entry {
   events: GameEvent[];
   after: GameState;
+  /** Lines dried so far by this action (for "Double dry!"). */
+  dried: number;
+}
+
+/** Screen facts the payoff effects need, read when they play. */
+export interface ScreenInfo {
+  viewport: Rect;
+  lines: Rect;
+  textScale: number;
+  renderScale: number;
 }
 
 interface Running {
@@ -56,6 +69,9 @@ export interface QueueOptions {
   art: ArtConfig;
   catalog: LineCatalog;
   motion: Motion;
+  /** The screen now, or undefined before the first layout. */
+  screen: () => ScreenInfo | undefined;
+  textSizes: LayoutConfig['text'];
   /** The core state now, for the final check. */
   coreState: () => GameState;
   /** Called once a win or loss has played. */
@@ -71,6 +87,8 @@ export class AnimationQueue {
   private readonly flightLog: FlightTiming[] = [];
   /** Hung clothes swing gently (step 4.2). */
   readonly sway: LineSway;
+  /** Screen glow and "Double dry!" (step 4.5). */
+  readonly combo: ComboFx;
   /** Jitter for effects such as puffs, seeded so runs look the same. */
   private readonly random = new Random(effectSeed);
   private readonly entries: Entry[] = [];
@@ -89,6 +107,19 @@ export class AnimationQueue {
       angle: this.fx.swayAngle,
       periodMs: this.fx.swayPeriodMs,
     });
+    this.combo = new ComboFx(
+      options.scene,
+      options.motion,
+      {
+        glowColour: hex(this.fx.glowColour),
+        glowAlpha: this.fx.glowAlpha,
+        textColour: this.fx.comboColour,
+        textSize: this.fx.comboSize,
+        textPop: this.fx.comboPop,
+      },
+      options.textSizes,
+      depth.effects,
+    );
   }
 
   /** Called every frame with the scene clock. */
@@ -99,6 +130,7 @@ export class AnimationQueue {
   /** Stops loops and listeners when the scene ends. */
   destroy(): void {
     this.sway.destroy();
+    this.combo.destroy();
   }
 
   /** Recent flights, newest last. */
@@ -125,7 +157,7 @@ export class AnimationQueue {
   /** Adds one action's events, with the core state right after it. */
   push(events: GameEvent[], after: GameState): void {
     if (events.length === 0) return;
-    this.entries.push({ events, after });
+    this.entries.push({ events, after, dried: 0 });
     this.pump();
   }
 
@@ -211,11 +243,14 @@ export class AnimationQueue {
     });
   }
 
-  /** Time to wait before an event: a line dries only once its last item has landed. */
+  /**
+   * Time to wait before an event: a line dries only once its last item has
+   * landed, after a small hit pause (step 4.5).
+   */
   private waitBefore(event: GameEvent): number {
     if (event.type !== 'lineDried') return 0;
     const landing = (this.landAt.get(event.slot) ?? 0) - this.options.scene.time.now;
-    return Math.max(0, landing) + this.ms(this.anim.dryDelayMs);
+    return Math.max(0, landing) + this.ms(this.anim.dryDelayMs + this.fx.hitPauseMs);
   }
 
   /** Plays one event; returns the time to wait before the next. */
@@ -237,6 +272,8 @@ export class AnimationQueue {
         return this.ms(this.anim.staggerMs);
       }
       case 'lineDried':
+        entry.dried += 1;
+        this.payoff(entry.dried);
         this.dry(event.slot);
         applyEvent(this.model, event, catalog);
         return this.ms(this.anim.dryMs);
@@ -311,6 +348,22 @@ export class AnimationQueue {
       if (completed) this.landing(id);
       if (this.model.places.get(id)?.at === 'line') this.sway.add(id);
     });
+  }
+
+  /** A line dried: the screen glows, and a second dry from the same tap shows the combo text. */
+  private payoff(dried: number): void {
+    const screen = this.options.screen();
+    if (screen === undefined) return;
+    const shine = this.combo.glow(screen.viewport, this.ms(this.fx.glowMs));
+    if (shine !== undefined) this.track(shine.tween, shine.finish);
+    if (dried < 2) return;
+    const label = dried === 2 ? t('combo.double') : t('combo.triple');
+    const piece = this.combo.combo(
+      label,
+      { box: screen.lines, textScale: screen.textScale, renderScale: screen.renderScale },
+      this.ms(this.fx.comboMs),
+    );
+    this.track(piece.tween, piece.finish);
   }
 
   /** Items hanging on a line in the screen model. */
