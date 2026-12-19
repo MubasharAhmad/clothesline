@@ -30,13 +30,19 @@ export function clampFontSize(wanted: number, sizes: TextSizes): number {
   return Math.min(Math.max(wanted, sizes.minSize), sizes.maxSize);
 }
 
+/**
+ * Wrapped text is wrapped this many CSS px inside the box: a text canvas rounds its width up to
+ * whole device pixels, so a line wrapped at exactly the box width can measure a fraction wider.
+ */
+export const wrapSlack = 2;
+
 function within(size: TextSize, box: TextSize): boolean {
   return size.width <= box.width && size.height <= box.height;
 }
 
 /**
  * Picks the largest whole font size from `wanted` down to the minimum at which
- * the text fits the box on its natural lines; if none does, wraps it at the box
+ * the text fits the box on its natural lines; if none does, wraps it just inside the box
  * width at the minimum size.
  */
 export function fitText(
@@ -52,7 +58,7 @@ export function fitText(
     if (within(size, box)) return { fontSize, size, fits: true };
   }
   const fontSize = sizes.minSize;
-  const wrapWidth = Math.max(1, box.width);
+  const wrapWidth = Math.max(1, box.width - wrapSlack);
   const size = measure(text, fontSize, wrapWidth);
   return { fontSize, wrapWidth, size, fits: within(size, box) };
 }

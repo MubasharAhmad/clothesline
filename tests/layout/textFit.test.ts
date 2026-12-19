@@ -1,4 +1,4 @@
-import { clampFontSize, fitText, type MeasureText } from '@layout/index';
+import { clampFontSize, fitText, type MeasureText, wrapSlack } from '@layout/index';
 import { describe, expect, it } from 'vitest';
 
 const sizes = { minSize: 14, maxSize: 48 };
@@ -50,7 +50,7 @@ describe('fitText', () => {
     const text = 'Please make the window a little bigger so everything fits';
     const fit = fitText(text, 16, { width: 150, height: 200 }, sizes, measure);
     expect(fit.fontSize).toBe(14);
-    expect(fit.wrapWidth).toBe(150);
+    expect(fit.wrapWidth).toBe(150 - wrapSlack);
     expect(fit.size.width).toBeLessThanOrEqual(150);
     expect(fit.fits).toBe(true);
   });
