@@ -64,7 +64,7 @@ const grids = [
 ] as const;
 const twoPegKinds: readonly ItemKind[] = ['sock', 'towel'];
 /** The special piece a 2-peg item of each kind is (FEATURES 5.2). */
-const twoPegPiece: Partial<Record<ItemKind, string>> = { sock: 'sockPair' };
+const twoPegPiece: Partial<Record<ItemKind, string>> = { sock: 'sockPair', towel: 'bigTowel' };
 const onePegKinds = itemKinds.filter((kind) => !twoPegKinds.includes(kind));
 
 function inRange(rng: Random, [min, max]: Range): number {

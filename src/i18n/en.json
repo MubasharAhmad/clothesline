@@ -15,5 +15,7 @@
   "intro.faceDown.title": "Face-down clothes",
   "intro.faceDown.text": "Crumpled clothes hide their colour. Uncover them to see where they go.",
   "intro.sockPair.title": "Sock pairs",
-  "intro.sockPair.text": "Two socks tied together take 2 pegs. With only 1 peg free they wait in the basket."
+  "intro.sockPair.text": "Two socks tied together take 2 pegs. With only 1 peg free they wait in the basket.",
+  "intro.bigTowel.title": "Big towels",
+  "intro.bigTowel.text": "A big towel takes 2 pegs on its line, so keep 2 pegs free for it."
 }

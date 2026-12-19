@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "id": "piece-big-towel",
+  "difficulty": "normal",
+  "colours": ["teal", "yellow", "purple"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "teal",
+      "pegs": 3
+    },
+    {
+      "colour": "yellow",
+      "pegs": 3
+    },
+    {
+      "colour": "purple",
+      "pegs": 3
+    },
+    {
+      "colour": "teal",
+      "pegs": 3
+    },
+    {
+      "colour": "yellow",
+      "pegs": 2
+    },
+    {
+      "colour": "purple",
+      "pegs": 2
+    }
+  ],
+  "items": [
+    {
+      "id": "t1",
+      "kind": "towel",
+      "colour": "teal",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "bigTowel"
+      }
+    },
+    {
+      "id": "y1",
+      "kind": "tshirt",
+      "colour": "yellow",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "t2",
+      "kind": "shirt",
+      "colour": "teal",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y2",
+      "kind": "skirt",
+      "colour": "yellow",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p1",
+      "kind": "towel",
+      "colour": "purple",
+      "x": 520,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "bigTowel"
+      }
+    },
+    {
+      "id": "t3",
+      "kind": "scarf",
+      "colour": "teal",
+      "x": 270,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p2",
+      "kind": "cap",
+      "colour": "purple",
+      "x": 520,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y3",
+      "kind": "shorts",
+      "colour": "yellow",
+      "x": 770,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y4",
+      "kind": "towel",
+      "colour": "yellow",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "special": {
+        "piece": "bigTowel"
+      }
+    },
+    {
+      "id": "p3",
+      "kind": "jumper",
+      "colour": "purple",
+      "x": 645,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "t4",
+      "kind": "towel",
+      "colour": "teal",
+      "x": 395,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "special": {
+        "piece": "bigTowel"
+      }
+    },
+    {
+      "id": "p4",
+      "kind": "dress",
+      "colour": "purple",
+      "x": 395,
+      "y": 645,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    }
+  ],
+  "intro": "bigTowel",
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0,
+      "greedyLossRate": 0
+    }
+  }
+}

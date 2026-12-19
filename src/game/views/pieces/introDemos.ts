@@ -182,6 +182,7 @@ function twoPegDemo(piece: string, kind: ItemKind, colour: Colour, twin: boolean
 const builders: Record<IntroDemoName, DemoBuilder> = {
   faceDown: faceDownDemo,
   sockPair: twoPegDemo('sockPair', 'sock', 'pink', true),
+  bigTowel: twoPegDemo('bigTowel', 'towel', 'teal', false),
 };
 
 function isDemoName(piece: string): piece is IntroDemoName {
