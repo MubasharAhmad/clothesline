@@ -40,6 +40,7 @@ export function createGameState(level: LevelData, seed: number, rules: GameRules
     pile,
     lines: createLines(level.lines, level.activeLines),
     basket: createBasket(level.basketSlots),
+    pieces: { washTub: null },
     stats: { moves: 0, basketPeak: 0, continuesUsed: 0, undosUsed: 0, elapsedMs: 0 },
     status: 'playing',
     lossReason: null,

@@ -46,6 +46,8 @@ export interface DifficultyPreset {
   minPeak: number;
   /** Laundry bags of 3 to 5 items on top of the pile (FEATURES 5.2), optional. */
   bags?: Range | undefined;
+  /** Share of 1-peg pile items that are muddy (FEATURES 5.2), optional. */
+  muddyShare?: number | undefined;
 }
 
 export interface GeneratedLevel {
@@ -147,6 +149,7 @@ const checkPresets = record(
     greedyLoss: range(0),
     minPeak: num({ min: 0, integer: true }),
     bags: opt(range(0, 3)),
+    muddyShare: opt(share),
   }),
 );
 
@@ -241,7 +244,9 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
     const piece = scored[i]?.piece ?? { colour: used[0] ?? 'red', pegs: 1 };
     const faceDown = spot.layer < layers - 1 && rng.next() < preset.faceDownShare;
     const kind = rng.pick(piece.pegs === 2 ? twoPegKinds : onePegKinds);
-    const special = piece.pegs === 2 ? twoPegPiece[kind] : undefined;
+    const muddy =
+      piece.pegs === 1 && preset.muddyShare !== undefined && rng.next() < preset.muddyShare;
+    const special = piece.pegs === 2 ? twoPegPiece[kind] : muddy ? 'muddy' : undefined;
     return {
       id: `i${String(i + 1)}`,
       kind,

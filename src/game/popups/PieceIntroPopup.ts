@@ -102,10 +102,13 @@ export class PieceIntroPopup {
     return { box: this.demoBox, objects: this.demo.objects.length };
   }
 
-  show(piece: string): void {
+  /** Shows a piece's intro; `values` fill `{name}` slots in its text (such as the wash moves). */
+  show(piece: string, values: Readonly<Record<string, string>> = {}): void {
     this.piece = piece;
     this.title.setText(tOr(`intro.${piece}.title`, piece));
-    this.text.setText(tOr(`intro.${piece}.text`, ''));
+    let text = tOr(`intro.${piece}.text`, '');
+    for (const [name, value] of Object.entries(values)) text = text.replaceAll(`{${name}}`, value);
+    this.text.setText(text);
     this.setVisible(true);
   }
 

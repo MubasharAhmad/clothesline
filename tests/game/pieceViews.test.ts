@@ -1,7 +1,8 @@
 import { loadConfig } from '@config/index';
-import { createGameState, Game, loadLevel } from '@core/index';
-import { computeLayout } from '@layout/index';
-import { applyEvent, lineCatalog, modelFromState } from '@game/model/boardModel';
+import { createGameState, Game, type GameEvent, loadLevel, Random } from '@core/index';
+import { computeLayout, contains } from '@layout/index';
+import { deviceMatrix } from '../../e2e/devices.ts';
+import { applyEvent, diffModels, lineCatalog, modelFromState } from '@game/model/boardModel';
 import { bagTopRect, boardGeometry, itemRect } from '@game/model/placement';
 import { boardRectToCss } from '@layout/index';
 import { describe, expect, it } from 'vitest';
@@ -71,4 +72,78 @@ describe('laundry bag placement (PLAN 6.5)', () => {
     expect(r.y + r.h).toBeLessThanOrEqual(bag.y + bag.h + 1e-9);
     expect(r.x + r.w).toBeLessThanOrEqual(bag.x + bag.w);
   });
+});
+
+const pieceFiles = import.meta.glob<unknown>('../../levels/pieces/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+describe('screen model on piece levels (Phase 6)', () => {
+  for (const [path, json] of Object.entries(pieceFiles)) {
+    it(`follows random games of ${path.replace(/.*\//, '')} event by event`, () => {
+      const pieceLevel = loadLevel(json);
+      for (let seed = 1; seed <= 40; seed += 1) {
+        const random = new Random(seed);
+        const game = Game.start(pieceLevel, seed, rules);
+        const catalog = lineCatalog(game.state);
+        let model = modelFromState(game.state);
+        for (let step = 0; step < 60 && game.state.status === 'playing'; step += 1) {
+          const roll = random.next();
+          let events: GameEvent[];
+          if (roll < 0.1 && game.canUndo()) events = game.undo();
+          else if (roll < 0.2 && game.state.pile.length > 0)
+            events = game.tap(random.pick(game.state.pile).id);
+          else events = game.tap(random.pick(game.tappableIds()));
+          if (events.some((event) => event.type === 'moveUndone'))
+            model = modelFromState(game.state);
+          else for (const event of events) applyEvent(model, event, catalog);
+          expect(diffModels(model, modelFromState(game.state))).toEqual([]);
+        }
+      }
+    });
+  }
+});
+
+describe('wash tub placement (PLAN 6.6)', () => {
+  for (const device of deviceMatrix) {
+    for (const leftHanded of [false, true]) {
+      it(`fits beside the basket slots on ${device.name}${leftHanded ? ', left-handed' : ''}`, () => {
+        const [top, right, bottom, left] = device.insets;
+        const layout = computeLayout(
+          {
+            width: device.width,
+            height: device.height,
+            insets: { top, right, bottom, left },
+            leftHanded,
+            largeText: false,
+            screen: 'gameplay',
+          },
+          config.layout,
+        );
+        const geom = boardGeometry(
+          { width: 1000, height: 1000 },
+          3,
+          5,
+          layout,
+          config.layout,
+          config.art.pieces,
+          true,
+        );
+        const tub = geom.tubSlot;
+        const basket = layout.regions.basket;
+        expect(tub).toBeDefined();
+        if (tub === undefined || basket === undefined) return;
+        expect(contains(basket, tub)).toBe(true);
+        expect(tub.w).toBeGreaterThanOrEqual(config.layout.minItemHitSize);
+        for (const slot of geom.basketSlots) {
+          expect(slot.w).toBeGreaterThanOrEqual(config.layout.minItemHitSize);
+          const apart = slot.x + slot.w <= tub.x + 0.5 || tub.x + tub.w <= slot.x + 0.5;
+          expect(apart).toBe(true);
+        }
+        const plain = boardGeometry({ width: 1000, height: 1000 }, 3, 5, layout, config.layout);
+        expect(plain.tubSlot).toBeUndefined();
+      });
+    }
+  }
 });

@@ -23,6 +23,8 @@ export const balanceSchema = obj({
   adsFreeLevels: px,
   adsFreeMinutes: num({ min: 0 }),
   threeStarBasketMax: num({ min: 0, integer: true }),
+  /** Moves a muddy item spends in the wash tub before it is clean (FEATURES 5.2). */
+  washMoves: num({ min: 1, max: 10, integer: true }),
 });
 
 // RESPONSIVE.md sections 2 and 3.

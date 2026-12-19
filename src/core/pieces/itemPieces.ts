@@ -5,11 +5,18 @@ import type { Colour, Item } from '../types';
 import { basicItem } from './basic';
 import { bigTowel } from './bigTowel';
 import { laundryBag } from './laundryBag';
+import { muddyItem } from './muddy';
 import { sockPair } from './sockPair';
 import type { ItemPiece } from './types';
 
 /** Every item piece, the basic item first. Phase 6 adds each piece here as it is built. */
-export const itemPieces: readonly ItemPiece[] = [basicItem, sockPair, bigTowel, laundryBag];
+export const itemPieces: readonly ItemPiece[] = [
+  basicItem,
+  sockPair,
+  bigTowel,
+  laundryBag,
+  muddyItem,
+];
 
 const byName = new Map(itemPieces.map((piece) => [piece.name, piece]));
 

@@ -28,7 +28,15 @@ export type GameEvent =
   /** The last move was taken back; the state is as it was before it (views redraw from the state). */
   | { type: 'moveUndone'; itemId: string }
   /** After a basket loss: the losing move was taken back and the basket grew (FEATURES 6.2). */
-  | { type: 'continued'; basketSlots: number };
+  | { type: 'continued'; basketSlots: number }
+  /** A muddy item went into the empty wash tub (from the pile) (FEATURES 5.2). */
+  | { type: 'itemToTub'; itemId: string; movesLeft: number }
+  /** The oldest muddy item in the basket moved into the wash tub once it emptied. */
+  | { type: 'basketToTub'; itemId: string; movesLeft: number }
+  /** A move went by while an item washed; `movesLeft` is how many more it needs. */
+  | { type: 'itemWashing'; itemId: string; movesLeft: number }
+  /** The item in the wash tub is clean and can be tapped out of the tub. */
+  | { type: 'itemCleaned'; itemId: string };
 
 /** The name of one kind of event. */
 export type GameEventType = GameEvent['type'];

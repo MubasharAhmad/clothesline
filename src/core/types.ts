@@ -190,6 +190,8 @@ export interface GameRules {
   continueExtraSlots: number;
   /** Most items the basket may ever hold for 3 stars. */
   threeStarBasketMax: number;
+  /** Other moves a muddy item waits in the wash tub before it is clean (FEATURES 5.2). */
+  washMoves: number;
 }
 
 /** Stars for a won level (FEATURES 6.3). */
@@ -200,6 +202,18 @@ export type GameStatus = 'playing' | 'won' | 'lost';
 
 /** Why a level was lost: the basket filled up, or no item can be tapped and the level is not won. */
 export type LossReason = 'basketFull' | 'stuck';
+
+/** The wash tub beside the basket (FEATURES 5.2): one muddy item washing, or empty. */
+export interface WashTubState {
+  item: Item;
+  /** Other moves left until the item is clean; 0 means clean and ready to tap. */
+  movesLeft: number;
+}
+
+/** State that special pieces keep outside the pile, lines and basket. */
+export interface PieceStates {
+  washTub: WashTubState | null;
+}
 
 /** Everything needed to show, continue or save a level in play. */
 export interface GameState {
@@ -214,6 +228,8 @@ export interface GameState {
   pile: Item[];
   lines: LineState;
   basket: BasketState;
+  /** Special piece state (Phase 6 onward). */
+  pieces: PieceStates;
   stats: GameStats;
   status: GameStatus;
   /** Set only while status is "lost". */

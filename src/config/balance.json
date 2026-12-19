@@ -15,5 +15,6 @@
   "continueExtraSlots": 2,
   "adsFreeLevels": 15,
   "adsFreeMinutes": 10,
-  "threeStarBasketMax": 3
+  "threeStarBasketMax": 3,
+  "washMoves": 3
 }

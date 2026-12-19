@@ -95,8 +95,24 @@ describe('serialize and deserialize', () => {
     it('with another version', () => {
       const save = good();
       save.version = 99;
-      expect(() => deserialize(JSON.stringify(save))).toThrow('save.version must be 1, got 99');
-      expect(() => deserialize('null')).toThrow('save.version must be 1, got null');
+      expect(() => deserialize(JSON.stringify(save))).toThrow('save.version must be 2, got 99');
+      expect(() => deserialize('null')).toThrow('save.version must be 2, got null');
+    });
+
+    it('except a version 1 save, which is migrated (empty wash tub, launch wash count)', () => {
+      const save = good() as unknown as {
+        version: number;
+        state: Record<string, unknown> & { rules: Record<string, unknown> };
+        undo: { before: Record<string, unknown> & { rules: Record<string, unknown> } }[];
+      };
+      save.version = 1;
+      for (const state of [save.state, ...save.undo.map((entry) => entry.before)]) {
+        delete state.pieces;
+        delete state.rules.washMoves;
+      }
+      const game = deserialize(JSON.stringify(save));
+      expect(game.state.pieces).toEqual({ washTub: null });
+      expect(game.state.rules.washMoves).toBe(3);
     });
 
     it('with a wrong field', () => {

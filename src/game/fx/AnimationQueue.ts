@@ -334,6 +334,24 @@ export class AnimationQueue {
           this.options.onResult(event);
         });
         return 0;
+      case 'itemToTub':
+      case 'basketToTub':
+        applyEvent(this.model, event, catalog);
+        this.fly(event.itemId);
+        if (event.type === 'basketToTub') this.shiftBasket();
+        this.redrawBasket();
+        this.redrawTub();
+        board.pile.refreshLooks(this.model, board.items);
+        return this.ms(this.anim.staggerMs);
+      case 'itemWashing':
+        applyEvent(this.model, event, catalog);
+        this.redrawTub();
+        return 0;
+      case 'itemCleaned':
+        applyEvent(this.model, event, catalog);
+        this.clean(event.itemId);
+        this.redrawTub();
+        return this.ms(this.options.art.pieces.washMs);
       case 'moveUndone':
       case 'continued':
         board.setModel(modelFromState(entry.after));
@@ -403,7 +421,7 @@ export class AnimationQueue {
     if (place?.at === 'line') {
       const rate = 1 + pegOf(this.model, id) * this.options.audio.pegPitchStep;
       this.sound('snap', { rate });
-    } else if (place?.at === 'basket') {
+    } else if (place?.at === 'basket' || place?.at === 'tub') {
       this.sound('thump', { volume: this.options.audio.basketVolume });
     }
     const tween = land(
@@ -435,6 +453,40 @@ export class AnimationQueue {
     if (geom !== undefined) this.options.board.basket.draw(this.model, geom);
     if (this.model.warning && !this.warned) this.sound('warning');
     this.warned = this.model.warning;
+  }
+
+  private redrawTub(): void {
+    const geom = this.options.board.geom;
+    if (geom !== undefined) this.options.board.tub.draw(this.model, geom);
+  }
+
+  /** A washed item loses its mud with a bright flash of clean (a steady glow under reduced motion). */
+  private clean(id: string): void {
+    const view = this.options.board.items.get(id);
+    if (view === undefined) return;
+    view.setLook({ ...view.currentLook, muddy: false });
+    const glow = { t: 1 };
+    const duration = this.ms(this.options.art.pieces.washMs);
+    const tween = this.options.motion.pick(
+      'wash.clean',
+      () =>
+        this.options.scene.tweens.add({
+          targets: glow,
+          t: 0,
+          duration,
+          ease: 'Quad.easeOut',
+          onUpdate: () => {
+            view.setGlow(glow.t * this.fx.revealGlow);
+          },
+        }),
+      () => {
+        view.setGlow(this.fx.revealGlow * 0.5);
+        return this.options.scene.tweens.add({ targets: glow, t: 0, duration });
+      },
+    );
+    this.track(tween, () => {
+      view.setGlow(0);
+    });
   }
 
   /** Plays a sound effect; its visual cue plays with it (see cues.ts). */

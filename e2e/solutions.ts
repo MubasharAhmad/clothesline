@@ -33,6 +33,24 @@ export const solutions: Readonly<Record<string, readonly string[]>> = {
     'r3',
     'g3',
   ],
+  // p4, w3 and o2 are muddy: each is tapped once into the wash tub and once out of it.
+  'piece-muddy': [
+    'p4',
+    'o4',
+    'w4',
+    'w1',
+    'p4',
+    'w3',
+    'o1',
+    'p1',
+    'p2',
+    'w3',
+    'o2',
+    'w2',
+    'o3',
+    'p3',
+    'o2',
+  ],
   'piece-sock-pair': ['b4', 'b5', 'p4', 'o3', 'p2', 'p1', 'b1', 'o1', 'b2', 'o2', 'b3', 'p3'],
 };
 

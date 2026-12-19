@@ -11,6 +11,7 @@ const balance = loadConfig().balance;
 const rules = {
   continueExtraSlots: balance.continueExtraSlots,
   threeStarBasketMax: balance.threeStarBasketMax,
+  washMoves: balance.washMoves,
 };
 
 describe('stored winning tap orders', () => {

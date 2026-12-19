@@ -4,6 +4,7 @@
 // in both and compare them move by move, and every solution is replayed through the core.
 
 import { isCovered } from './board';
+import { isMuddy } from './pieces/index';
 import type { Colour, GameState, Item, Line } from './types';
 
 /** The parts of a game that never change while it is played. */
@@ -21,6 +22,10 @@ export interface CompactLevel {
   linePegs: number[];
   /** Line slots on screen. */
   slots: number;
+  /** 1 for an item that had mud on it when the compact game was built (FEATURES 5.2). */
+  muddy: Uint8Array;
+  /** Other moves an item washes before it is clean. */
+  washMoves: number;
 }
 
 /** Whether a compact game is still being played (plain numbers so states copy cheaply). */
@@ -47,6 +52,11 @@ export interface CompactState {
   basketSlots: number;
   basketPeak: number;
   status: CompactStatus;
+  /** One bit per muddy item that has been washed clean. */
+  cleaned: Uint16Array;
+  /** The item in the wash tub, or -1; and the other moves it still needs (0 = clean). */
+  tubItem: number;
+  tubLeft: number;
 }
 
 function lineIndex(line: Line): number {
@@ -66,10 +76,12 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     ...state.lines.active.filter((line): line is Line => line !== null),
     ...state.lines.queue,
   ].sort((a, b) => lineIndex(a) - lineIndex(b));
+  const tub = state.pieces.washTub;
   const items: Item[] = [
     ...state.pile,
     ...state.basket.items,
     ...lines.flatMap((line) => line.filled),
+    ...(tub === null ? [] : [tub.item]),
   ];
   const index = new Map(items.map((item, i) => [item.id, i]));
   const colours: Colour[] = [];
@@ -88,6 +100,8 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     lineColour: [],
     linePegs: [],
     slots: state.lines.active.length,
+    muddy: Uint8Array.from(items, (item) => (isMuddy(item) ? 1 : 0)),
+    washMoves: state.rules.washMoves,
   };
   lines.forEach((line, i) => {
     if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
@@ -136,6 +150,9 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       basketSlots: state.basket.slots,
       basketPeak: state.stats.basketPeak,
       status: statusOf[state.status],
+      cleaned: new Uint16Array(removed.length),
+      tubItem: tub === null ? -1 : (index.get(tub.item.id) ?? -1),
+      tubLeft: tub === null ? 0 : tub.movesLeft,
     },
   };
 }
@@ -153,7 +170,15 @@ export function copyCompact(s: CompactState): CompactState {
     basketSlots: s.basketSlots,
     basketPeak: s.basketPeak,
     status: s.status,
+    cleaned: s.cleaned.slice(),
+    tubItem: s.tubItem,
+    tubLeft: s.tubLeft,
   };
+}
+
+/** True while an item still has mud on it. */
+export function compactMuddy(level: CompactLevel, s: CompactState, item: number): boolean {
+  return level.muddy[item] === 1 && ((s.cleaned[item >> 4] ?? 0) & (1 << (item & 15))) === 0;
 }
 
 /** True when the item is still on the pile. */
@@ -161,18 +186,20 @@ export function onPile(s: CompactState, item: number): boolean {
   return ((s.removed[item >> 4] ?? 0) & (1 << (item & 15))) === 0;
 }
 
-/** Items that can be tapped now, in index order. */
+/** Items that can be tapped now, in index order, then a clean item in the wash tub. */
 export function compactTappable(level: CompactLevel, s: CompactState): number[] {
   const result: number[] = [];
   if (s.status !== CompactStatus.Playing) return result;
   for (let i = 0; i < level.ids.length; i++) {
     if (s.coveredBy[i] === 0 && onPile(s, i)) result.push(i);
   }
+  if (s.tubItem !== -1 && s.tubLeft === 0) result.push(s.tubItem);
   return result;
 }
 
-/** The slot an item would go to (fewest free pegs, then leftmost: D12), or -1. */
+/** The slot an item would go to (fewest free pegs, then leftmost: D12), or -1. A muddy item never goes to a line. */
 export function compactLineFor(level: CompactLevel, s: CompactState, item: number): number {
+  if (compactMuddy(level, s, item)) return -1;
   let best = -1;
   let bestFree = Infinity;
   for (let slot = 0; slot < level.slots; slot++) {
@@ -208,7 +235,12 @@ function settleSlot(level: CompactLevel, s: CompactState, slot: number): void {
     const keep: number[] = [];
     for (const item of s.basket) {
       const pegs = level.pegs[item] ?? 1;
-      if (level.colour[item] === level.lineColour[line] && capacity - used >= pegs) used += pegs;
+      if (
+        level.colour[item] === level.lineColour[line] &&
+        capacity - used >= pegs &&
+        !compactMuddy(level, s, item)
+      )
+        used += pegs;
       else keep.push(item);
     }
     s.basket = keep;
@@ -222,8 +254,28 @@ function settleEnd(level: CompactLevel, s: CompactState): void {
   for (let slot = 0; linesDone && slot < level.slots; slot++) {
     if ((s.slotLine[slot] ?? -1) !== -1 && (s.slotUsed[slot] ?? 0) > 0) linesDone = false;
   }
-  if (pileEmpty && s.basket.length === 0 && linesDone) s.status = CompactStatus.Won;
-  else if (s.basket.length >= s.basketSlots || pileEmpty) s.status = CompactStatus.Lost;
+  if (pileEmpty && s.basket.length === 0 && s.tubItem === -1 && linesDone)
+    s.status = CompactStatus.Won;
+  else if (s.basket.length >= s.basketSlots) s.status = CompactStatus.Lost;
+  else if (pileEmpty && !(s.tubItem !== -1 && s.tubLeft === 0)) s.status = CompactStatus.Lost;
+}
+
+/** After a move: the item washing counts it, and an empty tub takes the oldest muddy basket item. */
+function settleTub(level: CompactLevel, s: CompactState, tubBefore: number): void {
+  if (s.tubItem !== -1 && s.tubItem === tubBefore && s.tubLeft > 0) {
+    s.tubLeft -= 1;
+    if (s.tubLeft === 0) {
+      s.cleaned[s.tubItem >> 4] = (s.cleaned[s.tubItem >> 4] ?? 0) | (1 << (s.tubItem & 15));
+    }
+  }
+  if (s.tubItem === -1) {
+    const index = s.basket.findIndex((item) => compactMuddy(level, s, item));
+    if (index !== -1) {
+      s.tubItem = s.basket[index] ?? -1;
+      s.basket.splice(index, 1);
+      s.tubLeft = level.washMoves;
+    }
+  }
 }
 
 /**
@@ -231,20 +283,32 @@ function settleEnd(level: CompactLevel, s: CompactState): void {
  * Changes the state; returns false (and changes nothing) when the tap has no effect.
  */
 export function compactTap(level: CompactLevel, s: CompactState, item: number): boolean {
-  if (s.status !== CompactStatus.Playing || s.coveredBy[item] !== 0 || !onPile(s, item))
-    return false;
-  const slot = compactLineFor(level, s, item);
-  if (slot === -1 && s.basket.length >= s.basketSlots) return false;
-  s.removed[item >> 4] = (s.removed[item >> 4] ?? 0) | (1 << (item & 15));
-  s.removedCount += 1;
-  for (const under of level.covers[item] ?? []) s.coveredBy[under] = (s.coveredBy[under] ?? 0) - 1;
-  if (slot !== -1) {
+  if (s.status !== CompactStatus.Playing) return false;
+  const fromTub = item === s.tubItem && s.tubLeft === 0;
+  if (!fromTub && (s.coveredBy[item] !== 0 || !onPile(s, item))) return false;
+  const toTub = !fromTub && compactMuddy(level, s, item) && s.tubItem === -1;
+  const slot = toTub ? -1 : compactLineFor(level, s, item);
+  if (!toTub && slot === -1 && s.basket.length >= s.basketSlots) return false;
+  const tubBefore = s.tubItem;
+  if (fromTub) {
+    s.tubItem = -1;
+  } else {
+    s.removed[item >> 4] = (s.removed[item >> 4] ?? 0) | (1 << (item & 15));
+    s.removedCount += 1;
+    for (const under of level.covers[item] ?? [])
+      s.coveredBy[under] = (s.coveredBy[under] ?? 0) - 1;
+  }
+  if (toTub) {
+    s.tubItem = item;
+    s.tubLeft = level.washMoves;
+  } else if (slot !== -1) {
     s.slotUsed[slot] = (s.slotUsed[slot] ?? 0) + (level.pegs[item] ?? 1);
     settleSlot(level, s, slot);
   } else {
     s.basket.push(item);
     s.basketPeak = Math.max(s.basketPeak, s.basket.length);
   }
+  settleTub(level, s, tubBefore);
   settleEnd(level, s);
   return true;
 }
@@ -258,7 +322,18 @@ export function compactKey(level: CompactLevel, s: CompactState): string {
   for (let slot = 0; slot < level.slots; slot++) {
     key += String.fromCharCode((s.slotLine[slot] ?? -1) + 1, s.slotUsed[slot] ?? 0);
   }
-  for (const item of s.basket)
-    key += String.fromCharCode(100 + (level.colour[item] ?? 0) * 2 + (level.pegs[item] ?? 1));
+  for (const item of s.basket) {
+    const mud = compactMuddy(level, s, item) ? 1 : 0;
+    key += String.fromCharCode(
+      100 + ((level.colour[item] ?? 0) * 3 + (level.pegs[item] ?? 1)) * 2 + mud,
+    );
+  }
+  if (s.tubItem !== -1) {
+    key += String.fromCharCode(
+      60000,
+      (level.colour[s.tubItem] ?? 0) * 3 + (level.pegs[s.tubItem] ?? 1),
+      s.tubLeft,
+    );
+  }
   return key;
 }

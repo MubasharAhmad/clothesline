@@ -3,6 +3,8 @@ import {
   type LevelData,
   CompactStatus,
   compactKey,
+  compactMuddy,
+  isMuddy,
   compactTap,
   compactTappable,
   copyCompact,
@@ -41,7 +43,13 @@ function fromCore(state: GameState): unknown {
       line === null ? null : [line.id, line.filled.reduce((sum, item) => sum + item.pegs, 0)],
     ),
     next: state.lines.queue[0]?.id ?? null,
-    basket: state.basket.items.map((item) => `${item.colour}/${String(item.pegs)}`),
+    basket: state.basket.items.map(
+      (item) => `${item.colour}/${String(item.pegs)}${isMuddy(item) ? '/mud' : ''}`,
+    ),
+    tub:
+      state.pieces.washTub === null
+        ? null
+        : [state.pieces.washTub.item.id, state.pieces.washTub.movesLeft],
     status: state.status,
     peak: state.stats.basketPeak,
   };
@@ -57,8 +65,10 @@ function fromCompact(game: ReturnType<typeof toCompact>): unknown {
     ),
     next: state.nextLine < level.lineColour.length ? `line-${String(state.nextLine)}` : null,
     basket: state.basket.map(
-      (item) => `${level.colours[level.colour[item] ?? 0] ?? ''}/${String(level.pegs[item])}`,
+      (item) =>
+        `${level.colours[level.colour[item] ?? 0] ?? ''}/${String(level.pegs[item])}${compactMuddy(level, state, item) ? '/mud' : ''}`,
     ),
+    tub: state.tubItem === -1 ? null : [level.ids[state.tubItem], state.tubLeft],
     status: statusName[state.status],
     peak: state.basketPeak,
   };
@@ -84,6 +94,20 @@ function playBoth(level: LevelData, seed: number): void {
   }
 }
 
+const muddyLevels = [11, 12, 13, 14, 15, 16].map((seed) =>
+  randomLevel(seed, {
+    colours: 2 + (seed % 3),
+    linesPerColour: 1 + (seed % 2),
+    pegs: 3,
+    layers: 2 + (seed % 2),
+    activeLines: 2 + (seed % 3),
+    twoPegShare: 0.3,
+    faceDownShare: 0.2,
+    basketSlots: 4 + (seed % 2),
+    muddyShare: 0.35,
+  }),
+);
+
 describe('compact rules', () => {
   it('play exactly like the core in random games on every level file', () => {
     for (const level of fileLevels) {
@@ -93,6 +117,12 @@ describe('compact rules', () => {
 
   it('play exactly like the core on random levels with 2-peg items and small baskets', () => {
     for (const level of randomLevels) {
+      for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
+    }
+  });
+
+  it('play exactly like the core on random levels with muddy items and the wash tub', () => {
+    for (const level of muddyLevels) {
       for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
     }
   });

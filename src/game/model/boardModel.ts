@@ -1,3 +1,4 @@
+import { isMuddy } from '@core/index';
 import type {
   Colour,
   GameEvent,
@@ -16,7 +17,11 @@ import type {
 
 /** Where an item is drawn. */
 export type ItemPlace =
-  { at: 'pile' } | { at: 'line'; slot: number } | { at: 'basket'; index: number } | { at: 'gone' };
+  | { at: 'pile' }
+  | { at: 'line'; slot: number }
+  | { at: 'basket'; index: number }
+  | { at: 'tub' }
+  | { at: 'gone' };
 
 /** The parts of an item that never change during a level. */
 export interface ItemInfo {
@@ -57,6 +62,10 @@ export interface BoardModel {
   status: GameStatus;
   /** True while the basket shows its "one slot left" warning. */
   warning: boolean;
+  /** The item in the wash tub and the moves it still needs, or null (FEATURES 5.2). */
+  tub: { id: string; movesLeft: number } | null;
+  /** Items that still have mud on them. */
+  muddy: Set<string>;
 }
 
 /** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
@@ -113,6 +122,14 @@ export function modelFromState(state: GameState): BoardModel {
       places.set(item.id, { at: 'gone' });
     }
   }
+  const washTub = state.pieces.washTub;
+  if (washTub !== null) {
+    items.set(washTub.item.id, info(washTub.item));
+    places.set(washTub.item.id, { at: 'tub' });
+  }
+  const muddy = new Set<string>();
+  const all = [...state.pile, ...state.basket.items, ...(washTub === null ? [] : [washTub.item])];
+  for (const item of all) if (isMuddy(item)) muddy.add(item.id);
   return {
     items,
     places,
@@ -123,7 +140,14 @@ export function modelFromState(state: GameState): BoardModel {
     basketSlots: state.basket.slots,
     status: state.status,
     warning: warningFor(state.basket.items.length, state.basket.slots),
+    tub: washTub === null ? null : { id: washTub.item.id, movesLeft: washTub.movesLeft },
+    muddy,
   };
+}
+
+/** Takes an item out of the wash tub in the model if it was there. */
+function leaveTub(model: BoardModel, itemId: string): void {
+  if (model.tub?.id === itemId) model.tub = null;
 }
 
 function reindexBasket(model: BoardModel): void {
@@ -143,9 +167,11 @@ function hang(model: BoardModel, itemId: string, slot: number): void {
 export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCatalog): void {
   switch (event.type) {
     case 'itemMoved':
+      leaveTub(model, event.itemId);
       hang(model, event.itemId, event.slot);
       break;
     case 'itemToBasket':
+      leaveTub(model, event.itemId);
       model.basket.splice(event.basketSlot, 0, event.itemId);
       reindexBasket(model);
       break;
@@ -179,6 +205,22 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
       break;
     case 'levelLost':
       model.status = 'lost';
+      break;
+    case 'itemToTub':
+      model.tub = { id: event.itemId, movesLeft: event.movesLeft };
+      model.places.set(event.itemId, { at: 'tub' });
+      break;
+    case 'basketToTub':
+      model.basket = model.basket.filter((id) => id !== event.itemId);
+      reindexBasket(model);
+      model.tub = { id: event.itemId, movesLeft: event.movesLeft };
+      model.places.set(event.itemId, { at: 'tub' });
+      break;
+    case 'itemWashing':
+      if (model.tub?.id === event.itemId) model.tub.movesLeft = event.movesLeft;
+      break;
+    case 'itemCleaned':
+      model.muddy.delete(event.itemId);
       break;
     case 'itemBlocked':
     case 'basketWarning':
@@ -227,8 +269,9 @@ export function diffModels(a: BoardModel, b: BoardModel): string[] {
     const pb = JSON.stringify(b.places.get(id));
     if (pa !== pb) out.push(`${id}: ${pa} vs ${pb}`);
     if (a.faceDown.has(id) !== b.faceDown.has(id)) out.push(`${id}: face-down differs`);
+    if (a.muddy.has(id) !== b.muddy.has(id)) out.push(`${id}: mud differs`);
   }
-  const fields = ['lines', 'queue', 'basket', 'basketSlots', 'status', 'warning'] as const;
+  const fields = ['lines', 'queue', 'basket', 'basketSlots', 'status', 'warning', 'tub'] as const;
   for (const field of fields) {
     if (JSON.stringify(a[field]) !== JSON.stringify(b[field])) out.push(`${field} differs`);
   }

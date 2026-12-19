@@ -26,4 +26,5 @@ export function level(
 export const rules: GameRules = {
   continueExtraSlots: loadConfig().balance.continueExtraSlots,
   threeStarBasketMax: loadConfig().balance.threeStarBasketMax,
+  washMoves: loadConfig().balance.washMoves,
 };

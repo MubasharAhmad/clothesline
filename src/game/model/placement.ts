@@ -62,6 +62,8 @@ export interface BoardGeometry {
   /** The next-lines preview box. */
   preview: Rect;
   basketSlots: Rect[];
+  /** The wash tub's frame beside the basket slots, when the level has a muddy item (FEATURES 5.2). */
+  tubSlot: Rect | undefined;
   slotCount: number;
   settings: LayoutSettings;
   leftHanded: boolean;
@@ -95,17 +97,29 @@ export function boardGeometry(
   spec: LayoutSpec,
   settings: LayoutSettings,
   bag: BagLook = { bagTopScale: 1, bagTopDrop: 0 },
+  tub = false,
 ): BoardGeometry {
   const pile = spec.regions.pile ?? empty;
   const lines = spec.regions.lines ?? empty;
   const basket = spec.regions.basket ?? empty;
   const preview = layoutLineArea(lines, slotCount, 1, settings, spec.leftHanded).preview;
+  // The tub takes one cell at the end of the basket strip (the left end when left-handed).
+  const cellW = tub ? basket.w / (basketSlots + 1) : 0;
+  const tubCell = spec.leftHanded
+    ? rect(basket.x, basket.y, cellW, basket.h)
+    : rect(basket.x + basket.w - cellW, basket.y, cellW, basket.h);
+  const slotArea = tub
+    ? rect(spec.leftHanded ? basket.x + cellW : basket.x, basket.y, basket.w - cellW, basket.h)
+    : basket;
+  const slots = basketSlotRects(slotArea, basketSlots, settings.minItemHitSize);
+  const side = slots[0]?.w ?? Math.min(cellW, basket.h);
   return {
     fit: fitBoard(board, inset(pile, spec.margin)),
     lines,
     basket,
     preview,
-    basketSlots: basketSlotRects(basket, basketSlots, settings.minItemHitSize),
+    basketSlots: slots,
+    tubSlot: tub ? centred(tubCell, side, side) : undefined,
     slotCount,
     settings,
     leftHanded: spec.leftHanded,
@@ -169,6 +183,8 @@ export function itemRect(model: BoardModel, id: string, geom: BoardGeometry): Re
       const slot = geom.basketSlots[place.index];
       return slot === undefined ? undefined : basketItemRect(slot);
     }
+    case 'tub':
+      return geom.tubSlot === undefined ? undefined : basketItemRect(geom.tubSlot);
     case 'gone':
       return undefined;
   }

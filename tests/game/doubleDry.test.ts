@@ -17,6 +17,7 @@ describe('test-double', () => {
     const game = Game.start(level, 1, {
       continueExtraSlots: balance.continueExtraSlots,
       threeStarBasketMax: balance.threeStarBasketMax,
+      washMoves: balance.washMoves,
     });
     const taps = solutions['test-double'] ?? [];
     const perTap = taps.map((id) => game.tap(id));

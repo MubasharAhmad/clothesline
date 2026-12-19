@@ -245,11 +245,93 @@ function laundryBagDemo(ctx: DemoContext): IntroDemo {
   return { objects: [sack, ...items], tweens: [step] };
 }
 
+/** A muddy shirt drops into the tub, three pips fill, the mud goes, and it hops onto a line. */
+function muddyDemo(ctx: DemoContext): IntroDemo {
+  const side = Math.min(ctx.box.w / 2, ctx.box.h) * 0.8;
+  const tubRect: Rect = {
+    x: ctx.box.x + ctx.box.w * 0.08,
+    y: ctx.box.y + ctx.box.h - side,
+    w: side,
+    h: side,
+  };
+  const lineArea: Rect = {
+    x: ctx.box.x + ctx.box.w * 0.5,
+    y: ctx.box.y,
+    w: ctx.box.w * 0.45,
+    h: ctx.box.h * 0.6,
+  };
+  const line = demoLine(ctx, lineArea, 'green', 2);
+  const tub = demoPart(ctx, partFrames.tub, tubRect, hex(ctx.art.slotColour));
+  const size = side * 0.6;
+  const inTub: Rect = {
+    x: tubRect.x + (side - size) / 2,
+    y: tubRect.y + side * 0.15,
+    w: size,
+    h: size,
+  };
+  const shirt = demoItem(ctx, 'tshirt', 'green', inTub);
+  const mud = ctx.scene.add
+    .image(0, 0, placeholderAtlas, patternFrame('tshirt', 'dots') ?? partFrames.crumpled)
+    .setDisplaySize(size, size)
+    .setTint(hex(ctx.art.pieces.mudColour))
+    .setAlpha(ctx.art.pieces.mudAlpha);
+  shirt.add(mud);
+  const pips = ctx.scene.add.graphics().setDepth(ctx.depth);
+  const drawPips = (filled: number): void => {
+    pips.clear();
+    const r = side * 0.06;
+    for (let i = 0; i < 3; i++) {
+      pips
+        .fillStyle(hex(ctx.art.pieces.mudColour), i < filled ? 1 : 0.35)
+        .fillCircle(tubRect.x + side * (0.3 + i * 0.2), tubRect.y + side - r * 2, r);
+    }
+  };
+  const peg = line.pegX[0] ?? lineArea.x;
+  const hang = { x: peg, y: line.ropeY + size / 2 };
+  const home = { x: inTub.x + size / 2, y: inTub.y + size / 2 };
+  const step = ctx.motion.pick<Tweens.BaseTween>(
+    'intro.muddy',
+    () =>
+      ctx.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: demoLoopMs * 1.5,
+        repeat: -1,
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 0;
+          drawPips(Math.min(3, Math.floor(t / 0.18)));
+          mud.setVisible(t < 0.6);
+          const fly = Math.min(1, Math.max(0, (t - 0.7) / 0.2));
+          shirt.setPosition(
+            home.x + (hang.x - home.x) * fly,
+            home.y + (hang.y - home.y) * fly - Math.sin(Math.PI * fly) * side * 0.4,
+          );
+        },
+      }),
+    () =>
+      ctx.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: demoLoopMs * 1.5,
+        repeat: -1,
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 0;
+          drawPips(Math.min(3, Math.floor(t / 0.18)));
+          mud.setVisible(t < 0.6);
+          const at = t < 0.75 ? home : hang;
+          shirt.setPosition(at.x, at.y);
+        },
+      }),
+  );
+  return { objects: [...line.objects, tub, shirt, pips], tweens: [step] };
+}
+
 const builders: Record<IntroDemoName, DemoBuilder> = {
   faceDown: faceDownDemo,
   sockPair: twoPegDemo('sockPair', 'sock', 'pink', true),
   bigTowel: twoPegDemo('bigTowel', 'towel', 'teal', false),
   laundryBag: laundryBagDemo,
+  muddy: muddyDemo,
 };
 
 function isDemoName(piece: string): piece is IntroDemoName {

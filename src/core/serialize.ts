@@ -19,7 +19,13 @@ import { Game } from './game';
 import { colours, itemKinds, type GameState, type Item } from './types';
 
 /** Save format version. Bump it when GameState changes shape, and add a migration. */
-export const saveVersion = 1;
+export const saveVersion = 2;
+
+/**
+ * Version 1 saves came before the wash tub (Phase 6). No version 1 game had a muddy item, so the
+ * tub is empty and the wash count is never used; it gets the launch value.
+ */
+const v1WashMoves = 3;
 
 export class SaveError extends Error {
   override name = 'SaveError';
@@ -62,10 +68,17 @@ const stateCheck: Check<GameState> = obj({
   seed: num(),
   rngState: whole,
   board: obj({ width: num({ above: 0 }), height: num({ above: 0 }) }),
-  rules: obj({ continueExtraSlots: count, threeStarBasketMax: count }),
+  rules: obj({
+    continueExtraSlots: count,
+    threeStarBasketMax: count,
+    washMoves: num({ min: 1, integer: true }),
+  }),
   pile: list(itemCheck),
   lines: obj({ active: list(nullable(lineCheck)), queue: list(lineCheck), dried: list(lineCheck) }),
   basket: obj({ slots: num({ min: 1, integer: true }), items: list(itemCheck) }),
+  pieces: obj({
+    washTub: nullable(obj({ item: itemCheck, movesLeft: count })),
+  }),
   stats: obj({
     moves: count,
     basketPeak: count,
@@ -84,6 +97,7 @@ function checkUniqueItems(state: GameState, path: string): GameState {
     ...state.pile,
     ...state.basket.items,
     ...lines.flatMap((line) => line?.filled ?? []),
+    ...(state.pieces.washTub === null ? [] : [state.pieces.washTub.item]),
   ];
   const seen = new Set<string>();
   for (const item of all) {
@@ -103,6 +117,33 @@ const savedCheck = obj({
     }),
   ),
 });
+
+/** Brings an older save up to the current version, or returns it unchanged. */
+function migrate(json: unknown): unknown {
+  const saved = json as { version?: unknown; state?: unknown; undo?: unknown } | null;
+  if (saved?.version !== 1) return json;
+  const upgrade = (state: unknown): unknown => {
+    if (typeof state !== 'object' || state === null) return state;
+    const s = state as { rules?: Record<string, unknown>; pieces?: unknown };
+    return {
+      ...s,
+      rules: { ...s.rules, washMoves: v1WashMoves },
+      pieces: { washTub: null },
+    };
+  };
+  return {
+    ...saved,
+    version: 2,
+    state: upgrade(saved.state),
+    undo: Array.isArray(saved.undo)
+      ? saved.undo.map((entry: unknown) =>
+          typeof entry === 'object' && entry !== null
+            ? { ...entry, before: upgrade((entry as { before?: unknown }).before) }
+            : entry,
+        )
+      : saved.undo,
+  };
+}
 
 /** Turns a game into save text. */
 export function serialize(game: Game): string {
@@ -127,6 +168,7 @@ export function deserialize(text: string): Game {
     throw new SaveError('save is not valid JSON');
   }
   try {
+    json = migrate(json);
     const version = (json as { version?: unknown } | null)?.version;
     if (version !== saveVersion) {
       throw new CheckError(

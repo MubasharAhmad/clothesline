@@ -10,6 +10,7 @@ import { depth } from './depths';
 import { ItemView } from './ItemView';
 import { LinesView } from './LinesView';
 import { PileView } from './PileView';
+import { TubView } from './pieces/TubView';
 
 // Everything on the board (PLAN steps 3.3 to 3.5): one ItemView per item, and
 // the pile, lines and basket views. It draws the screen model; animations move
@@ -20,6 +21,9 @@ export class BoardView {
   readonly pile: PileView;
   readonly lines: LinesView;
   readonly basket: BasketView;
+  readonly tub: TubView;
+  /** True when the level has a wash tub (a muddy item somewhere). */
+  private readonly hasTub: boolean;
   private current: BoardModel;
   private spec?: LayoutSpec;
   private settings?: LayoutSettings;
@@ -37,6 +41,8 @@ export class BoardView {
     this.lines = new LinesView(scene, art, this.slotCount);
     this.lines.catalog = lineCatalog(state);
     this.basket = new BasketView(scene, art, motion);
+    this.hasTub = this.current.muddy.size > 0 || this.current.tub !== null;
+    this.tub = new TubView(scene, art, state.rules.washMoves);
     for (const info of this.current.items.values())
       this.items.set(info.id, new ItemView(scene, info, art));
   }
@@ -90,11 +96,16 @@ export class BoardView {
       spec,
       settings,
       this.art.pieces,
+      this.hasTub,
     );
     this.geometry = geom;
     this.pile.draw(this.current, geom, this.items, spec.regions.pile ?? geom.fit.rect);
     this.lines.draw(this.current, geom);
     this.basket.draw(this.current, geom);
+    this.tub.draw(this.current, geom);
+    for (const [id, view] of this.items) {
+      view.setLook({ ...view.currentLook, muddy: this.current.muddy.has(id) });
+    }
     for (const [id, place] of this.current.places) {
       if (place.at === 'pile') continue;
       this.placeItem(id);
@@ -146,7 +157,7 @@ export class BoardView {
       const region =
         where === 'line'
           ? spec.regions.lines
-          : where === 'basket'
+          : where === 'basket' || where === 'tub'
             ? spec.regions.basket
             : spec.regions.pile;
       if (region === undefined || !contains(region, target))

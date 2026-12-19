@@ -12,6 +12,8 @@ export interface RandomLevelOptions {
   twoPegShare?: number;
   faceDownShare?: number;
   basketSlots?: number;
+  /** Share of 1-peg items that are muddy (Phase 6). */
+  muddyShare?: number;
 }
 
 /** A valid level built from a seed. */
@@ -52,6 +54,9 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
       layer,
       faceDown: layer < options.layers - 1 && rng.next() < (options.faceDownShare ?? 0),
       pegs: piece.pegs,
+      ...(piece.pegs === 1 && options.muddyShare !== undefined && rng.next() < options.muddyShare
+        ? { special: { piece: 'muddy' } }
+        : {}),
     };
   });
   return loadLevel({

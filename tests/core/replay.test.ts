@@ -100,7 +100,14 @@ describe('replay', () => {
 
     it('another version', () => {
       const log = { ...good(), version: moveLogVersion + 1 };
-      expect(() => parseMoveLog(log)).toThrow('log.version must be 1, got 2');
+      expect(() => parseMoveLog(log)).toThrow('log.version must be 2, got 3');
+    });
+
+    it('nothing from version 1 once migrated: a version 1 log gets the wash count', () => {
+      const old = good() as unknown as { version: number; rules: Record<string, unknown> };
+      old.version = 1;
+      delete old.rules.washMoves;
+      expect(parseMoveLog(old).rules.washMoves).toBe(3);
     });
 
     it('an unknown action', () => {

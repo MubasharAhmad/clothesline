@@ -65,6 +65,7 @@ export class LayoutDemoScene extends BaseScene {
       {
         continueExtraSlots: config.balance.continueExtraSlots,
         threeStarBasketMax: config.balance.threeStarBasketMax,
+        washMoves: config.balance.washMoves,
       },
       demoSeed,
     );

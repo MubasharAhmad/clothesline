@@ -49,6 +49,7 @@ export function balanceRules(): GameRules {
   return {
     continueExtraSlots: balance.continueExtraSlots,
     threeStarBasketMax: balance.threeStarBasketMax,
+    washMoves: balance.washMoves,
   };
 }
 

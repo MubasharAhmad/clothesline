@@ -1,6 +1,6 @@
 import { cloneState, Game, type GameEvent, type GameState, type LevelData } from '@core/index';
 import { t } from '@i18n/index';
-import type { LayoutSpec } from '@layout/index';
+import { boardRectToCss, type LayoutSpec } from '@layout/index';
 import { hex } from '../assets/palette';
 import { blocked } from '../fx/itemFx';
 import { TapInput } from '../input/TapInput';
@@ -62,6 +62,8 @@ export class LevelScene extends BaseScene {
   private boosters?: BoosterBarView;
   private board?: BoardView;
   private taps?: TapInput;
+  /** Taps on the wash tub, to take a clean item out (PLAN 6.6). */
+  private tubTaps?: TapInput;
   private queue?: AnimationQueue;
   private result: GameEvent | undefined;
   private panel?: ResultPanel;
@@ -94,6 +96,7 @@ export class LevelScene extends BaseScene {
     const game = Game.start(level, levelSeed, {
       continueExtraSlots: config.balance.continueExtraSlots,
       threeStarBasketMax: config.balance.threeStarBasketMax,
+      washMoves: config.balance.washMoves,
     });
     for (const id of data.replay ?? []) {
       if (game.tap(id).some((event) => event.type !== 'itemBlocked')) this.moveLog.push(id);
@@ -164,6 +167,9 @@ export class LevelScene extends BaseScene {
     this.taps = new TapInput(this, (x, y) => {
       this.tapAt(x, y);
     });
+    this.tubTaps = new TapInput(this, () => {
+      this.tapTub();
+    });
     this.intro = new PieceIntroPopup(
       this,
       config.art,
@@ -182,7 +188,7 @@ export class LevelScene extends BaseScene {
       flags.noIntro !== true &&
       !introSeen(this, level.intro)
     ) {
-      this.intro.show(level.intro);
+      this.intro.show(level.intro, { moves: String(game.state.rules.washMoves) });
       this.taps.enabled = false;
     }
     setTestHook('level', {
@@ -199,6 +205,12 @@ export class LevelScene extends BaseScene {
         })),
       misplaced: () => board.misplaced(),
       tappable: () => game.tappableIds(),
+      tub: () => ({
+        rect: board.tub.rect ?? null,
+        item: board.model.tub,
+        filled: board.tub.filled(board.model),
+      }),
+      bags: () => board.pile.bagRects,
       idle: () => this.queue?.idle ?? false,
       fixes: () => this.queue?.fixes ?? 0,
       result: () => this.result?.type ?? null,
@@ -263,6 +275,7 @@ export class LevelScene extends BaseScene {
     this.board?.layout(spec, getGameConfig(this).layout);
     const pile = spec.regions.pile;
     if (pile !== undefined) this.taps?.layout(pile);
+    this.tubTaps?.layout(this.board?.geom?.tubSlot ?? { x: 0, y: 0, w: 0, h: 0 });
     if (this.panel?.visible === true) this.panel.layout(this.layoutFor('popup'), this.renderScale);
     if (this.intro?.visible === true) this.intro.layout(this.layoutFor('popup'), this.renderScale);
   }
@@ -276,6 +289,20 @@ export class LevelScene extends BaseScene {
     if (this.tapFrames.length > tapLogLimit) this.tapFrames.shift();
     const id = pickItem(core.state.pile, geom.fit, x, y, getGameConfig(this).layout.minItemHitSize);
     if (id !== undefined) this.tapItem(id);
+  }
+
+  /** A tap on the wash tub: a clean item comes out; a washing one wobbles. */
+  private tapTub(): void {
+    const core = this.core;
+    const tub = core?.state.pieces.washTub;
+    if (core === undefined || tub === null || tub === undefined || core.state.status !== 'playing')
+      return;
+    if (this.taps?.enabled === false) return;
+    if (core.tappableIds().includes(tub.item.id)) {
+      this.tapItem(tub.item.id);
+      return;
+    }
+    this.show([{ type: 'itemBlocked', itemId: tub.item.id }]);
   }
 
   /** The game as it stands (level preview). */
@@ -382,10 +409,23 @@ export class LevelScene extends BaseScene {
     this.scene.restart({ levelId });
   }
 
-  /** Middle of a pile item in CSS px, for tests that tap it like a finger. */
+  /** Middle of a pile item (or the item in the wash tub) in CSS px, for tests that tap it like a finger. */
   private pointOf(id: string): { x: number; y: number } | undefined {
     const board = this.board;
-    const item = this.core?.state.pile.find((entry) => entry.id === id);
+    const state = this.core?.state;
+    const onPile = state?.pile.some((entry) => entry.id === id) === true;
+    const inTub = state?.pieces.washTub?.item.id === id;
+    if (inTub) {
+      const tub = board?.geom?.tubSlot;
+      return tub === undefined ? undefined : { x: tub.x + tub.w / 2, y: tub.y + tub.h / 2 };
+    }
+    // A bag's top item is drawn smaller than the bag; tap the middle of the bag like a finger.
+    const item = onPile ? state.pile.find((entry) => entry.id === id) : undefined;
+    const fit = board?.geom?.fit;
+    if (item !== undefined && fit !== undefined && item.special?.piece === 'laundryBag') {
+      const r = boardRectToCss(fit, item);
+      return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    }
     const r = item === undefined ? undefined : board?.targetOf(id);
     return r === undefined ? undefined : { x: r.x + r.w / 2, y: r.y + r.h / 2 };
   }

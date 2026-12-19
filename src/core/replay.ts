@@ -7,7 +7,17 @@ import { Game } from './game';
 import type { GameRules, LevelData } from './types';
 
 /** Move log format version. Bump it when the log changes shape. */
-export const moveLogVersion = 1;
+export const moveLogVersion = 2;
+
+/** Version 1 logs came before the wash tub; no muddy item was in them, so the count is unused. */
+const v1WashMoves = 3;
+
+/** Brings a version 1 log up to version 2 (adds the wash count), or returns it unchanged. */
+function migrateLog(json: unknown): unknown {
+  const log = json as { version?: unknown; rules?: unknown } | null;
+  if (log?.version !== 1 || typeof log.rules !== 'object' || log.rules === null) return json;
+  return { ...log, version: 2, rules: { ...log.rules, washMoves: v1WashMoves } };
+}
 
 export class ReplayError extends Error {
   override name = 'ReplayError';
@@ -111,6 +121,7 @@ const moveLogCheck: Check<MoveLog> = obj({
   rules: obj({
     continueExtraSlots: num({ min: 0, integer: true }),
     threeStarBasketMax: num({ min: 0, integer: true }),
+    washMoves: num({ min: 1, integer: true }),
   }),
   actions: list(actionCheck),
 });
@@ -118,7 +129,7 @@ const moveLogCheck: Check<MoveLog> = obj({
 /** Checks a parsed move log. Throws ReplayError naming the field and the problem. */
 export function parseMoveLog(json: unknown): MoveLog {
   try {
-    const log = moveLogCheck(json, 'log');
+    const log = moveLogCheck(migrateLog(json), 'log');
     if (log.version !== moveLogVersion) {
       throw new CheckError(
         `log.version must be ${String(moveLogVersion)}, got ${String(log.version)}`,
