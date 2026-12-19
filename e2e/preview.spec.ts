@@ -1,10 +1,20 @@
 // Level preview page (PLAN 5.7): auto-solve plays a level to a win; step back, reveal,
 // metrics, a level file and the screen-size presets work. Desktop only (the acceptance asks for
 // desktop), on the laptop and HD desktop sizes.
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import dev3 from '../levels/dev/dev-3.json';
-import dev5 from '../levels/dev/dev-5.json';
 import { callHook } from './hooks';
+
+interface RawLevel {
+  id: string;
+  items: { faceDown?: boolean; layer: number }[];
+  metrics?: unknown;
+}
+/** Playwright's loader needs an import attribute for JSON, so level files are read instead. */
+const readLevel = (id: string): RawLevel =>
+  JSON.parse(readFileSync(`levels/dev/${id}.json`, 'utf8')) as RawLevel;
+const dev3 = readLevel('dev-3');
+const dev5 = readLevel('dev-5');
 
 const desktops = ['laptop', 'desktop-hd'];
 
@@ -54,11 +64,7 @@ test('step back, reveal face-down items and a picked level file', async ({ page 
   );
 
   // A level file with a face-down item, revealed.
-  const level = JSON.parse(JSON.stringify(dev3)) as {
-    id: string;
-    items: { faceDown?: boolean; layer: number }[];
-    metrics?: unknown;
-  };
+  const level = readLevel('dev-3');
   level.id = 'picked';
   delete level.metrics;
   const hidden = level.items.find((item) => item.layer === 0);
