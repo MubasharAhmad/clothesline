@@ -65,7 +65,7 @@ These exist from Phase 0 on:
 | `npm test` / `npm run test:watch` | Unit tests |
 | `npm run test:e2e` | Playwright tests across the device matrix |
 | `npm run lint` / `npm run typecheck` / `npm run format` | Code checks |
-| `npm run levels:check` | Validate and solve every level file |
+| `npm run levels:check [folder]` | Validate, solve and size-check every level file (fails on any bad one) |
 | `npm run art:placeholder` | Remake the placeholder atlas (step 3.1) |
 | `npm run audio:placeholder` | Remake the placeholder sound sprite (step 4.8) |
 | `npm run levels:gen -- <args>` | Generate levels (Phase 5) |
