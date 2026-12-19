@@ -1,0 +1,9 @@
+{
+  "musicVolume": 0.6,
+  "sfxVolume": 0.9,
+  "spriteUrl": "assets/placeholder/audio/sfx.wav",
+  "mapUrl": "assets/placeholder/audio/sfx.json",
+  "pegPitchStep": 0.06,
+  "basketVolume": 0.8,
+  "whooshVolume": 0.5
+}

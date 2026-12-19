@@ -1,12 +1,13 @@
 import { ConfigError, loadConfig, parseConfig, type RawConfig } from '@config/index';
 import { describe, expect, it } from 'vitest';
 import art from '../../src/config/art.json';
+import audio from '../../src/config/audio.json';
 import balance from '../../src/config/balance.json';
 import display from '../../src/config/display.json';
 import features from '../../src/config/features.json';
 import layout from '../../src/config/layout.json';
 
-const good: RawConfig = { balance, display, layout, features, art };
+const good: RawConfig = { balance, display, layout, features, art, audio };
 
 describe('config loading', () => {
   it('loads every config file', () => {
@@ -16,6 +17,7 @@ describe('config loading', () => {
     expect(config.layout.regions.topBar.min).toBe(44);
     expect(config.features.ads).toBe(false);
     expect(config.art.colours.red.pattern).toBe('stripes');
+    expect(config.audio.spriteUrl).toMatch(/\.wav$/);
   });
 
   it('names the file and field when a value has the wrong type', () => {

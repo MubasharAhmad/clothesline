@@ -1,4 +1,5 @@
 import './styles.css';
+import audioConfig from '@config/audio.json';
 import displayConfig from '@config/display.json';
 import { ArtGalleryScene } from '@game/debug/ArtGalleryScene';
 import { GridTestScene } from '@game/debug/GridTestScene';
@@ -14,6 +15,8 @@ import { browserTimers, browserViewportSource } from '@platform/browserViewport'
 import { applyDisplay, backingSize, getDisplay } from '@platform/display';
 import { createCssInsetProbe } from '@platform/safeArea';
 import { parseUrlFlags } from '@platform/urlFlags';
+import { WebAudioService } from '@services/audio/WebAudioService';
+import { setServices } from '@services/registry';
 import { type Viewport, ViewportWatcher } from '@platform/viewport';
 import { AUTO, Game, Scale } from 'phaser';
 
@@ -51,6 +54,8 @@ const game = new Game({
   backgroundColor: displayConfig.backgroundColour,
   // No browser context menu on the canvas only (RESPONSIVE.md section 7).
   disableContextMenu: true,
+  // Sound goes through our own audio service (step 4.7), so Phaser makes no audio context.
+  audio: { noAudio: true },
   scale: {
     mode: Scale.NONE,
     width: firstBacking.width,
@@ -71,6 +76,32 @@ game.registry.set(urlFlagsKey, flags);
 // Reduced motion (FEATURES 20) from ?motion= or the system setting, until the settings screen (Phase 9).
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 setMotion(game, new Motion(motionSettingFrom(flags.motion, prefersReduced)));
+
+// Sound (step 4.7): unlocked by the first touch, silent while the page is hidden.
+const audio = new WebAudioService(
+  {
+    createContext: () => new AudioContext(),
+    fetchBytes: async (url) => (await fetch(url)).arrayBuffer(),
+    fetchJson: async (url): Promise<unknown> => (await fetch(url)).json(),
+    page: document,
+  },
+  { music: audioConfig.musicVolume, sfx: audioConfig.sfxVolume },
+);
+audio.start();
+setServices({ audio });
+// A sprite that fails to load leaves the game silent; every sound has a visual cue.
+let audioError = '';
+audio.load(audioConfig.spriteUrl, audioConfig.mapUrl).catch((error: unknown) => {
+  audioError = error instanceof Error ? error.message : String(error);
+});
+setTestHook('audio', () => ({
+  ready: audio.ready,
+  unlocked: audio.unlocked,
+  hidden: audio.hidden,
+  state: audio.state,
+  error: audioError,
+  played: audio.played.map((entry) => ({ ...entry })),
+}));
 
 const viewportLog: Viewport[] = [];
 setTestHook('display', () => ({ ...getDisplay(game) }));

@@ -1,6 +1,7 @@
 export { ConfigError } from './schema';
 export type {
   ArtConfig,
+  AudioConfig,
   BalanceConfig,
   DisplayConfig,
   FeaturesConfig,

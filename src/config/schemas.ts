@@ -203,6 +203,18 @@ export const artSchema = obj({
   }),
 });
 
+// Sound (FEATURES 18, PLAN steps 4.7 and 4.8). Paths are relative to the page.
+export const audioSchema = obj({
+  musicVolume: share,
+  sfxVolume: share,
+  spriteUrl: str(/^[a-z0-9/._-]+\.(wav|ogg|mp3|m4a)$/, 'a relative audio file path'),
+  mapUrl: str(/^[a-z0-9/._-]+\.json$/, 'a relative .json path'),
+  /** Each peg filled on the same line plays the snap this much higher. */
+  pegPitchStep: num({ min: 0, max: 0.5 }),
+  basketVolume: share,
+  whooshVolume: share,
+});
+
 // Feature switches; remote config can change them later (Phase 17).
 export const featuresSchema = obj({
   ads: bool,
@@ -220,3 +232,4 @@ export type DisplayConfig = Checked<typeof displaySchema>;
 export type LayoutConfig = Checked<typeof layoutSchema>;
 export type FeaturesConfig = Checked<typeof featuresSchema>;
 export type ArtConfig = Checked<typeof artSchema>;
+export type AudioConfig = Checked<typeof audioSchema>;

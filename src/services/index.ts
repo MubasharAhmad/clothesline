@@ -1,2 +1,3 @@
-// Public entry for src/services/. Empty until a later step adds code here; it lets the @services alias be checked now.
-export {};
+// Public entry for src/services/.
+export * from './audio/index';
+export { getServices, type Services, setServices } from './registry';
