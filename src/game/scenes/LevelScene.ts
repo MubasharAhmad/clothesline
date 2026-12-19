@@ -64,6 +64,7 @@ export class LevelScene extends BaseScene {
           ...view.currentLook,
         })),
       misplaced: () => board.misplaced(),
+      lineParts: () => board.lines.partBounds(),
     });
     this.startLayout();
     document.body.dataset.scene = SceneKey.Level;

@@ -1,0 +1,14 @@
+// Draw order on the gameplay screen. Pile items use their layer number (0 and
+// up, below `parts`); everything else sits in these bands.
+export const depth = {
+  /** Lines (rope, poles, tags), the basket and the preview. */
+  parts: 100,
+  /** Items hung on a line or waiting in the basket. */
+  placed: 200,
+  /** Pegs, drawn over the tops of hung items. */
+  pegs: 250,
+  /** Items flying between places. */
+  flying: 300,
+  /** Win and lose panels. */
+  overlay: 1000,
+} as const;

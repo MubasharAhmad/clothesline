@@ -111,3 +111,20 @@ test('step 3.3: the pile matches the level file', async ({ page }, testInfo) => 
   }
   expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
 });
+
+test('step 3.4: lines, pegs, tags and the preview stay in the line area', async ({
+  page,
+}, testInfo) => {
+  test.skip(!threeSizes.includes(testInfo.project.name), 'runs on three sizes');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-queue');
+  const spec = await callHook<{ regions: Record<string, Box> }>(page, 'level', 'spec');
+  const parts = await callHook<{ name: string; rect: Box }[]>(page, 'level', 'lineParts');
+  const lines = spec.regions.lines;
+  expect(lines).toBeDefined();
+  // 2 lines × (2 poles + tag + 3 pegs) and 2 preview tags.
+  expect(parts).toHaveLength(14);
+  for (const part of parts) {
+    if (lines !== undefined) expect(inside(lines, part.rect), part.name).toBe(true);
+  }
+});

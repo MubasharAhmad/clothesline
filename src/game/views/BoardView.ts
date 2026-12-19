@@ -2,21 +2,21 @@ import type { ArtConfig } from '@config/index';
 import type { GameState } from '@core/index';
 import { contains, type LayoutSettings, type LayoutSpec, type Rect } from '@layout/index';
 import type { Scene } from 'phaser';
-import { type BoardModel, modelFromState } from '../model/boardModel';
+import { type BoardModel, lineCatalog, modelFromState } from '../model/boardModel';
 import { type BoardGeometry, boardGeometry, itemRect } from '../model/placement';
+import { depth } from './depths';
 import { ItemView } from './ItemView';
+import { LinesView } from './LinesView';
 import { PileView } from './PileView';
 
 // Everything on the board (PLAN steps 3.3 to 3.5): one ItemView per item, and
 // the pile, lines and basket views. It draws the screen model; animations move
 // items between the places it gives.
 
-/** Draw order: pile layers at the bottom, then lines and basket, then items on them, then flights. */
-export const depth = { parts: 100, placed: 200, flying: 300 } as const;
-
 export class BoardView {
   readonly items = new Map<string, ItemView>();
   readonly pile = new PileView();
+  readonly lines: LinesView;
   private current: BoardModel;
   private spec?: LayoutSpec;
   private settings?: LayoutSettings;
@@ -28,6 +28,8 @@ export class BoardView {
     this.current = modelFromState(state);
     this.board = state.board;
     this.slotCount = state.lines.active.length;
+    this.lines = new LinesView(scene, art, this.slotCount);
+    this.lines.catalog = lineCatalog(state);
     for (const info of this.current.items.values())
       this.items.set(info.id, new ItemView(scene, info, art));
   }
@@ -73,6 +75,7 @@ export class BoardView {
     );
     this.geometry = geom;
     this.pile.draw(this.current, geom, this.items, spec.regions.pile ?? geom.fit.rect);
+    this.lines.draw(this.current, geom);
     for (const [id, place] of this.current.places) {
       if (place.at === 'pile') continue;
       this.placeItem(id);
@@ -102,7 +105,9 @@ export class BoardView {
   misplaced(): string[] {
     const spec = this.spec;
     if (spec === undefined) return ['no layout'];
-    const out: string[] = [];
+    const out: string[] = this.lines
+      .offsetSlots()
+      .map((slot) => `line slot ${String(slot)} is not at rest`);
     const tolerance = 0.5;
     for (const [id, view] of this.items) {
       const target = this.targetOf(id);
