@@ -52,6 +52,12 @@ function small(): Raw {
   };
 }
 
+function first(raw: Raw): Record<string, unknown> {
+  const entry = raw.items[0];
+  if (entry === undefined) throw new Error('no items');
+  return entry;
+}
+
 describe('sock pair piece', () => {
   it('takes 2 pegs unless the file says otherwise, and must be a sock', () => {
     const level = loadLevel(small());
@@ -59,11 +65,11 @@ describe('sock pair piece', () => {
     expect(pair?.pegs).toBe(2);
     expect(pair && pieceOf(pair)).toBe(sockPair);
     const onePeg = small();
-    (onePeg.items[0] as Record<string, unknown>).pegs = 1;
+    first(onePeg).pegs = 1;
     expect(() => loadLevel(onePeg)).toThrow(LevelError);
     expect(() => loadLevel(onePeg)).toThrow('level.items[0].pegs must be 2 for a sockPair, got 1');
     const shirt = small();
-    (shirt.items[0] as Record<string, unknown>).kind = 'shirt';
+    first(shirt).kind = 'shirt';
     expect(() => loadLevel(shirt)).toThrow('level.items[0].kind must be "sock" for a sockPair');
   });
 
