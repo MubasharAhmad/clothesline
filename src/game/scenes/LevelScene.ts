@@ -1,4 +1,4 @@
-import { cloneState, Game, type GameEvent } from '@core/index';
+import { cloneState, Game, type GameEvent, type GameState, type LevelData } from '@core/index';
 import { t } from '@i18n/index';
 import type { LayoutSpec } from '@layout/index';
 import { hex } from '../assets/palette';
@@ -41,6 +41,12 @@ const winSeed = 11;
 
 export interface LevelSceneData {
   levelId?: string;
+  /** A level that is not bundled with the game (the level preview page, PLAN 5.7). */
+  level?: LevelData;
+  /** Item ids tapped before the first frame, without animation (the preview's step back). */
+  replay?: string[];
+  /** Show face-down items' real colours (preview only). */
+  reveal?: boolean;
 }
 
 export class LevelScene extends BaseScene {
@@ -56,6 +62,10 @@ export class LevelScene extends BaseScene {
   private panel?: ResultPanel;
   private win?: WinFx;
   private levelId = '';
+  private level?: LevelData;
+  private startData: LevelSceneData = {};
+  /** Taps that changed the game, in order (the preview steps back by replaying all but the last). */
+  private moveLog: string[] = [];
   /** Game frame of each tap, for the step 4.1 timing check. */
   private tapFrames: number[] = [];
 
@@ -66,9 +76,12 @@ export class LevelScene extends BaseScene {
   create(data: LevelSceneData): void {
     const config = getGameConfig(this);
     const flags = getUrlFlags(this);
-    const level = getLevel(data.levelId ?? '') ?? getLevel(firstLevelId());
+    const level = data.level ?? getLevel(data.levelId ?? '') ?? getLevel(firstLevelId());
     if (level === undefined) throw new Error('No level to play.');
+    this.startData = data;
+    this.level = level;
     this.levelId = level.id;
+    this.moveLog = [];
     this.result = undefined;
     this.tapFrames = [];
     const motion = getMotion(this);
@@ -76,6 +89,9 @@ export class LevelScene extends BaseScene {
       continueExtraSlots: config.balance.continueExtraSlots,
       threeStarBasketMax: config.balance.threeStarBasketMax,
     });
+    for (const id of data.replay ?? []) {
+      if (game.tap(id).some((event) => event.type !== 'itemBlocked')) this.moveLog.push(id);
+    }
     this.core = game;
     this.background = new BackgroundView(this, config.display.background);
     const number = levelNumber(level.id);
@@ -91,6 +107,7 @@ export class LevelScene extends BaseScene {
     );
     this.boosters = new BoosterBarView(this, hex(config.art.slotColour));
     const board = new BoardView(this, game.state, config.art, motion);
+    if (data.reveal === true) board.revealFaceDown = true;
     this.board = board;
     this.win = new WinFx(
       this,
@@ -218,7 +235,31 @@ export class LevelScene extends BaseScene {
     this.tapFrames.push(this.game.loop.frame);
     if (this.tapFrames.length > tapLogLimit) this.tapFrames.shift();
     const id = pickItem(core.state.pile, geom.fit, x, y, getGameConfig(this).layout.minItemHitSize);
-    if (id !== undefined) this.show(core.tap(id));
+    if (id !== undefined) this.tapItem(id);
+  }
+
+  /** The game as it stands (level preview). */
+  get coreState(): GameState | undefined {
+    return this.core?.state;
+  }
+
+  /** Taps that changed the game so far, in order (level preview). */
+  get moves(): readonly string[] {
+    return this.moveLog;
+  }
+
+  /** The level being played. */
+  get currentLevel(): LevelData | undefined {
+    return this.level;
+  }
+
+  /** Taps a pile item by id, exactly as a finger tap on it would (used by the preview's auto-solve). */
+  tapItem(id: string): void {
+    const core = this.core;
+    if (core?.state.status !== 'playing' || this.taps?.enabled === false) return;
+    const events = core.tap(id);
+    if (events.some((event) => event.type !== 'itemBlocked')) this.moveLog.push(id);
+    this.show(events);
   }
 
   /** Shows what a tap did: a blocked tap wobbles at once, everything else waits its turn in the queue. */
@@ -259,7 +300,7 @@ export class LevelScene extends BaseScene {
     const win = this.win;
     const topBar = this.topBar;
     const spec = this.layoutSpec;
-    const level = getLevel(this.levelId);
+    const level = this.level;
     if (win === undefined || topBar === undefined || spec === undefined || level === undefined)
       return [];
     const config = getGameConfig(this);
@@ -292,6 +333,11 @@ export class LevelScene extends BaseScene {
   /** Next after a win, Retry after a loss. */
   private onResultButton(): void {
     const won = this.result?.type === 'levelWon';
+    // A level from outside the game (the preview) has no next level: play it again.
+    if (this.startData.level !== undefined) {
+      this.scene.restart({ ...this.startData, replay: [] });
+      return;
+    }
     const levelId = won ? nextLevelId(this.levelId) : this.levelId;
     this.scene.restart({ levelId });
   }

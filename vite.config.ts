@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
@@ -13,6 +14,11 @@ export default defineConfig({
     // Phaser alone is larger than Vite's default warning size.
     chunkSizeWarningLimit: 2000,
     rolldownOptions: {
+      // The game, and the level preview tool page (PLAN 5.7, D22).
+      input: {
+        main: fileURLToPath(new URL('index.html', import.meta.url)),
+        preview: fileURLToPath(new URL('tools/preview/index.html', import.meta.url)),
+      },
       output: {
         // Keep Phaser in its own file so game code changes don't bust its cache.
         codeSplitting: {

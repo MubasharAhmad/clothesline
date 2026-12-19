@@ -38,6 +38,11 @@ export class BoardView {
       this.items.set(info.id, new ItemView(scene, info, art));
   }
 
+  /** Level preview only: show face-down items' real colours (PLAN 5.7). */
+  set revealFaceDown(on: boolean) {
+    for (const view of this.items.values()) view.revealFaceDown = on;
+  }
+
   get model(): BoardModel {
     return this.current;
   }

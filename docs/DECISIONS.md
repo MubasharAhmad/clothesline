@@ -141,3 +141,9 @@ Choice: Candidates are built from a preset (ranges for colours, lines per colour
 Why: the greedy loss rate and the smallest basket peak are cheap, repeatable and separate the presets clearly; windows make "harder preset, harder level" hold for every level, not only on average.
 Revisit if: real win rates (FEATURES 24) disagree with the bot numbers; then fit the windows to real data.
 
+## D22: The level preview is a second page of the same Vite build and boots the real game
+Date: 2026-12-19 · Status: decided (step 5.7)
+Choice: `tools/preview/index.html` is a second Vite input, so it is built and served with the game (`dist/tools/preview/`) and browser tests open it from the production build like every other test. The game's start-up moved from `src/main.ts` into `src/game/bootGame.ts`, which both pages call (the preview passes `assetBase: '../../'` because it is two folders down). `LevelScene` takes an optional level object (a file picked in the preview), a list of taps to replay before the first frame (step back) and a reveal switch (face-down items drawn in their real colour, washed towards grey); it exposes `tapItem(id)`, which goes through the same path as a finger tap, for auto-solve. The debug panel is plain HTML beside the canvas.
+Why: the preview must show a level exactly as players see it, so it runs the real scene rather than a copy; plain HTML controls are quicker to build and test than a Phaser UI for a tool.
+Revisit if: Phase 19's web release must not ship tool pages; then build the preview only in a separate tools build.
+

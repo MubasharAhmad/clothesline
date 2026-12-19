@@ -29,6 +29,11 @@ export function playOrderIds(): string[] {
   return playOrder.map((level) => level.id);
 }
 
+/** Ids of every bundled level: play order first, then test levels. */
+export function levelIds(): string[] {
+  return [...all.keys()];
+}
+
 /** A bundled level by id. */
 export function getLevel(id: string): LevelData | undefined {
   return all.get(id);

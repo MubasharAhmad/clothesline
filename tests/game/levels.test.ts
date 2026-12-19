@@ -1,4 +1,11 @@
-import { firstLevelId, getLevel, levelNumber, nextLevelId, playOrderIds } from '@game/levels';
+import {
+  firstLevelId,
+  getLevel,
+  levelIds,
+  levelNumber,
+  nextLevelId,
+  playOrderIds,
+} from '@game/levels';
 import { loadConfig } from '@config/index';
 import { boardRectToCss, computeLayout } from '@layout/index';
 import { boardGeometry } from '@game/model/placement';
@@ -9,6 +16,13 @@ describe('bundled levels', () => {
     expect(getLevel('test-basic')?.id).toBe('test-basic');
     expect(getLevel('nope')).toBeUndefined();
     expect(levelNumber('test-basic')).toBe(0);
+  });
+
+  it('lists every bundled level, play order first', () => {
+    const ids = levelIds();
+    expect(ids.slice(0, playOrderIds().length)).toEqual(playOrderIds());
+    expect(ids).toContain('test-basic');
+    for (const id of ids) expect(getLevel(id)?.id).toBe(id);
   });
 
   it('plays the dev levels in order and starts again after the last', () => {

@@ -12,6 +12,8 @@ import type { ItemInfo } from '../model/boardModel';
 
 /** How strongly the pattern shows (FEATURES 20: a subtle overlay by default). */
 const patternAlpha = 0.45;
+/** How far a revealed face-down item is washed towards grey in the level preview. */
+const revealWash = 0.4;
 
 export interface ItemLook {
   faceDown: boolean;
@@ -35,6 +37,7 @@ export class ItemView {
   private patternTint = 0xffffff;
   private glow = 0;
   private glowColour = 0xffffff;
+  private reveal = false;
 
   constructor(scene: Scene, info: ItemInfo, art: ArtConfig) {
     this.info = info;
@@ -47,6 +50,16 @@ export class ItemView {
       frame === undefined
         ? undefined
         : scene.add.image(0, 0, placeholderAtlas, frame).setAlpha(patternAlpha);
+    this.applyLook();
+  }
+
+  /**
+   * Level preview only (PLAN 5.7): draw a face-down item's real shape and colour, washed
+   * towards the face-down grey so it still reads as hidden from the player.
+   */
+  set revealFaceDown(on: boolean) {
+    if (on === this.reveal) return;
+    this.reveal = on;
     this.applyLook();
   }
 
@@ -93,7 +106,7 @@ export class ItemView {
 
   setVisible(visible: boolean): void {
     this.shape.setVisible(visible);
-    this.pattern?.setVisible(visible && !this.look.faceDown);
+    this.pattern?.setVisible(visible && !(this.look.faceDown && !this.reveal));
   }
 
   setAlpha(alpha: number): void {
@@ -156,16 +169,20 @@ export class ItemView {
   private applyLook(): void {
     const look = colourLook(this.art, this.info.colour);
     const factor = this.look.covered ? this.art.coveredShade : 1;
-    if (this.look.faceDown) {
+    const hidden = this.look.faceDown && !this.reveal;
+    if (hidden) {
       this.shape.setFrame(partFrames.crumpled);
       this.shapeTint = shade(hex(this.art.faceDownTint), factor);
     } else {
       this.shape.setFrame(itemFrame(this.info.kind));
-      this.shapeTint = shade(look.fill, factor);
+      const fill = this.look.faceDown
+        ? mix(look.fill, hex(this.art.faceDownTint), revealWash)
+        : look.fill;
+      this.shapeTint = shade(fill, factor);
     }
     this.patternTint = shade(look.patternTint, factor);
     this.setGlow(this.glow, this.glowColour);
-    this.pattern?.setVisible(this.shape.visible && !this.look.faceDown);
+    this.pattern?.setVisible(this.shape.visible && !hidden);
     // setFrame resets the display size to the frame's size.
     if (this.placed.w > 0) this.place(this.placed);
   }
