@@ -5,6 +5,7 @@ import { CheckError } from '../check';
 import type { GameState, Item, LevelData, Line } from '../types';
 import { faceDownPiece } from './faceDown';
 import { washTub } from './washTub';
+import { birdPiece } from './bird';
 import type { LevelPiece, PieceContext } from './types';
 
 export * from './types';
@@ -17,9 +18,10 @@ export { bagOf, bagSize, hiddenInBag, laundryBag } from './laundryBag';
 export { isMuddy, muddyItem } from './muddy';
 export { washTub } from './washTub';
 export { secondColour, twoTone } from './twoTone';
+export { birdPiece } from './bird';
 
 /** Every level piece, in the order their hooks run. Phase 6 adds pieces here. */
-export const levelPieces: readonly LevelPiece[] = [faceDownPiece, washTub];
+export const levelPieces: readonly LevelPiece[] = [faceDownPiece, washTub, birdPiece];
 
 /**
  * Pieces a level can introduce with its `intro` field (FEATURES 5.2: a short animated
@@ -33,6 +35,7 @@ export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>
   laundryBag: (level) => level.items.some((item) => item.special?.piece === 'laundryBag'),
   muddy: (level) => level.items.some((item) => item.special?.piece === 'muddy'),
   twoTone: (level) => level.items.some((item) => item.special?.piece === 'twoTone'),
+  bird: (level) => level.lines.some((line) => line.bird === true),
 };
 
 /** Names a level's `intro` field may use. */

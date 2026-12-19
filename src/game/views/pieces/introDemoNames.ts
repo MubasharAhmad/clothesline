@@ -7,6 +7,7 @@ export const introDemoNames = [
   'laundryBag',
   'muddy',
   'twoTone',
+  'bird',
 ] as const;
 
 export type IntroDemoName = (typeof introDemoNames)[number];

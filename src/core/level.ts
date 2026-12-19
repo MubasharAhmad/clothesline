@@ -32,6 +32,7 @@ const specialShape = { piece: str(1), params: opt(record(scalar)) };
 export const lineShape = {
   colour: oneOf(colours),
   pegs: num({ min: 1, max: 8, integer: true }),
+  bird: opt(bool),
 };
 
 export const itemShape = {
@@ -227,7 +228,11 @@ export function loadLevel(json: unknown): LevelData {
       board: raw.board,
       activeLines: raw.activeLines,
       basketSlots: raw.basketSlots,
-      lines: raw.lines,
+      lines: raw.lines.map((line) =>
+        line.bird === true
+          ? { colour: line.colour, pegs: line.pegs, bird: true }
+          : { colour: line.colour, pegs: line.pegs },
+      ),
       items: raw.items.map(toItem),
       faceDownColours: raw.faceDownColours ?? 'fixed',
     };

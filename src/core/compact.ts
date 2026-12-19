@@ -22,6 +22,8 @@ export interface CompactLevel {
   /** Colour index and pegs per line, in queue order (line ids are "line-<index>"). */
   lineColour: number[];
   linePegs: number[];
+  /** 1 for a line with a bird on it (as it was when the compact game was built). */
+  lineBird: Uint8Array;
   /** Line slots on screen. */
   slots: number;
   /** 1 for an item that had mud on it when the compact game was built (FEATURES 5.2). */
@@ -47,6 +49,8 @@ export interface CompactState {
   slotLine: Int16Array;
   /** Pegs used on the line in each slot. */
   slotUsed: Int16Array;
+  /** 1 while a bird sits on the line in a slot (it blocks one peg). */
+  slotBird: Uint8Array;
   /** Index of the next queued line (equal to the line count when the queue is empty). */
   nextLine: number;
   /** Items in the basket, oldest first. */
@@ -105,6 +109,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     colours,
     lineColour: [],
     linePegs: [],
+    lineBird: new Uint8Array(lines.length),
     slots: state.lines.active.length,
     muddy: Uint8Array.from(items, (item) => (isMuddy(item) ? 1 : 0)),
     washMoves: state.rules.washMoves,
@@ -113,6 +118,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
     level.lineColour.push(colourIndex(line.colour));
     level.linePegs.push(line.pegs);
+    level.lineBird[i] = line.bird === true ? 1 : 0;
   });
   // Cover links among items still on the pile; items that left can't cover anything again.
   const coveredBy = new Int16Array(items.length);
@@ -133,8 +139,10 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
   });
   const slotLine = new Int16Array(level.slots);
   const slotUsed = new Int16Array(level.slots);
+  const slotBird = new Uint8Array(level.slots);
   state.lines.active.forEach((line, slot) => {
     slotLine[slot] = line === null ? -1 : lineIndex(line);
+    slotBird[slot] = line?.bird === true ? 1 : 0;
     slotUsed[slot] = line === null ? 0 : line.filled.reduce((sum, item) => sum + item.pegs, 0);
   });
   const next = state.lines.queue[0];
@@ -151,6 +159,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       coveredBy,
       slotLine,
       slotUsed,
+      slotBird,
       nextLine: next === undefined ? lines.length : lineIndex(next),
       basket: state.basket.items.map((item) => index.get(item.id) ?? -1),
       basketSlots: state.basket.slots,
@@ -171,6 +180,7 @@ export function copyCompact(s: CompactState): CompactState {
     coveredBy: s.coveredBy.slice(),
     slotLine: s.slotLine.slice(),
     slotUsed: s.slotUsed.slice(),
+    slotBird: s.slotBird.slice(),
     nextLine: s.nextLine,
     basket: s.basket.slice(),
     basketSlots: s.basketSlots,
@@ -217,7 +227,7 @@ export function compactLineFor(level: CompactLevel, s: CompactState, item: numbe
   for (let slot = 0; slot < level.slots; slot++) {
     const line = s.slotLine[slot] ?? -1;
     if (line === -1 || !takes(level, line, item)) continue;
-    const free = (level.linePegs[line] ?? 0) - (s.slotUsed[slot] ?? 0);
+    const free = (level.linePegs[line] ?? 0) - (s.slotUsed[slot] ?? 0) - (s.slotBird[slot] ?? 0);
     if (free >= (level.pegs[item] ?? 1) && free < bestFree) {
       best = slot;
       bestFree = free;
@@ -231,28 +241,52 @@ function slotFull(level: CompactLevel, s: CompactState, slot: number): boolean {
   return line !== -1 && (s.slotUsed[slot] ?? 0) >= (level.linePegs[line] ?? 0);
 }
 
-/** Dries the line in a slot while it is full, sliding in queued lines and auto-moving basket items. */
-function settleSlot(level: CompactLevel, s: CompactState, slot: number): void {
-  while (slotFull(level, s, slot)) {
+/** Moves basket items that fit onto the line in a slot (oldest first), as the core does. */
+function autoMove(level: CompactLevel, s: CompactState, slot: number): void {
+  const line = s.slotLine[slot] ?? -1;
+  if (line === -1) return;
+  let used = s.slotUsed[slot] ?? 0;
+  const capacity = (level.linePegs[line] ?? 0) - (s.slotBird[slot] ?? 0);
+  const keep: number[] = [];
+  for (const item of s.basket) {
+    const pegs = level.pegs[item] ?? 1;
+    if (takes(level, line, item) && capacity - used >= pegs && !compactMuddy(level, s, item))
+      used += pegs;
+    else keep.push(item);
+  }
+  s.basket = keep;
+  s.slotUsed[slot] = used;
+}
+
+/**
+ * Dries every full line from a slot on, as the core's settleLines does: a full line dries, birds
+ * on the neighbouring slots fly off (basket items jump onto those lines), then the next queued
+ * line slides in and basket items jump onto it; any slot full again dries in turn.
+ */
+function settleFrom(level: CompactLevel, s: CompactState, start: number): void {
+  const work = [start];
+  for (let slot = work.shift(); slot !== undefined; slot = work.shift()) {
+    if (!slotFull(level, s, slot)) continue;
+    for (const near of [slot - 1, slot + 1]) {
+      if (near < 0 || near >= level.slots || (s.slotLine[near] ?? -1) === -1) continue;
+      if (s.slotBird[near] !== 1) continue;
+      s.slotBird[near] = 0;
+      autoMove(level, s, near);
+      work.push(near);
+    }
     if (s.nextLine >= level.lineColour.length) {
       s.slotLine[slot] = -1;
       s.slotUsed[slot] = 0;
-      return;
+      s.slotBird[slot] = 0;
+      continue;
     }
     const line = s.nextLine;
     s.nextLine += 1;
     s.slotLine[slot] = line;
-    let used = 0;
-    const capacity = level.linePegs[line] ?? 0;
-    const keep: number[] = [];
-    for (const item of s.basket) {
-      const pegs = level.pegs[item] ?? 1;
-      if (takes(level, line, item) && capacity - used >= pegs && !compactMuddy(level, s, item))
-        used += pegs;
-      else keep.push(item);
-    }
-    s.basket = keep;
-    s.slotUsed[slot] = used;
+    s.slotUsed[slot] = 0;
+    s.slotBird[slot] = level.lineBird[line] ?? 0;
+    autoMove(level, s, slot);
+    work.push(slot);
   }
 }
 
@@ -311,7 +345,7 @@ export function compactTap(level: CompactLevel, s: CompactState, item: number): 
     s.tubLeft = level.washMoves;
   } else if (slot !== -1) {
     s.slotUsed[slot] = (s.slotUsed[slot] ?? 0) + (level.pegs[item] ?? 1);
-    settleSlot(level, s, slot);
+    settleFrom(level, s, slot);
   } else {
     s.basket.push(item);
     s.basketPeak = Math.max(s.basketPeak, s.basket.length);
@@ -328,7 +362,10 @@ export function compactTap(level: CompactLevel, s: CompactState, item: number): 
 export function compactKey(level: CompactLevel, s: CompactState): string {
   let key = String.fromCharCode(...s.removed, s.nextLine, s.basketSlots);
   for (let slot = 0; slot < level.slots; slot++) {
-    key += String.fromCharCode((s.slotLine[slot] ?? -1) + 1, s.slotUsed[slot] ?? 0);
+    key += String.fromCharCode(
+      (s.slotLine[slot] ?? -1) + 1,
+      (s.slotUsed[slot] ?? 0) * 2 + (s.slotBird[slot] ?? 0),
+    );
   }
   for (const item of s.basket) {
     const mud = compactMuddy(level, s, item) ? 1 : 0;

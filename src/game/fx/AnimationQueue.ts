@@ -352,6 +352,22 @@ export class AnimationQueue {
         this.clean(event.itemId);
         this.redrawTub();
         return this.ms(this.options.art.pieces.washMs);
+      case 'birdFlew': {
+        const line = this.model.lines[event.slot];
+        const geom = board.geom;
+        applyEvent(this.model, event, catalog);
+        if (geom !== undefined && line !== null && line !== undefined) {
+          const piece = board.lines.flyAway(
+            geom,
+            event.slot,
+            line.pegs,
+            this.ms(this.options.art.pieces.birdFlyMs),
+            this.options.motion,
+          );
+          if (piece !== undefined) this.track(piece.tween, piece.finish);
+        }
+        return this.ms(this.anim.staggerMs);
+      }
       case 'moveUndone':
       case 'continued':
         board.setModel(modelFromState(entry.after));

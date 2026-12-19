@@ -16,6 +16,8 @@ export interface RandomLevelOptions {
   muddyShare?: number;
   /** Share of 1-peg items that are two-tone shirts, with a random second colour (Phase 6). */
   twoToneShare?: number;
+  /** Share of lines that start with a bird on them (Phase 6). */
+  birdShare?: number;
 }
 
 /** A valid level built from a seed. */
@@ -73,6 +75,13 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
         : {}),
     };
   });
+  const birdShare = options.birdShare;
+  const withBirds =
+    birdShare === undefined
+      ? lines
+      : lines.map((line) =>
+          line.pegs >= 2 && rng.next() < birdShare ? { ...line, bird: true } : line,
+        );
   return loadLevel({
     version: 1,
     id: `random-${String(seed)}`,
@@ -81,7 +90,7 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     board: { width: 1000, height: 1000 },
     activeLines: Math.min(options.activeLines, lines.length),
     basketSlots: options.basketSlots ?? 5,
-    lines,
+    lines: withBirds,
     items,
   });
 }

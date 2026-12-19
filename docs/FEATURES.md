@@ -171,7 +171,7 @@ A new special piece arrives every 10 to 20 levels so the game keeps changing. Ea
 | **Laundry bag** | Level 35 | A closed bag on the pile holding 3 to 5 stacked items. Tap it to take out the top item, which peeks out of the bag so its colour shows. The rest stay hidden until taken. [Launch] |
 | **Muddy item** | Level 50 | Must be washed first. Tapping it sends it to the wash tub (1 slot beside the basket). It becomes clean after the player makes 3 other moves, then it can be tapped again. If the tub is busy, it goes to the basket. A muddy item in the basket never jumps onto a line; when the tub empties, the oldest muddy item in the basket moves into it. [Launch] |
 | **Two-tone shirt** | Level 65 | Striped in two colours. It can go on either colour's line. [Launch] |
-| **Bird on the line** | Level 80 | A bird sits on one peg so that peg can't be used. It flies away when a neighbouring line dries. [Launch] |
+| **Bird on the line** | Level 80 | A bird sits on one peg (the last) so that peg can't be used and the line can't dry. It flies away when a line in the next slot on screen dries; then waiting basket items can jump onto the freed peg. [Launch] |
 | **Sleeping cat** | Level 95 | A cat naps on part of the pile; items under it can't be tapped. It wakes and leaves after 2 lines dry. [Launch] |
 | **Knotted items** | Level 110 | Two items of different colours tied by a knot. Tapping one moves both; each goes to its own line or to the basket. [Launch] |
 | **Clothes rack** | Level 130 | A side rack holding items in a column; only the bottom item can be taken. [Launch] |

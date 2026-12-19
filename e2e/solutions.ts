@@ -13,6 +13,7 @@ export const solutions: Readonly<Record<string, readonly string[]>> = {
   'test-queue': ['b3', 'r3', 'g3', 'r4', 'r5', 'r6', 'g1', 'r1', 'r2', 'g2', 'b1', 'b2'],
   // Piece levels (Phase 6), from the solver.
   'piece-face-down': ['y3', 'b3', 'r3', 'r1', 'r2', 'g3', 'b1', 'y1', 'g1', 'b2', 'g2', 'y2'],
+  'piece-bird': ['t4', 'p3', 'p4', 'g4', 'g1', 't1', 't2', 'p1', 'g2', 'p2', 'g3', 't3'],
   'piece-big-towel': ['t4', 'y4', 'y1', 'p3', 't2', 'p1', 'p4', 't1', 'y2', 't3', 'p2', 'y3'],
   'piece-laundry-bag': [
     'g6',
@@ -34,6 +35,31 @@ export const solutions: Readonly<Record<string, readonly string[]>> = {
     'g3',
   ],
   // p4, w3 and o2 are muddy: each is tapped once into the wash tub and once out of it.
+  // Every Phase 6 piece in one generated level (i7 is muddy: into the tub, then out).
+  'piece-mixed': [
+    'i21',
+    'i16',
+    'i14',
+    'i20',
+    'i13',
+    'i15',
+    'i1',
+    'i7',
+    'i19',
+    'i18',
+    'i17',
+    'i8',
+    'i9',
+    'i10',
+    'i2',
+    'i12',
+    'i11',
+    'i4',
+    'i5',
+    'i3',
+    'i6',
+    'i7',
+  ],
   'piece-muddy': [
     'p4',
     'o4',

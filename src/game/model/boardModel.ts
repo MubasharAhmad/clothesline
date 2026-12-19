@@ -44,6 +44,8 @@ export interface LineModel {
   id: string;
   colour: Colour;
   pegs: number;
+  /** A bird sits on the last peg (FEATURES 5.2). */
+  bird: boolean;
   /** Item ids on the line, oldest first. */
   items: string[];
 }
@@ -69,7 +71,7 @@ export interface BoardModel {
 }
 
 /** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
-export type LineCatalog = ReadonlyMap<string, { colour: Colour; pegs: number }>;
+export type LineCatalog = ReadonlyMap<string, { colour: Colour; pegs: number; bird: boolean }>;
 
 function info(item: Item): ItemInfo {
   const { id, kind, colour, pegs, layer, x, y, w, h } = item;
@@ -78,7 +80,13 @@ function info(item: Item): ItemInfo {
 }
 
 function lineModel(line: Line): LineModel {
-  return { id: line.id, colour: line.colour, pegs: line.pegs, items: line.filled.map((i) => i.id) };
+  return {
+    id: line.id,
+    colour: line.colour,
+    pegs: line.pegs,
+    bird: line.bird === true,
+    items: line.filled.map((i) => i.id),
+  };
 }
 
 /** Every line in a state (on screen, queued and dried), by id. */
@@ -88,7 +96,12 @@ export function lineCatalog(state: GameState): LineCatalog {
     ...state.lines.queue,
     ...state.lines.dried,
   ];
-  return new Map(all.map((line) => [line.id, { colour: line.colour, pegs: line.pegs }]));
+  return new Map(
+    all.map((line) => [
+      line.id,
+      { colour: line.colour, pegs: line.pegs, bird: line.bird === true },
+    ]),
+  );
 }
 
 /** True when the basket has exactly one free slot (FEATURES 4.5). */
@@ -192,6 +205,7 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
           id: event.lineId,
           colour: line.colour,
           pegs: line.pegs,
+          bird: line.bird,
           items: [],
         };
       }
@@ -222,6 +236,11 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
     case 'itemCleaned':
       model.muddy.delete(event.itemId);
       break;
+    case 'birdFlew': {
+      const line = model.lines[event.slot];
+      if (line !== null && line !== undefined) line.bird = false;
+      break;
+    }
     case 'itemBlocked':
     case 'basketWarning':
     case 'moveUndone':

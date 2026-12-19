@@ -10,6 +10,7 @@ import {
   num,
   obj,
   oneOf,
+  opt,
   record,
   scalar,
   str,
@@ -61,6 +62,7 @@ const lineCheck = obj({
   colour: oneOf(colours),
   pegs: num({ min: 1, integer: true }),
   filled: list(itemCheck),
+  bird: opt(bool),
 });
 
 const stateCheck: Check<GameState> = obj({

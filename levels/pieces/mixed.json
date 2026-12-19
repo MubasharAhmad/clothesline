@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "id": "piece-mixed",
+  "difficulty": "normal",
+  "colours": ["pink", "blue", "white", "green"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "green",
+      "pegs": 3
+    },
+    {
+      "colour": "pink",
+      "pegs": 3
+    },
+    {
+      "colour": "white",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "white",
+      "pegs": 3,
+      "bird": true
+    },
+    {
+      "colour": "green",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "pink",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "i1",
+      "kind": "scarf",
+      "colour": "white",
+      "x": 523,
+      "y": 760,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "i2",
+      "kind": "trousers",
+      "colour": "white",
+      "x": 16,
+      "y": 513,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "i3",
+      "kind": "shirt",
+      "colour": "blue",
+      "x": 780,
+      "y": 12,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "twoTone",
+        "params": {
+          "second": "pink"
+        }
+      }
+    },
+    {
+      "id": "i4",
+      "kind": "scarf",
+      "colour": "green",
+      "x": 525,
+      "y": 268,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "i5",
+      "kind": "pillowcase",
+      "colour": "pink",
+      "x": 21,
+      "y": 8,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "i6",
+      "kind": "shirt",
+      "colour": "green",
+      "x": 769,
+      "y": 273,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "twoTone",
+        "params": {
+          "second": "pink"
+        }
+      }
+    },
+    {
+      "id": "i7",
+      "kind": "apron",
+      "colour": "blue",
+      "x": 772,
+      "y": 529,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "muddy",
+        "params": {}
+      }
+    },
+    {
+      "id": "i8",
+      "kind": "cap",
+      "colour": "white",
+      "x": 133,
+      "y": 158,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "i9",
+      "kind": "sock",
+      "colour": "white",
+      "x": 391,
+      "y": 134,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "pegs": 2,
+      "special": {
+        "piece": "sockPair",
+        "params": {}
+      }
+    },
+    {
+      "id": "i10",
+      "kind": "cap",
+      "colour": "green",
+      "x": 154,
+      "y": 649,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "faceDown": true
+    },
+    {
+      "id": "i11",
+      "kind": "hoodie",
+      "colour": "blue",
+      "x": 381,
+      "y": 383,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "i12",
+      "kind": "scarf",
+      "colour": "pink",
+      "x": 637,
+      "y": 160,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "faceDown": true
+    },
+    {
+      "id": "i13",
+      "kind": "apron",
+      "colour": "white",
+      "x": 763,
+      "y": 279,
+      "w": 210,
+      "h": 210,
+      "layer": 2
+    },
+    {
+      "id": "i14",
+      "kind": "skirt",
+      "colour": "blue",
+      "x": 515,
+      "y": 272,
+      "w": 210,
+      "h": 210,
+      "layer": 2
+    },
+    {
+      "id": "i15",
+      "kind": "apron",
+      "colour": "blue",
+      "x": 511,
+      "y": 9,
+      "w": 210,
+      "h": 210,
+      "layer": 2
+    },
+    {
+      "id": "i16",
+      "kind": "towel",
+      "colour": "pink",
+      "x": 526,
+      "y": 523,
+      "w": 210,
+      "h": 210,
+      "layer": 2,
+      "pegs": 2,
+      "special": {
+        "piece": "bigTowel",
+        "params": {}
+      }
+    },
+    {
+      "id": "i17",
+      "kind": "sock",
+      "colour": "green",
+      "x": 264,
+      "y": 266,
+      "w": 210,
+      "h": 210,
+      "layer": 2,
+      "pegs": 2,
+      "special": {
+        "piece": "sockPair",
+        "params": {}
+      }
+    },
+    {
+      "id": "i18",
+      "kind": "apron",
+      "colour": "blue",
+      "x": 145,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 3,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag1"
+        }
+      }
+    },
+    {
+      "id": "i19",
+      "kind": "apron",
+      "colour": "pink",
+      "x": 145,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 4,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag1"
+        }
+      }
+    },
+    {
+      "id": "i20",
+      "kind": "dress",
+      "colour": "green",
+      "x": 145,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 5,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag1"
+        }
+      }
+    },
+    {
+      "id": "i21",
+      "kind": "hoodie",
+      "colour": "pink",
+      "x": 145,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 6,
+      "special": {
+        "piece": "laundryBag",
+        "params": {
+          "bag": "bag1"
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 1,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0.31,
+      "greedyLossRate": 0.095
+    }
+  }
+}

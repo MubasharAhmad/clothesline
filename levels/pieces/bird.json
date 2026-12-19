@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "id": "piece-bird",
+  "difficulty": "normal",
+  "colours": ["green", "teal", "pink"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "green",
+      "pegs": 2
+    },
+    {
+      "colour": "teal",
+      "pegs": 3,
+      "bird": true
+    },
+    {
+      "colour": "pink",
+      "pegs": 2
+    },
+    {
+      "colour": "green",
+      "pegs": 2
+    },
+    {
+      "colour": "pink",
+      "pegs": 2
+    },
+    {
+      "colour": "teal",
+      "pegs": 1
+    }
+  ],
+  "items": [
+    {
+      "id": "g1",
+      "kind": "tshirt",
+      "colour": "green",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "t1",
+      "kind": "skirt",
+      "colour": "teal",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p1",
+      "kind": "cap",
+      "colour": "pink",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g2",
+      "kind": "scarf",
+      "colour": "green",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "t2",
+      "kind": "shorts",
+      "colour": "teal",
+      "x": 520,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p2",
+      "kind": "dress",
+      "colour": "pink",
+      "x": 270,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g3",
+      "kind": "hoodie",
+      "colour": "green",
+      "x": 520,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "t3",
+      "kind": "apron",
+      "colour": "teal",
+      "x": 770,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p3",
+      "kind": "shirt",
+      "colour": "pink",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "g4",
+      "kind": "jumper",
+      "colour": "green",
+      "x": 645,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "t4",
+      "kind": "onesie",
+      "colour": "teal",
+      "x": 395,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "p4",
+      "kind": "pillowcase",
+      "colour": "pink",
+      "x": 395,
+      "y": 645,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    }
+  ],
+  "intro": "bird",
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0,
+      "greedyLossRate": 0
+    }
+  }
+}

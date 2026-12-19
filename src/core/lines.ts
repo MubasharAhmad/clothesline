@@ -11,6 +11,7 @@ export function createLines(specs: readonly LineSpec[], activeCount: number): Li
     colour: spec.colour,
     pegs: spec.pegs,
     filled: [],
+    ...(spec.bird === true ? { bird: true } : {}),
   }));
   const active: (Line | null)[] = all.slice(0, activeCount);
   while (active.length < activeCount) active.push(null);

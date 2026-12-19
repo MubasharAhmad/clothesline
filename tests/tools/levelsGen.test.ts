@@ -163,6 +163,7 @@ describe('level generator with special pieces (Phase 6)', () => {
     greedyLoss: [0, 1],
     muddyShare: 0.2,
     twoToneShare: 0.15,
+    birdShare: 0.25,
   };
   const mixedLevels = Array.from({ length: 4 }, (_, i) =>
     generateLevel(`gen-mixed-${String(i + 1)}`, 'mixed', mixed, i + 1, rules),
@@ -176,6 +177,7 @@ describe('level generator with special pieces (Phase 6)', () => {
     }
     expect(pieces).toContain('muddy');
     expect(pieces).toContain('twoTone');
+    expect(mixedLevels.some((g) => g.level.lines.some((line) => line.bird === true))).toBe(true);
   });
 
   it('marks 2-peg socks and towels as sock pairs and big towels', () => {

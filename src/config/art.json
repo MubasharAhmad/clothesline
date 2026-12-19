@@ -126,6 +126,7 @@
     "washMs": 420,
     "birdSize": 0.75,
     "birdFlyMs": 700,
-    "bagColour": "#d9c7a3"
+    "bagColour": "#d9c7a3",
+    "birdColour": "#e07a5f"
   }
 }

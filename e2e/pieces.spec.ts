@@ -65,8 +65,20 @@ test('Phase 6: each piece level shows its intro, then lays out in place', async 
   for (const level of pieceLevels) {
     await openLevel(page, device, level.id, 20);
     const intro = await callHook<IntroShown | null>(page, 'level', 'intro');
-    expect(intro?.piece, `${level.id} intro`).toBe(level.intro);
-    if (intro === null) continue;
+    // The mixed level introduces nothing; every other piece level introduces its piece.
+    expect(intro?.piece ?? null, `${level.id} intro`).toBe(level.intro ?? null);
+    if (intro === null) {
+      await settled(page);
+      expect(await callHook<string[]>(page, 'level', 'misplaced'), level.id).toEqual([]);
+      await layoutClean(page);
+      if (shotProjects.includes(testInfo.project.name)) {
+        await page.screenshot({
+          path: `e2e-screenshots/piece-level-${level.id}-${testInfo.project.name}.png`,
+          scale: 'css',
+        });
+      }
+      continue;
+    }
     expect(intro.demo.objects, `${level.id} demo`).toBeGreaterThan(0);
     const spec = await callHook<{ viewport: Box }>(page, 'level', 'spec');
     expect(inside(spec.viewport, intro.demo.box)).toBe(true);
@@ -110,7 +122,7 @@ test('Phase 6: each piece level can be won by tapping', async ({ page }, testInf
 test('Phase 6: an intro shows once per session', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'standard-phone', 'runs on one size');
   const device = deviceFor(testInfo.project.name);
-  const level = pieceLevels[0];
+  const level = pieceLevels.find((entry) => entry.intro !== undefined);
   if (level === undefined) return;
   await openLevel(page, device, level.id, 20);
   const intro = await callHook<IntroShown | null>(page, 'level', 'intro');

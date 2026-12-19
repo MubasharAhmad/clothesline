@@ -40,7 +40,9 @@ function fromCore(state: GameState): unknown {
   return {
     pile: state.pile.map((item) => item.id).sort(),
     slots: state.lines.active.map((line) =>
-      line === null ? null : [line.id, line.filled.reduce((sum, item) => sum + item.pegs, 0)],
+      line === null
+        ? null
+        : [line.id, line.filled.reduce((sum, item) => sum + item.pegs, 0), line.bird === true],
     ),
     next: state.lines.queue[0]?.id ?? null,
     basket: state.basket.items.map(
@@ -61,7 +63,9 @@ function fromCompact(game: ReturnType<typeof toCompact>): unknown {
   return {
     pile: level.ids.filter((_, i) => ((state.removed[i >> 4] ?? 0) & (1 << (i & 15))) === 0).sort(),
     slots: [...state.slotLine].map((line, slot) =>
-      line === -1 ? null : [`line-${String(line)}`, state.slotUsed[slot]],
+      line === -1
+        ? null
+        : [`line-${String(line)}`, state.slotUsed[slot], state.slotBird[slot] === 1],
     ),
     next: state.nextLine < level.lineColour.length ? `line-${String(state.nextLine)}` : null,
     basket: state.basket.map(
@@ -123,6 +127,22 @@ const twoToneLevels = [21, 22, 23, 24, 25, 26].map((seed) =>
   }),
 );
 
+const birdLevels = [31, 32, 33, 34, 35, 36].map((seed) =>
+  randomLevel(seed, {
+    colours: 2 + (seed % 3),
+    linesPerColour: 1 + (seed % 2),
+    pegs: 3,
+    layers: 2 + (seed % 2),
+    activeLines: 2 + (seed % 3),
+    twoPegShare: 0.3,
+    faceDownShare: 0.2,
+    basketSlots: 4 + (seed % 2),
+    muddyShare: 0.1,
+    twoToneShare: 0.1,
+    birdShare: 0.4,
+  }),
+);
+
 describe('compact rules', () => {
   it('play exactly like the core in random games on every level file', () => {
     for (const level of fileLevels) {
@@ -145,6 +165,13 @@ describe('compact rules', () => {
   it('play exactly like the core on random levels with two-tone shirts', () => {
     for (const level of twoToneLevels) {
       expect(level.items.some((item) => item.special?.piece === 'twoTone')).toBe(true);
+      for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
+    }
+  });
+
+  it('play exactly like the core on random levels with birds on lines (and every piece mixed)', () => {
+    for (const level of birdLevels) {
+      expect(level.lines.some((line) => line.bird === true)).toBe(true);
       for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
     }
   });

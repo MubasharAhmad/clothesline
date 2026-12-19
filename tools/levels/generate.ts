@@ -50,6 +50,8 @@ export interface DifficultyPreset {
   muddyShare?: number | undefined;
   /** Share of 1-peg pile items that are two-tone shirts (FEATURES 5.2), optional. */
   twoToneShare?: number | undefined;
+  /** Share of lines (2 pegs or more) that start with a bird on them (FEATURES 5.2), optional. */
+  birdShare?: number | undefined;
 }
 
 export interface GeneratedLevel {
@@ -153,6 +155,7 @@ const checkPresets = record(
     bags: opt(range(0, 3)),
     muddyShare: opt(share),
     twoToneShare: opt(share),
+    birdShare: opt(share),
   }),
 );
 
@@ -288,6 +291,13 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
           }),
     };
   });
+  const birdShare = preset.birdShare;
+  const withBirds =
+    birdShare === undefined
+      ? lines
+      : lines.map((line) =>
+          line.pegs >= 2 && rng.next() < birdShare ? { ...line, bird: true } : line,
+        );
   const bagItems = bagged.map((entry, i) => ({
     id: `i${String(items.length + i + 1)}`,
     kind: rng.pick(onePegKinds),
@@ -305,7 +315,7 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
     board,
     activeLines,
     basketSlots: preset.basketSlots,
-    lines,
+    lines: withBirds,
     items: [...items, ...bagItems],
   });
 }

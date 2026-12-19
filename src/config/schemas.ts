@@ -218,6 +218,7 @@ export const artSchema = obj({
     stripeAlpha: share,
     washMs: ms,
     /** A bird's size against the peg gap, and its flight away. */
+    birdColour: hexColour,
     birdSize: share,
     birdFlyMs: ms,
   }),

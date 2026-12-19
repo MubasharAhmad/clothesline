@@ -221,6 +221,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 8
+        },
+        "bird": {
+          "type": "boolean",
+          "description": "A bird starts on this line's last peg: that peg can't be used until a line in a neighbouring slot dries (FEATURES 5.2). The line needs at least 2 pegs."
         }
       }
     },

@@ -7,6 +7,8 @@ import { colourLook, hex } from '../assets/palette';
 import type { BoardModel } from '../model/boardModel';
 import { type BoardGeometry, lineSlot } from '../model/placement';
 import { depth } from './depths';
+import type { FxPiece } from '../fx/lineFx';
+import type { Motion } from '../fx/motion';
 
 // The washing lines (PLAN step 3.4, FEATURES 4.2): a rope in the line's colour
 // between two poles, its pegs, a colour tag with the pattern icon on the left
@@ -36,6 +38,8 @@ interface SlotParts {
   tag: GameObjects.Image;
   icon: GameObjects.Image;
   pegs: GameObjects.Image[];
+  /** The bird on the last peg (FEATURES 5.2), shown while the line has one. */
+  bird: GameObjects.Image;
 }
 
 interface PreviewTag {
@@ -125,6 +129,65 @@ export class LinesView {
         .setDisplaySize(pegW, pegW * 2);
     });
     for (const extra of parts.pegs.slice(g.pegs.length)) extra.setVisible(false);
+    const birdRect = this.birdRect(geom, slot, line.pegs);
+    parts.bird.setVisible(line.bird && birdRect !== undefined);
+    if (birdRect !== undefined) {
+      parts.bird
+        .setPosition(birdRect.x + birdRect.w / 2, birdRect.y + birdRect.h / 2)
+        .setDisplaySize(birdRect.w, birdRect.h)
+        .setAlpha(1);
+    }
+  }
+
+  /** Where a bird sits on a line's last peg: just above the rope. */
+  birdRect(geom: BoardGeometry, slot: number, pegs: number): Rect | undefined {
+    const g = lineSlot(geom, slot, pegs);
+    const last = g.pegs.at(-1);
+    if (last === undefined) return undefined;
+    const size = Math.max(8, g.pegSpacing * this.art.pieces.birdSize);
+    const top = Math.max(g.row.y, g.ropeY - size * 0.9);
+    return rect(last - size / 2, top, size, size);
+  }
+
+  /**
+   * The bird on a slot's line flies off up and away (a fade under reduced motion). The slot's
+   * resting bird hides at once; a copy plays the flight and is removed at the end.
+   */
+  flyAway(
+    geom: BoardGeometry,
+    slot: number,
+    pegs: number,
+    duration: number,
+    motion: Motion,
+  ): FxPiece | undefined {
+    const parts = this.slots[slot];
+    const from = this.birdRect(geom, slot, pegs);
+    if (parts === undefined || from === undefined) return undefined;
+    parts.bird.setVisible(false);
+    const flyer = this.scene.add
+      .image(from.x + from.w / 2, from.y + from.h / 2, placeholderAtlas, partFrames.bird)
+      .setDisplaySize(from.w, from.h)
+      .setTint(hex(this.art.pieces.birdColour))
+      .setDepth(depth.effects);
+    const tween = motion.pick(
+      'bird.fly',
+      () =>
+        this.scene.tweens.add({
+          targets: flyer,
+          x: from.x - this.region.w * 0.4,
+          y: this.region.y - from.h,
+          angle: -20,
+          duration,
+          ease: 'Quad.easeIn',
+        }),
+      () => this.scene.tweens.add({ targets: flyer, alpha: 0, duration }),
+    );
+    return {
+      tween,
+      finish: () => {
+        flyer.destroy();
+      },
+    };
   }
 
   /** Moves a slot sideways (0 = at rest), for the dry and arrive slides. */
@@ -180,7 +243,7 @@ export class LinesView {
     };
     this.slots.forEach((parts, slot) => {
       if (!parts.back.visible) return;
-      for (const part of [...parts.poles, parts.tag, ...parts.pegs])
+      for (const part of [...parts.poles, parts.tag, ...parts.pegs, parts.bird])
         add(`line ${String(slot)}`, part);
     });
     for (const entry of this.preview) add('preview', entry.tag);
@@ -226,6 +289,12 @@ export class LinesView {
       .container(0, 0)
       .setDepth(depth.pegs)
       .setName(`pegs:${String(slot)}`);
-    return { back, front, rope, poles, tag, icon, pegs: [] };
+    const bird = scene.add
+      .image(0, 0, placeholderAtlas, partFrames.bird)
+      .setTint(hex(this.art.pieces.birdColour))
+      .setVisible(false)
+      .setName(`bird:${String(slot)}`);
+    front.add(bird);
+    return { back, front, rope, poles, tag, icon, pegs: [], bird };
   }
 }

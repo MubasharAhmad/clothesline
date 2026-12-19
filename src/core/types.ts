@@ -95,12 +95,16 @@ export interface Line {
   pegs: number;
   /** Items hung on this line, oldest first. */
   filled: Item[];
+  /** A bird sits on its last peg until a neighbouring line dries (FEATURES 5.2). */
+  bird?: boolean | undefined;
 }
 
 /** A line as a level file describes it, before the game gives it an id. */
 export interface LineSpec {
   colour: Colour;
   pegs: number;
+  /** A bird starts on this line (FEATURES 5.2). */
+  bird?: boolean | undefined;
 }
 
 /**

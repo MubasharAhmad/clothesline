@@ -23,5 +23,7 @@
   "intro.muddy.title": "Muddy clothes",
   "intro.muddy.text": "Muddy clothes go to the wash tub first. After {moves} more moves they are clean: tap the tub to hang them.",
   "intro.twoTone.title": "Two-tone shirts",
-  "intro.twoTone.text": "A striped shirt in two colours can hang on either colour's line."
+  "intro.twoTone.text": "A striped shirt in two colours can hang on either colour's line.",
+  "intro.bird.title": "Birds on the line",
+  "intro.bird.text": "A bird sits on one peg so you can't use it. It flies away when a line next to it dries."
 }

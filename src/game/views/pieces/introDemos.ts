@@ -391,6 +391,63 @@ function twoToneDemo(ctx: DemoContext): IntroDemo {
   return { objects: [...left.objects, ...right.objects, shirt], tweens: [step] };
 }
 
+/** Two lines: the top one fills and dries, and the bird on the bottom line flies off its peg. */
+function birdDemo(ctx: DemoContext): IntroDemo {
+  const rowH = ctx.box.h / 2;
+  const upper = demoLine(ctx, { ...ctx.box, h: rowH }, 'orange', 2);
+  const lower = demoLine(ctx, { ...ctx.box, y: ctx.box.y + rowH, h: rowH }, 'purple', 3);
+  const size = Math.min(upper.pegGap * 0.8, rowH * 0.6);
+  const hung = upper.pegX.map((x, i) =>
+    demoItem(ctx, i === 0 ? 'tshirt' : 'shorts', 'orange', {
+      x: x - size / 2,
+      y: upper.ropeY,
+      w: size,
+      h: size,
+    }),
+  );
+  const last = lower.pegX.at(-1) ?? ctx.box.x;
+  const birdSize = Math.max(8, lower.pegGap * ctx.art.pieces.birdSize);
+  const bird = demoPart(
+    ctx,
+    partFrames.bird,
+    { x: last - birdSize / 2, y: lower.ropeY - birdSize * 0.9, w: birdSize, h: birdSize },
+    hex(ctx.art.pieces.birdColour),
+  );
+  const home = { x: bird.x, y: bird.y };
+  const step = ctx.motion.pick<Tweens.BaseTween>(
+    'intro.bird',
+    () =>
+      ctx.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: demoLoopMs * 1.25,
+        repeat: -1,
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 0;
+          // The upper line's clothes rise and fade (it dries), then the bird flies off.
+          const dry = Math.min(1, Math.max(0, (t - 0.3) / 0.25));
+          for (const item of hung) item.setAlpha(1 - dry).setY(upper.ropeY + size / 2 - dry * size);
+          const fly = Math.min(1, Math.max(0, (t - 0.55) / 0.3));
+          bird.setPosition(home.x + fly * ctx.box.w * 0.3, home.y - fly * ctx.box.h * 0.6);
+          bird.setAlpha(1 - fly * 0.8);
+        },
+      }),
+    () =>
+      ctx.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: demoLoopMs * 1.25,
+        repeat: -1,
+        onUpdate: (tween) => {
+          const t = tween.getValue() ?? 0;
+          for (const item of hung) item.setAlpha(t < 0.4 ? 1 : 0);
+          bird.setAlpha(t < 0.6 ? 1 : 0);
+        },
+      }),
+  );
+  return { objects: [...upper.objects, ...lower.objects, ...hung, bird], tweens: [step] };
+}
+
 const builders: Record<IntroDemoName, DemoBuilder> = {
   faceDown: faceDownDemo,
   sockPair: twoPegDemo('sockPair', 'sock', 'pink', true),
@@ -398,6 +455,7 @@ const builders: Record<IntroDemoName, DemoBuilder> = {
   laundryBag: laundryBagDemo,
   muddy: muddyDemo,
   twoTone: twoToneDemo,
+  bird: birdDemo,
 };
 
 function isDemoName(piece: string): piece is IntroDemoName {

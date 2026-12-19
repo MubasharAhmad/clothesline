@@ -36,7 +36,9 @@ export type GameEvent =
   /** A move went by while an item washed; `movesLeft` is how many more it needs. */
   | { type: 'itemWashing'; itemId: string; movesLeft: number }
   /** The item in the wash tub is clean and can be tapped out of the tub. */
-  | { type: 'itemCleaned'; itemId: string };
+  | { type: 'itemCleaned'; itemId: string }
+  /** A neighbouring line dried, so the bird on this line flew away and freed its peg. */
+  | { type: 'birdFlew'; lineId: string; slot: number };
 
 /** The name of one kind of event. */
 export type GameEventType = GameEvent['type'];
