@@ -114,6 +114,20 @@ export const faceDownModes = ['fixed', 'shuffled'] as const;
 /** One of the face-down modes. */
 export type FaceDownMode = (typeof faceDownModes)[number];
 
+/** The metrics block of a level file; see LevelMetrics in metrics.ts for the fields. */
+export interface LevelMetricsData {
+  version: number;
+  solver: {
+    solvable: boolean;
+    minBasketPeak: number | null;
+    winningPaths: number;
+    winningPathsCapped: boolean;
+  };
+  sims: { runs: number; seed: number; randomLossRate: number; greedyLossRate: number };
+  faceDown?: { assignments: number; unsolvable: number };
+  generator?: { preset: string; seed: number; tags?: string[] };
+}
+
 /** A checked level, as returned by `loadLevel` (FEATURES 7.1). */
 export interface LevelData {
   /** Level file format version. */
@@ -132,6 +146,8 @@ export interface LevelData {
   items: Item[];
   /** "fixed" unless the file says otherwise. */
   faceDownColours: FaceDownMode;
+  /** Solver, bot and generator numbers written by the level tools (metrics.ts). */
+  metrics?: LevelMetricsData;
   theme?: string;
   background?: string;
   soundtrack?: string;

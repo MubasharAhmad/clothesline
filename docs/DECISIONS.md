@@ -135,3 +135,9 @@ Choice: Level files get an optional `faceDownColours`: `fixed` (default, colours
 Why: FEATURES 7.2 allows either fixed colours or proof for every random assignment; both are now supported, and fixed stays the default because it is cheap and predictable.
 Revisit if: designers want shuffles over more face-down items than 200 assignments allow; then sample assignments and record the share that wins.
 
+## D21: How the generator builds levels and judges difficulty
+Date: 2026-12-19 · Status: decided (step 5.5)
+Choice: Candidates are built from a preset (ranges for colours, lines per colour, pegs, active lines and layers; shares for 2-peg items, face-down items, burial and late queue) and a seed. Items are 210 board units square (about 37 CSS px on the smallest screen) on two alternating grids, 4 × 4 on even layers and 3 × 3 between them on odd layers, with small jitter, so each upper item covers up to four below. Burial sorts pieces so colours whose first line comes late lie on top and colours needed early lie deep. A candidate passes when it is solvable, readable, needs at least the preset's basket peak, and the greedy bot's loss rate (200 runs, seed 1) lands inside the preset's window. The stored generator seed rebuilds the exact candidate. Output goes to the git-ignored `generated/` folder for a designer to review (FEATURES 7.2 step 3); only reviewed levels move into `levels/`.
+Why: the greedy loss rate and the smallest basket peak are cheap, repeatable and separate the presets clearly; windows make "harder preset, harder level" hold for every level, not only on average.
+Revisit if: real win rates (FEATURES 24) disagree with the bot numbers; then fit the windows to real data.
+

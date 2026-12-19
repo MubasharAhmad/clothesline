@@ -2,6 +2,7 @@
 // LevelData, or throws a LevelError naming the field and the problem.
 // levels/schema.json describes the same format for editors; a test keeps the two in step.
 
+import { metricsShape } from './metrics';
 import { bool, CheckError, fail, list, num, obj, oneOf, opt, record, scalar, str } from './check';
 import {
   colours,
@@ -11,6 +12,7 @@ import {
   type Item,
   itemKinds,
   type LevelData,
+  type LevelMetricsData,
   type SpecialData,
 } from './types';
 
@@ -56,6 +58,7 @@ export const levelShape = {
   lines: list(obj(lineShape), 1),
   items: list(obj(itemShape), 1),
   faceDownColours: opt(oneOf(faceDownModes)),
+  metrics: opt(obj(metricsShape)),
   theme: opt(str(1)),
   background: opt(str(1)),
   soundtrack: opt(str(1)),
@@ -144,6 +147,11 @@ function checkRules(level: LevelData): void {
   }
 }
 
+/** The checked metrics block without the keys the file left out (they come back as undefined). */
+function metricsFrom(value: unknown): LevelMetricsData {
+  return JSON.parse(JSON.stringify(value)) as LevelMetricsData;
+}
+
 /** Checks a parsed level file and returns it typed, with defaults filled in. Throws LevelError. */
 export function loadLevel(json: unknown): LevelData {
   try {
@@ -164,6 +172,7 @@ export function loadLevel(json: unknown): LevelData {
       items: raw.items.map(toItem),
       faceDownColours: raw.faceDownColours ?? 'fixed',
     };
+    if (raw.metrics !== undefined) level.metrics = metricsFrom(raw.metrics);
     if (raw.theme !== undefined) level.theme = raw.theme;
     if (raw.background !== undefined) level.background = raw.background;
     if (raw.soundtrack !== undefined) level.soundtrack = raw.soundtrack;

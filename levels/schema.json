@@ -84,6 +84,98 @@
       "enum": ["fixed", "shuffled"],
       "description": "fixed (default): face-down colours are as written. shuffled: they are shuffled among the face-down items with the same pegs at the start, using the game seed; levels:check must prove every assignment solvable (FEATURES 7.2)."
     },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "solver", "sims"],
+      "description": "Written by npm run levels:check -- --write (and the generator); levels:check fails when it is missing or out of date (PLAN 5.6).",
+      "properties": {
+        "version": {
+          "type": "integer"
+        },
+        "solver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["solvable", "minBasketPeak", "winningPaths", "winningPathsCapped"],
+          "properties": {
+            "solvable": {
+              "type": "boolean"
+            },
+            "minBasketPeak": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "winningPaths": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "winningPathsCapped": {
+              "type": "boolean"
+            }
+          }
+        },
+        "sims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["runs", "seed", "randomLossRate", "greedyLossRate"],
+          "properties": {
+            "runs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "randomLossRate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "greedyLossRate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "faceDown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["assignments", "unsolvable"],
+          "properties": {
+            "assignments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unsolvable": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "generator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preset", "seed"],
+          "properties": {
+            "preset": {
+              "type": "string",
+              "minLength": 1
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
     "theme": {
       "type": "string",
       "minLength": 1

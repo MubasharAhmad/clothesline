@@ -19,6 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "levels:check": "node --experimental-strip-types --no-warnings=ExperimentalWarning --import ./tools/node/register.mjs tools/levels-check.ts",
+    "levels:gen": "node --experimental-strip-types --no-warnings=ExperimentalWarning --import ./tools/node/register.mjs tools/levels-gen.ts",
     "art:placeholder": "node --experimental-strip-types --no-warnings=ExperimentalWarning tools/make-placeholder-art.ts",
     "audio:placeholder": "node --experimental-strip-types --no-warnings=ExperimentalWarning tools/make-placeholder-audio.ts",
     "ci": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run levels:check && npm run build"

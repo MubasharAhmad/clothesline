@@ -15,3 +15,4 @@ export * from './replay';
 export * from './compact';
 export * from './solver';
 export * from './sim';
+export * from './metrics';

@@ -1,0 +1,47 @@
+{
+  "normal": {
+    "difficulty": "normal",
+    "colours": [3, 4],
+    "linesPerColour": [1, 2],
+    "pegs": [3, 3],
+    "activeLines": [3, 4],
+    "layers": [2, 3],
+    "twoPegShare": 0.1,
+    "faceDownShare": 0.1,
+    "burial": 0.2,
+    "lateQueue": 0,
+    "basketSlots": 5,
+    "greedyLoss": [0, 0.25],
+    "minPeak": 0
+  },
+  "hard": {
+    "difficulty": "hard",
+    "colours": [4, 5],
+    "linesPerColour": [2, 2],
+    "pegs": [3, 3],
+    "activeLines": [3, 4],
+    "layers": [3, 4],
+    "twoPegShare": 0.2,
+    "faceDownShare": 0.2,
+    "burial": 0.35,
+    "lateQueue": 0.15,
+    "basketSlots": 5,
+    "greedyLoss": [0.2, 0.6],
+    "minPeak": 2
+  },
+  "superHard": {
+    "difficulty": "superHard",
+    "colours": [5, 6],
+    "linesPerColour": [2, 2],
+    "pegs": [3, 3],
+    "activeLines": [3, 3],
+    "layers": [4, 4],
+    "twoPegShare": 0.25,
+    "faceDownShare": 0.3,
+    "burial": 0.45,
+    "lateQueue": 0.2,
+    "basketSlots": 5,
+    "greedyLoss": [0.55, 1],
+    "minPeak": 3
+  }
+}

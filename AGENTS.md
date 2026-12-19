@@ -68,7 +68,7 @@ These exist from Phase 0 on:
 | `npm run levels:check [folder]` | Validate, solve and size-check every level file (fails on any bad one) |
 | `npm run art:placeholder` | Remake the placeholder atlas (step 3.1) |
 | `npm run audio:placeholder` | Remake the placeholder sound sprite (step 4.8) |
-| `npm run levels:gen -- <args>` | Generate levels (Phase 5) |
+| `npm run levels:gen -- --preset hard --count 10` | Generate levels into `generated/` for review (presets in `tools/difficulty-presets.json`) |
 | `npm run ci` | Typecheck, lint, unit tests, levels check, build |
 
 Useful URL flags in dev: `?level=<id>`, `?debug=layout`, `?insets=t,r,b,l`, `?scale=2` (see RESPONSIVE.md section 8), `?motion=reduced` (D16).
