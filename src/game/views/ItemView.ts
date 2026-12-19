@@ -34,6 +34,7 @@ export class ItemView {
   private shapeTint = 0xffffff;
   private patternTint = 0xffffff;
   private glow = 0;
+  private glowColour = 0xffffff;
 
   constructor(scene: Scene, info: ItemInfo, art: ArtConfig) {
     this.info = info;
@@ -131,11 +132,15 @@ export class ItemView {
     return this.angle;
   }
 
-  /** Brightens the item toward white (0 = normal, 1 = white), the still version of motion effects. */
-  setGlow(amount: number): void {
+  /**
+   * Tints the item toward a colour (white by default; 0 = normal, 1 = that
+   * colour), the still version of motion effects.
+   */
+  setGlow(amount: number, colour = 0xffffff): void {
     this.glow = Math.max(0, Math.min(1, amount));
-    this.shape.setTint(mix(this.shapeTint, 0xffffff, this.glow));
-    this.pattern?.setTint(mix(this.patternTint, 0xffffff, this.glow));
+    this.glowColour = colour;
+    this.shape.setTint(mix(this.shapeTint, colour, this.glow));
+    this.pattern?.setTint(mix(this.patternTint, colour, this.glow));
   }
 
   /** How bright the item is drawn now (0 = normal). */
@@ -159,7 +164,7 @@ export class ItemView {
       this.shapeTint = shade(look.fill, factor);
     }
     this.patternTint = shade(look.patternTint, factor);
-    this.setGlow(this.glow);
+    this.setGlow(this.glow, this.glowColour);
     this.pattern?.setVisible(this.shape.visible && !this.look.faceDown);
     // setFrame resets the display size to the frame's size.
     if (this.placed.w > 0) this.place(this.placed);

@@ -181,6 +181,11 @@ export const artSchema = obj({
     glintShare: share,
     flutterDelayShare: share,
     rollDelayShare: share,
+    revealPop: share,
+    revealGlow: share,
+    blockedAngle: num({ min: 0, max: 1 }),
+    blockedTint: hexColour,
+    blockedTintAmount: share,
   }),
 });
 

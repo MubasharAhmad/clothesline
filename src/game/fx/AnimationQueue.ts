@@ -16,7 +16,8 @@ import { depth } from '../views/depths';
 import { flyArc, land } from './flight';
 import { type DryLook, flutterAway, glint, LineSway, puffs } from './lineFx';
 import type { Motion } from './motion';
-import { flip, flyTo } from './tweens';
+import { reveal } from './itemFx';
+import { flyTo } from './tweens';
 
 // Plays core events on screen in order (PLAN step 3.7). The core is always
 // ahead: each tap's events wait here and are played one by one into the
@@ -247,12 +248,22 @@ export class AnimationQueue {
         applyEvent(this.model, event, catalog);
         const view = board.items.get(event.itemId);
         if (view !== undefined) {
-          const tween = flip(this.options.scene, view, this.ms(this.anim.revealMs), () => {
-            board.pile.refreshLooks(this.model, board.items);
-          });
+          const tween = reveal(
+            this.options.scene,
+            view,
+            {
+              duration: this.ms(this.anim.revealMs),
+              pop: this.fx.revealPop,
+              glow: this.fx.revealGlow,
+            },
+            this.options.motion,
+            () => {
+              board.pile.refreshLooks(this.model, board.items);
+            },
+          );
           this.track(tween, () => {
             board.pile.refreshLooks(this.model, board.items);
-            view.setSqueeze(1);
+            view.resetEffects();
           });
         }
         return 0;

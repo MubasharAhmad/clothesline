@@ -35,7 +35,7 @@
     "dryMs": 640,
     "arriveMs": 300,
     "shiftMs": 180,
-    "revealMs": 200,
+    "revealMs": 280,
     "wobbleMs": 240,
     "resultDelayMs": 350,
     "fastQueueLength": 6,
@@ -53,6 +53,11 @@
     "glintColour": "#fff6c2",
     "glintShare": 0.45,
     "flutterDelayShare": 0.3,
-    "rollDelayShare": 0.4
+    "rollDelayShare": 0.4,
+    "revealPop": 0.12,
+    "revealGlow": 0.6,
+    "blockedAngle": 0.12,
+    "blockedTint": "#ff8a65",
+    "blockedTintAmount": 0.55
   }
 }

@@ -2,7 +2,7 @@ import { cloneState, Game, type GameEvent } from '@core/index';
 import { t } from '@i18n/index';
 import type { LayoutSpec } from '@layout/index';
 import { hex } from '../assets/palette';
-import { wobble } from '../fx/tweens';
+import { blocked } from '../fx/itemFx';
 import { TapInput } from '../input/TapInput';
 import { AnimationQueue } from '../fx/AnimationQueue';
 import { lineCatalog } from '../model/boardModel';
@@ -123,6 +123,8 @@ export class LevelScene extends BaseScene {
       motion: () => motion.setting,
       fxLog: () => motion.log.map((record) => ({ ...record })),
       swaying: () => this.queue?.sway.ids ?? [],
+      glowing: () =>
+        [...board.items.values()].filter((view) => view.glowAmount > 0).map((view) => view.info.id),
       rotations: () =>
         [...board.items.values()].filter((view) => view.rotation !== 0).map((view) => view.info.id),
       timing: () => ({
@@ -170,9 +172,21 @@ export class LevelScene extends BaseScene {
     const board = this.board;
     const core = this.core;
     if (board === undefined || core === undefined) return;
+    const art = getGameConfig(this).art;
     for (const event of events) {
       const view = event.type === 'itemBlocked' ? board.items.get(event.itemId) : undefined;
-      if (view !== undefined) wobble(this, view, getGameConfig(this).art.animation.wobbleMs);
+      if (view === undefined) continue;
+      blocked(
+        this,
+        view,
+        {
+          duration: art.animation.wobbleMs,
+          angle: art.fx.blockedAngle,
+          tint: hex(art.fx.blockedTint),
+          tintAmount: art.fx.blockedTintAmount,
+        },
+        getMotion(this),
+      );
     }
     this.queue?.push(
       events.filter((event) => event.type !== 'itemBlocked'),

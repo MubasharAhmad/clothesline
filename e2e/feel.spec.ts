@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { callHook } from './hooks.ts';
-import { deviceFor, openLevel, settled, tapItem } from './levelHelpers.ts';
+import { type Box, deviceFor, openLevel, press, settled, status, tapItem } from './levelHelpers.ts';
+import { solutions } from './solutions.ts';
 
 // Phase 4: game feel and sound basics.
 
@@ -81,6 +82,42 @@ for (const motion of ['full', 'reduced'] as const) {
     // The dried blue items stopped swinging; the red ones still hang.
     expect((await callHook<string[]>(page, 'level', 'swaying')).sort()).toEqual(['r1', 'r3']);
     expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
+    expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
+  });
+}
+
+interface ItemShown {
+  id: string;
+  rect: Box;
+  covered: boolean;
+}
+
+for (const motion of ['full', 'reduced'] as const) {
+  test(`step 4.3: face-down items unfold and covered items answer a tap (${motion} motion)`, async ({
+    page,
+  }, testInfo) => {
+    test.slow();
+    test.skip(testInfo.project.name !== 'standard-phone', 'runs on a phone');
+    const device = deviceFor(testInfo.project.name);
+    await openLevel(page, device, 'test-basic', undefined, `motion=${motion}`);
+    // r1 lies under b2 and r3; its top-left corner is clear of every free item.
+    const items = await callHook<ItemShown[]>(page, 'level', 'items');
+    const r1 = items.find((item) => item.id === 'r1');
+    expect(r1?.covered).toBe(true);
+    if (r1 === undefined) return;
+    await press(page, { x: r1.rect.x + 4, y: r1.rect.y + 4 }, device.touch);
+    await expect.poll(async () => pathsOf(await fxLog(page), 'item.blocked')).toEqual([motion]);
+    const state = await callHook<{ stats: { moves: number } }>(page, 'level', 'state');
+    expect(state.stats.moves).toBe(0);
+
+    await openLevel(page, device, 'test-queue', undefined, `motion=${motion}`);
+    for (const id of solutions['test-queue'] ?? []) await tapItem(page, id, device.touch);
+    await settled(page);
+    expect(await status(page)).toBe('won');
+    const log = await fxLog(page);
+    // test-queue has two face-down items; each unfolds once.
+    expect(log.filter((record) => record.fx === 'item.reveal')).toHaveLength(2);
+    expect(pathsOf(log, 'item.reveal')).toEqual([motion]);
     expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
   });
 }
