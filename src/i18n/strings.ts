@@ -7,3 +7,13 @@ export type StringKey = keyof typeof en;
 export function t(key: StringKey): string {
   return en[key];
 }
+
+/** True when the table has a key; for keys built from data, such as a piece name. */
+export function hasString(key: string): key is StringKey {
+  return Object.hasOwn(en, key);
+}
+
+/** Text for a key built from data, or the fallback when the table has no such key. */
+export function tOr(key: string, fallback: string): string {
+  return hasString(key) ? t(key) : fallback;
+}

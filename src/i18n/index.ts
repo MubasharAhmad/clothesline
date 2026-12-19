@@ -1,1 +1,1 @@
-export { type StringKey, t } from './strings';
+export { hasString, type StringKey, t, tOr } from './strings';

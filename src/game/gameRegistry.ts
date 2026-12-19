@@ -66,3 +66,17 @@ export function getSessionCoins(scene: Scene): number {
 export function setSessionCoins(scene: Scene, coins: number): void {
   scene.registry.set(coinsKey, coins);
 }
+
+const introsKey = 'introsSeen';
+
+/** Piece intros shown this session; the save keeps them from Phase 9 on. */
+export function introSeen(scene: Scene, piece: string): boolean {
+  const seen: unknown = scene.registry.get(introsKey);
+  return Array.isArray(seen) && seen.includes(piece);
+}
+
+export function markIntroSeen(scene: Scene, piece: string): void {
+  const seen: unknown = scene.registry.get(introsKey);
+  const list = Array.isArray(seen) ? (seen as unknown[]).filter((x) => typeof x === 'string') : [];
+  if (!list.includes(piece)) scene.registry.set(introsKey, [...list, piece]);
+}

@@ -53,6 +53,10 @@ export const partFrames = {
   puff: 'puff',
   scrap: 'scrap',
   coin: 'coin',
+  /** Special pieces (Phase 6): laundry bag, wash tub, bird on a line. */
+  bag: 'bag',
+  tub: 'tub',
+  bird: 'bird',
 } as const;
 
 /** Every frame the atlas must hold, for the tool and the atlas check. */

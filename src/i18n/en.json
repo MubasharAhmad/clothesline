@@ -10,5 +10,8 @@
   "result.next": "Next",
   "result.retry": "Retry",
   "combo.double": "Double dry!",
-  "combo.triple": "Triple dry!"
+  "combo.triple": "Triple dry!",
+  "intro.button": "Got it",
+  "intro.faceDown.title": "Face-down clothes",
+  "intro.faceDown.text": "Crumpled clothes hide their colour. Uncover them to see where they go."
 }

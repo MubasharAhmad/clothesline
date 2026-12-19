@@ -18,8 +18,11 @@ import {
   getMotion,
   getSessionCoins,
   getUrlFlags,
+  introSeen,
+  markIntroSeen,
   setSessionCoins,
 } from '../gameRegistry';
+import { PieceIntroPopup } from '../popups/PieceIntroPopup';
 import { firstLevelId, getLevel, levelNumber, nextLevelId } from '../levels';
 import { ResultPanel } from '../popups/ResultPanel';
 import { BackgroundView } from '../views/BackgroundView';
@@ -47,6 +50,8 @@ export interface LevelSceneData {
   replay?: string[];
   /** Show face-down items' real colours (preview only). */
   reveal?: boolean;
+  /** False to skip the level's first-time piece intro (the preview never shows it). */
+  intro?: boolean;
 }
 
 export class LevelScene extends BaseScene {
@@ -60,6 +65,7 @@ export class LevelScene extends BaseScene {
   private queue?: AnimationQueue;
   private result: GameEvent | undefined;
   private panel?: ResultPanel;
+  private intro?: PieceIntroPopup;
   private win?: WinFx;
   private levelId = '';
   private level?: LevelData;
@@ -158,6 +164,27 @@ export class LevelScene extends BaseScene {
     this.taps = new TapInput(this, (x, y) => {
       this.tapAt(x, y);
     });
+    this.intro = new PieceIntroPopup(
+      this,
+      config.art,
+      config.layout.text,
+      config.display.ui.textColour,
+      motion,
+      () => {
+        if (level.intro !== undefined) markIntroSeen(this, level.intro);
+        if (this.taps !== undefined) this.taps.enabled = true;
+      },
+    );
+    // A level that introduces a piece shows its intro the first time (FEATURES 5.2).
+    if (
+      level.intro !== undefined &&
+      data.intro !== false &&
+      flags.noIntro !== true &&
+      !introSeen(this, level.intro)
+    ) {
+      this.intro.show(level.intro);
+      this.taps.enabled = false;
+    }
     setTestHook('level', {
       id: () => level.id,
       spec: () => this.layout,
@@ -175,11 +202,22 @@ export class LevelScene extends BaseScene {
       idle: () => this.queue?.idle ?? false,
       fixes: () => this.queue?.fixes ?? 0,
       result: () => this.result?.type ?? null,
+      intro: () =>
+        this.intro?.visible === true
+          ? {
+              piece: this.intro.shown,
+              button: this.intro.buttonCentre,
+              demo: this.intro.demoInfo,
+            }
+          : null,
       panel: () =>
         this.panel?.visible === true
           ? { ...this.panel.shown, button: this.panel.buttonCentre }
           : null,
       pointOf: (id: string) => this.pointOf(id),
+      restart: () => {
+        this.scene.restart({ ...this.startData, replay: [] });
+      },
       lineParts: () => board.lines.partBounds(),
       basketSlots: () => board.basket.slotRects,
       warningSlot: () => board.basket.warningSlot,
@@ -205,6 +243,7 @@ export class LevelScene extends BaseScene {
     this.events.once('shutdown', () => {
       this.queue?.destroy();
       this.board?.destroy();
+      this.intro?.destroy();
     });
     this.startLayout();
     document.body.dataset.scene = SceneKey.Level;
@@ -225,6 +264,7 @@ export class LevelScene extends BaseScene {
     const pile = spec.regions.pile;
     if (pile !== undefined) this.taps?.layout(pile);
     if (this.panel?.visible === true) this.panel.layout(this.layoutFor('popup'), this.renderScale);
+    if (this.intro?.visible === true) this.intro.layout(this.layoutFor('popup'), this.renderScale);
   }
 
   /** A tap on the pile at a point in CSS px (step 3.6). */

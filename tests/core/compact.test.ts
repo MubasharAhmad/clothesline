@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { rules } from './fixtures';
 import { randomLevel } from './randomLevel';
 
-const files = import.meta.glob<unknown>('../../levels/{dev,test}/*.json', {
+const files = import.meta.glob<unknown>('../../levels/{dev,test,pieces}/*.json', {
   eager: true,
   import: 'default',
 });

@@ -73,7 +73,7 @@ function play(level: LevelData, replay: string[] = []): void {
   stopAuto();
   current = level;
   ui.solverNote.textContent = '';
-  const data: LevelSceneData = { level, replay, reveal: ui.reveal.checked };
+  const data: LevelSceneData = { level, replay, reveal: ui.reveal.checked, intro: false };
   booted.game.scene.start(SceneKey.Level, data);
   showMetrics(level);
 }

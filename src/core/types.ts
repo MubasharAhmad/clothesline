@@ -148,6 +148,8 @@ export interface LevelData {
   faceDownColours: FaceDownMode;
   /** Solver, bot and generator numbers written by the level tools (metrics.ts). */
   metrics?: LevelMetricsData;
+  /** The special piece this level introduces with a short animation the first time (FEATURES 5.2). */
+  intro?: string;
   theme?: string;
   background?: string;
   soundtrack?: string;

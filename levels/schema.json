@@ -176,6 +176,11 @@
         }
       }
     },
+    "intro": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The special piece this level introduces (faceDown, sockPair, bigTowel, laundryBag, muddy, twoTone, bird): the game shows its short animated introduction the first time. The level must have that piece."
+    },
     "theme": {
       "type": "string",
       "minLength": 1

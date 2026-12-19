@@ -1,6 +1,7 @@
 // The piece registry (PLAN 6.1). Item pieces decide how one item behaves; level pieces act on the
 // whole level. Commands and rules call the helpers below and never name a piece.
 
+import { CheckError } from '../check';
 import type { GameState, Item, LevelData, Line } from '../types';
 import { faceDownPiece } from './faceDown';
 import type { LevelPiece, PieceContext } from './types';
@@ -13,14 +14,39 @@ export { faceDownPiece } from './faceDown';
 /** Every level piece, in the order their hooks run. Phase 6 adds pieces here. */
 export const levelPieces: readonly LevelPiece[] = [faceDownPiece];
 
+/**
+ * Pieces a level can introduce with its `intro` field (FEATURES 5.2: a short animated
+ * introduction the first time a piece appears), and how to tell that a level has the piece.
+ * Each Phase 6 and 7 step adds its piece.
+ */
+export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>> = {
+  faceDown: (level) => level.items.some((item) => item.faceDown),
+};
+
+/** Names a level's `intro` field may use. */
+export const introNames: readonly string[] = Object.keys(pieceIntros);
+
+/** Checks a level's `intro` field: a known piece that the level has. Throws CheckError. */
+export function checkIntro(level: LevelData): void {
+  if (level.intro === undefined) return;
+  const has = pieceIntros[level.intro];
+  if (has === undefined) {
+    throw new CheckError(
+      `level.intro must be one of ${introNames.map((name) => `"${name}"`).join(', ')}, got "${level.intro}"`,
+    );
+  }
+  if (!has(level)) throw new CheckError(`level.intro is "${level.intro}" but the level has none`);
+}
+
 /** The level piece with this name, or undefined. */
 export function levelPieceNamed(name: string): LevelPiece | undefined {
   return levelPieces.find((piece) => piece.name === name);
 }
 
-/** Runs every level piece's whole-level check. */
+/** Runs every level piece's whole-level check and the intro check. */
 export function checkLevelPieces(level: LevelData): void {
   for (const piece of levelPieces) piece.checkLevel?.(level);
+  checkIntro(level);
 }
 
 /** True when a level piece stops this pile item being tapped. */

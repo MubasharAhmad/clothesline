@@ -34,6 +34,8 @@ export interface UrlFlags {
   animSpeed?: number;
   /** `?motion=full|reduced`: the motion setting until the settings screen exists (Phase 9). */
   motion?: 'full' | 'reduced';
+  /** `?nointro`: skips first-time piece intros (screenshot tests that don't test the intro). */
+  noIntro?: true;
 }
 
 const minForcedScale = 0.5;
@@ -66,6 +68,7 @@ export function parseUrlFlags(search: string): UrlFlags {
   if (debug !== null && /^[a-z-]+$/.test(debug)) flags.debug = debug;
   if (params.has('lefthanded')) flags.leftHanded = true;
   if (params.has('largetext')) flags.largeText = true;
+  if (params.has('nointro')) flags.noIntro = true;
   const animSpeed = Number(params.get('animspeed') ?? Number.NaN);
   if (flags.test && Number.isFinite(animSpeed) && animSpeed >= 1 && animSpeed <= maxAnimSpeed)
     flags.animSpeed = animSpeed;

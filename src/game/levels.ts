@@ -1,7 +1,7 @@
 import { type LevelData, loadLevel } from '@core/index';
 
 // The level files bundled with the game (PLAN step 3.2). Dev levels are the
-// play order for now; test levels open only by id (`?level=test-basic`).
+// play order for now; test and piece levels open only by id (`?level=test-basic`).
 // Worlds replace the dev list in Phase 14.
 
 const devFiles = import.meta.glob<unknown>('../../levels/dev/*.json', {
@@ -9,6 +9,11 @@ const devFiles = import.meta.glob<unknown>('../../levels/dev/*.json', {
   import: 'default',
 });
 const testFiles = import.meta.glob<unknown>('../../levels/test/*.json', {
+  eager: true,
+  import: 'default',
+});
+/** One level per special piece (Phase 6 and 7), opened by id like test levels. */
+const pieceFiles = import.meta.glob<unknown>('../../levels/pieces/*.json', {
   eager: true,
   import: 'default',
 });
@@ -21,7 +26,10 @@ function byFileName(files: Record<string, unknown>): LevelData[] {
 
 const playOrder = byFileName(devFiles);
 const all = new Map<string, LevelData>(
-  [...playOrder, ...byFileName(testFiles)].map((level) => [level.id, level]),
+  [...playOrder, ...byFileName(testFiles), ...byFileName(pieceFiles)].map((level) => [
+    level.id,
+    level,
+  ]),
 );
 
 /** Ids of the levels in play order. */

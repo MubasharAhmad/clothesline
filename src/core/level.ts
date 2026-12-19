@@ -60,6 +60,7 @@ export const levelShape = {
   items: list(obj(itemShape), 1),
   faceDownColours: opt(oneOf(faceDownModes)),
   metrics: opt(obj(metricsShape)),
+  intro: opt(str(1)),
   theme: opt(str(1)),
   background: opt(str(1)),
   soundtrack: opt(str(1)),
@@ -191,6 +192,7 @@ export function loadLevel(json: unknown): LevelData {
       faceDownColours: raw.faceDownColours ?? 'fixed',
     };
     if (raw.metrics !== undefined) level.metrics = metricsFrom(raw.metrics);
+    if (raw.intro !== undefined) level.intro = raw.intro;
     if (raw.theme !== undefined) level.theme = raw.theme;
     if (raw.background !== undefined) level.background = raw.background;
     if (raw.soundtrack !== undefined) level.soundtrack = raw.soundtrack;
