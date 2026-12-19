@@ -15,15 +15,15 @@
   "intro.faceDown.title": "Face-down clothes",
   "intro.faceDown.text": "Crumpled clothes hide their colour. Uncover them to see where they go.",
   "intro.sockPair.title": "Sock pairs",
-  "intro.sockPair.text": "Two socks tied together take 2 pegs. With only 1 peg free they wait in the basket.",
+  "intro.sockPair.text": "Tied socks take 2 pegs. With only 1 peg free they wait in the basket.",
   "intro.bigTowel.title": "Big towels",
   "intro.bigTowel.text": "A big towel takes 2 pegs on its line, so keep 2 pegs free for it.",
   "intro.laundryBag.title": "Laundry bags",
-  "intro.laundryBag.text": "Tap a bag to take out the top item. The rest stay hidden until you take them.",
+  "intro.laundryBag.text": "Tap a bag to take out the top item. The rest stay hidden until taken.",
   "intro.muddy.title": "Muddy clothes",
-  "intro.muddy.text": "Muddy clothes go to the wash tub first. After {moves} more moves they are clean: tap the tub to hang them.",
+  "intro.muddy.text": "Muddy clothes wash in the tub first. After {moves} more moves, tap the tub to hang them.",
   "intro.twoTone.title": "Two-tone shirts",
   "intro.twoTone.text": "A striped shirt in two colours can hang on either colour's line.",
   "intro.bird.title": "Birds on the line",
-  "intro.bird.text": "A bird sits on one peg so you can't use it. It flies away when a line next to it dries."
+  "intro.bird.text": "A bird blocks one peg. It flies off when a line beside it dries."
 }

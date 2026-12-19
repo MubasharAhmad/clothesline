@@ -18,8 +18,8 @@ const textSize = 20;
 const buttonTextSize = 22;
 const cornerRadius = 16;
 /** Shares of the popup body: title on top, the demo, then the rule text. */
-const titleShare = 0.2;
-const demoShare = 0.48;
+const titleShare = 0.18;
+const demoShare = 0.42;
 
 export class PieceIntroPopup {
   private readonly scene: Scene;

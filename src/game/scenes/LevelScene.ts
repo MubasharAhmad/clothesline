@@ -167,9 +167,14 @@ export class LevelScene extends BaseScene {
     this.taps = new TapInput(this, (x, y) => {
       this.tapAt(x, y);
     });
-    this.tubTaps = new TapInput(this, () => {
-      this.tapTub();
-    });
+    this.tubTaps = new TapInput(
+      this,
+      () => {
+        this.tapTub();
+      },
+      'tubTaps',
+    );
+    this.tubTaps.layout({ x: 0, y: 0, w: 0, h: 0 });
     this.intro = new PieceIntroPopup(
       this,
       config.art,
