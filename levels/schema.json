@@ -295,8 +295,8 @@
           "description": "Special piece settings (Phase 6 onward).",
           "properties": {
             "piece": {
-              "type": "string",
-              "minLength": 1
+              "enum": ["sockPair"],
+              "description": "Special piece name (src/core/pieces). sockPair: 2 pegs, kind sock."
             },
             "params": {
               "type": "object",

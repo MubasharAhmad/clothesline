@@ -206,7 +206,7 @@ For **every** piece, the step covers: core rule in `src/core/pieces/<piece>.ts`,
 
 - [x] **6.1 Piece framework.** A small plug-in interface for pieces (hooks: on tap, on line dried, on move count, blocks tap, extra slots) so pieces do not grow `game.ts`. Files: `src/core/pieces/index.ts`. Done when: the basic item is reimplemented through it with all Phase 1 tests still passing.
 - [x] **6.2 Face-down item** (level 6).
-- [ ] **6.3 Sock pair** (level 15): 2 pegs on a line, 1 slot in the basket.
+- [x] **6.3 Sock pair** (level 15): 2 pegs on a line, 1 slot in the basket.
 - [ ] **6.4 Big towel** (level 25): 2 pegs.
 - [ ] **6.5 Laundry bag** (level 35): tap to take the top item of a hidden stack.
 - [ ] **6.6 Muddy item and wash tub** (level 50): tub slot, clean after 3 other moves, basket if tub busy.

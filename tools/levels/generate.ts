@@ -63,6 +63,8 @@ const grids = [
   { columns: 3, pitch: 250, offset: 145 },
 ] as const;
 const twoPegKinds: readonly ItemKind[] = ['sock', 'towel'];
+/** The special piece a 2-peg item of each kind is (FEATURES 5.2). */
+const twoPegPiece: Partial<Record<ItemKind, string>> = { sock: 'sockPair' };
 const onePegKinds = itemKinds.filter((kind) => !twoPegKinds.includes(kind));
 
 function inRange(rng: Random, [min, max]: Range): number {
@@ -190,9 +192,11 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
   const items = spots.map((spot, i) => {
     const piece = scored[i]?.piece ?? { colour: used[0] ?? 'red', pegs: 1 };
     const faceDown = spot.layer < layers - 1 && rng.next() < preset.faceDownShare;
+    const kind = rng.pick(piece.pegs === 2 ? twoPegKinds : onePegKinds);
+    const special = piece.pegs === 2 ? twoPegPiece[kind] : undefined;
     return {
       id: `i${String(i + 1)}`,
-      kind: rng.pick(piece.pegs === 2 ? twoPegKinds : onePegKinds),
+      kind,
       colour: piece.colour,
       x: spot.x,
       y: spot.y,
@@ -201,6 +205,7 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
       layer: spot.layer,
       ...(faceDown ? { faceDown: true } : {}),
       ...(piece.pegs === 2 ? { pegs: 2 } : {}),
+      ...(special === undefined ? {} : { special: { piece: special } }),
     };
   });
   return loadLevel({

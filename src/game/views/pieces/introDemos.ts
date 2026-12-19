@@ -109,8 +109,79 @@ function faceDownDemo(ctx: DemoContext): IntroDemo {
   return { objects: [hidden, shown], tweens: [tween] };
 }
 
+/** A short washing line with pegs across the top of a box; returns its parts and peg centres. */
+export function demoLine(
+  ctx: DemoContext,
+  area: Rect,
+  colour: Colour,
+  pegs: number,
+): { objects: GameObjects.GameObject[]; pegX: number[]; ropeY: number; pegGap: number } {
+  const look = colourLook(ctx.art, colour);
+  const ropeY = area.y + area.h * 0.2;
+  const rope = ctx.scene.add
+    .graphics()
+    .setDepth(ctx.depth)
+    .lineStyle(Math.max(2, area.h * 0.025), look.fill)
+    .lineBetween(area.x, ropeY, area.x + area.w, ropeY);
+  const pegGap = area.w / (pegs + 1);
+  const pegX = Array.from({ length: pegs }, (_, i) => area.x + pegGap * (i + 1));
+  const pegH = area.h * 0.16;
+  const objects: GameObjects.GameObject[] = [rope];
+  for (const x of pegX) {
+    objects.push(
+      demoPart(ctx, partFrames.peg, { x: x - pegH / 4, y: ropeY - pegH / 2, w: pegH / 2, h: pegH }),
+    );
+  }
+  return { objects, pegX, ropeY, pegGap };
+}
+
+/**
+ * A 2-peg item rises from below and hangs across two pegs of a 3-peg line, as it does in play
+ * (sock pair, big towel). Under reduced motion it fades in on the line.
+ */
+function twoPegDemo(piece: string, kind: ItemKind, colour: Colour, twin: boolean) {
+  return (ctx: DemoContext): IntroDemo => {
+    const line = demoLine(ctx, ctx.box, colour, 3);
+    const size = Math.min(line.pegGap * 0.9, ctx.box.h * 0.5);
+    const w = size + line.pegGap;
+    const first = line.pegX[0] ?? ctx.box.x;
+    const target = { x: first + line.pegGap / 2 - w / 2, y: line.ropeY, w, h: size };
+    const parts: GameObjects.Container[] = twin
+      ? [
+          demoItem(ctx, kind, colour, { ...target, w: w * 0.58 }),
+          demoItem(ctx, kind, colour, { ...target, x: target.x + w * 0.42, w: w * 0.58 }),
+        ]
+      : [demoItem(ctx, kind, colour, target)];
+    const start = ctx.box.y + ctx.box.h - size;
+    const tween = ctx.motion.pick<Tweens.BaseTween>(
+      `intro.${piece}`,
+      () =>
+        ctx.scene.tweens.add({
+          targets: parts,
+          y: { from: start + size / 2, to: target.y + size / 2 },
+          duration: demoLoopMs * 0.35,
+          ease: 'Cubic.easeOut',
+          hold: demoLoopMs * 0.45,
+          repeatDelay: demoLoopMs * 0.2,
+          repeat: -1,
+        }),
+      () =>
+        ctx.scene.tweens.add({
+          targets: parts,
+          alpha: { from: 0, to: 1 },
+          duration: demoLoopMs * 0.25,
+          hold: demoLoopMs * 0.55,
+          repeatDelay: demoLoopMs * 0.2,
+          repeat: -1,
+        }),
+    );
+    return { objects: [...line.objects, ...parts], tweens: [tween] };
+  };
+}
+
 const builders: Record<IntroDemoName, DemoBuilder> = {
   faceDown: faceDownDemo,
+  sockPair: twoPegDemo('sockPair', 'sock', 'pink', true),
 };
 
 function isDemoName(piece: string): piece is IntroDemoName {

@@ -10,6 +10,7 @@ export * from './types';
 export * from './itemPieces';
 export { basicItem } from './basic';
 export { faceDownPiece } from './faceDown';
+export { sockPair } from './sockPair';
 
 /** Every level piece, in the order their hooks run. Phase 6 adds pieces here. */
 export const levelPieces: readonly LevelPiece[] = [faceDownPiece];
@@ -21,6 +22,7 @@ export const levelPieces: readonly LevelPiece[] = [faceDownPiece];
  */
 export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>> = {
   faceDown: (level) => level.items.some((item) => item.faceDown),
+  sockPair: (level) => level.items.some((item) => item.special?.piece === 'sockPair'),
 };
 
 /** Names a level's `intro` field may use. */

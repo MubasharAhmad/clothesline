@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "id": "piece-sock-pair",
+  "difficulty": "normal",
+  "colours": ["pink", "blue", "orange"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "pink",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "orange",
+      "pegs": 4
+    },
+    {
+      "colour": "pink",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "p1",
+      "kind": "sock",
+      "colour": "pink",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "sockPair"
+      }
+    },
+    {
+      "id": "b1",
+      "kind": "tshirt",
+      "colour": "blue",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "o1",
+      "kind": "shorts",
+      "colour": "orange",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "skirt",
+      "colour": "blue",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p2",
+      "kind": "scarf",
+      "colour": "pink",
+      "x": 520,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "o2",
+      "kind": "sock",
+      "colour": "orange",
+      "x": 270,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "sockPair"
+      }
+    },
+    {
+      "id": "b3",
+      "kind": "shirt",
+      "colour": "blue",
+      "x": 520,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p3",
+      "kind": "cap",
+      "colour": "pink",
+      "x": 770,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p4",
+      "kind": "sock",
+      "colour": "pink",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "special": {
+        "piece": "sockPair"
+      }
+    },
+    {
+      "id": "o3",
+      "kind": "jumper",
+      "colour": "orange",
+      "x": 645,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "b4",
+      "kind": "sock",
+      "colour": "blue",
+      "x": 395,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 1,
+      "special": {
+        "piece": "sockPair"
+      }
+    },
+    {
+      "id": "b5",
+      "kind": "dress",
+      "colour": "blue",
+      "x": 395,
+      "y": 645,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    }
+  ],
+  "intro": "sockPair",
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0.105,
+      "greedyLossRate": 0.08
+    }
+  }
+}

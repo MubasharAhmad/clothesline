@@ -23,6 +23,10 @@ export interface ItemInfo {
   id: string;
   kind: ItemKind;
   colour: Colour;
+  /** Special piece name ("basic" for plain items), for the look. */
+  piece: string;
+  /** The piece's settings from the level file. */
+  params: Readonly<Record<string, string | number | boolean>>;
   pegs: PegCount;
   layer: number;
   x: number;
@@ -60,7 +64,8 @@ export type LineCatalog = ReadonlyMap<string, { colour: Colour; pegs: number }>;
 
 function info(item: Item): ItemInfo {
   const { id, kind, colour, pegs, layer, x, y, w, h } = item;
-  return { id, kind, colour, pegs, layer, x, y, w, h };
+  const piece = item.special?.piece ?? 'basic';
+  return { id, kind, colour, piece, params: { ...item.special?.params }, pegs, layer, x, y, w, h };
 }
 
 function lineModel(line: Line): LineModel {
@@ -203,7 +208,12 @@ export function pileItems(model: BoardModel): Item[] {
   for (const [id, place] of model.places) {
     const item = model.items.get(id);
     if (place.at !== 'pile' || item === undefined) continue;
-    out.push({ ...item, faceDown: model.faceDown.has(id), special: null });
+    const { piece, params, ...rest } = item;
+    out.push({
+      ...rest,
+      faceDown: model.faceDown.has(id),
+      special: piece === 'basic' ? null : { piece, params: { ...params } },
+    });
   }
   return out;
 }

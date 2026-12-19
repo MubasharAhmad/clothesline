@@ -4,6 +4,7 @@ import {
   itemKinds,
   itemShape,
   levelShape,
+  supportedPieces,
   LevelError,
   lineShape,
   loadLevel,
@@ -255,5 +256,8 @@ describe('levels/schema.json', () => {
     expect(schema.$defs.colour.enum).toEqual([...colours]);
     expect(schema.$defs.item.properties.kind.enum).toEqual([...itemKinds]);
     expect(schema.properties.difficulty.enum).toEqual([...difficulties]);
+    expect(schema.$defs.item.properties.special.properties.piece.enum).toEqual([
+      ...supportedPieces,
+    ]);
   });
 });
