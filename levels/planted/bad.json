@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "id": "unsolvable",
+  "difficulty": "normal",
+  "colours": ["red", "blue", "green"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 2,
+  "basketSlots": 2,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "green",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 300,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 330,
+      "y": 0,
+      "w": 300,
+      "h": 300,
+      "layer": 0
+    },
+    {
+      "id": "r3",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 660,
+      "y": 0,
+      "w": 300,
+      "h": 300,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "tshirt",
+      "colour": "blue",
+      "x": 0,
+      "y": 400,
+      "w": 300,
+      "h": 300,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "tshirt",
+      "colour": "blue",
+      "x": 330,
+      "y": 400,
+      "w": 300,
+      "h": 300,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "tshirt",
+      "colour": "blue",
+      "x": 660,
+      "y": 400,
+      "w": 300,
+      "h": 300,
+      "layer": 0
+    },
+    {
+      "id": "g1",
+      "kind": "sock",
+      "colour": "green",
+      "x": 0,
+      "y": 0,
+      "w": 1000,
+      "h": 1000,
+      "layer": 1
+    },
+    {
+      "id": "g2",
+      "kind": "sock",
+      "colour": "green",
+      "x": 0,
+      "y": 0,
+      "w": 1000,
+      "h": 1000,
+      "layer": 1
+    },
+    {
+      "id": "g3",
+      "kind": "sock",
+      "colour": "green",
+      "x": 0,
+      "y": 0,
+      "w": 1000,
+      "h": 1000,
+      "layer": 1
+    }
+  ]
+}
