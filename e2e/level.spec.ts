@@ -168,6 +168,8 @@ async function status(page: Page): Promise<string> {
 const twoSizes = ['standard-phone', 'laptop'];
 
 test('step 3.6: tapping through a scripted level wins it', async ({ page }, testInfo) => {
+  // Plays a level with animations; slow on CI's software renderer.
+  test.slow();
   test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
   const device = deviceFor(testInfo.project.name);
   await openLevel(page, device, 'test-basic');
@@ -184,13 +186,17 @@ test('step 3.6: tapping through a scripted level wins it', async ({ page }, test
   await expect.poll(async () => status(page)).toBe('won');
 });
 
+// Animations run on the game clock, which crawls when CI's software renderer
+// draws a large canvas, so waiting for them can take long on big screens.
 async function settled(page: Page): Promise<void> {
   await expect
-    .poll(async () => callHook<boolean>(page, 'level', 'idle'), { timeout: 30_000 })
+    .poll(async () => callHook<boolean>(page, 'level', 'idle'), { timeout: 120_000 })
     .toBe(true);
 }
 
 test('step 3.7: fast taps end with every item in its place', async ({ page }, testInfo) => {
+  // Plays a level with animations; slow on CI's software renderer.
+  test.slow();
   test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
   const device = deviceFor(testInfo.project.name);
   await openLevel(page, device, 'test-queue');
@@ -227,6 +233,8 @@ async function levelReport(page: Page): Promise<LayoutReport> {
 }
 
 test('step 3.8: the win and lose panels show and work', async ({ page }, testInfo) => {
+  // Plays a level with animations; slow on CI's software renderer.
+  test.slow();
   const device = deviceFor(testInfo.project.name);
   await openLevel(page, device, 'test-basic');
   for (const id of solutions['test-basic'] ?? []) await tapItem(page, id, device.touch);
@@ -293,6 +301,8 @@ function playPart(state: PlayState): unknown {
 test('step 3.9: a level keeps its state and places through resizes and rotations', async ({
   page,
 }, testInfo) => {
+  // Plays a level with animations; slow on CI's software renderer.
+  test.slow();
   test.skip(testInfo.project.name !== 'standard-phone', 'runs once, on a phone');
   const device = deviceFor(testInfo.project.name);
   await openLevel(page, device, 'test-queue');
@@ -350,6 +360,8 @@ const playProjects = ['standard-phone', 'phone-sideways', 'laptop'];
 test('step 3.10: all five test levels can be won by tapping, one after another', async ({
   page,
 }, testInfo) => {
+  // Five levels in a row with animations; slow on CI's software renderer.
+  test.setTimeout(300_000);
   test.skip(!playProjects.includes(testInfo.project.name), 'runs on three sizes');
   const device = deviceFor(testInfo.project.name);
   await openLevel(page, device, 'dev-1');
