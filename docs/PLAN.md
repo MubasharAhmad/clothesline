@@ -204,7 +204,7 @@ Launch on web = Phases 0 to 19. Launch on mobile = Phases 20 to 22. Phases 23 an
 
 For **every** piece, the step covers: core rule in `src/core/pieces/<piece>.ts`, level schema fields, unit tests for all rule cases (including undo), solver and generator support, view and fx in `src/game/views/pieces/`, a first-time intro popup animation, and one dev level. Done when: tests pass, the dev level is solvable and playable at all matrix sizes.
 
-- [ ] **6.1 Piece framework.** A small plug-in interface for pieces (hooks: on tap, on line dried, on move count, blocks tap, extra slots) so pieces do not grow `game.ts`. Files: `src/core/pieces/index.ts`. Done when: the basic item is reimplemented through it with all Phase 1 tests still passing.
+- [x] **6.1 Piece framework.** A small plug-in interface for pieces (hooks: on tap, on line dried, on move count, blocks tap, extra slots) so pieces do not grow `game.ts`. Files: `src/core/pieces/index.ts`. Done when: the basic item is reimplemented through it with all Phase 1 tests still passing.
 - [ ] **6.2 Face-down item** (level 6).
 - [ ] **6.3 Sock pair** (level 15): 2 pegs on a line, 1 slot in the basket.
 - [ ] **6.4 Big towel** (level 25): 2 pegs.

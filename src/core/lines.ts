@@ -1,6 +1,7 @@
 // Washing lines and the line queue (FEATURES 4.2). Functions that change the
 // lines say so; they change the LineState they are given.
 
+import { blockedPegs, takesColour } from './pieces/index';
 import type { Colour, Item, Line, LineSpec, LineState } from './types';
 
 /** Builds the line state of a level: the first `activeCount` lines on screen, the rest queued. */
@@ -21,19 +22,19 @@ export function usedPegs(line: Line): number {
   return line.filled.reduce((sum, item) => sum + item.pegs, 0);
 }
 
-/** Pegs still free on a line. */
+/** Pegs still free on a line (pegs a piece sits on, such as a bird, are not free). */
 export function freePegs(line: Line): number {
-  return line.pegs - usedPegs(line);
+  return line.pegs - usedPegs(line) - blockedPegs(line);
 }
 
-/** True when a line has no free pegs and should dry. */
+/** True when clothes use every peg of a line, so it dries. */
 export function isFull(line: Line): boolean {
-  return freePegs(line) <= 0;
+  return usedPegs(line) >= line.pegs;
 }
 
-/** True when the item matches the line's colour and fits on its free pegs. */
+/** True when the line's colour takes the item (its piece decides) and it fits on the free pegs. */
 export function canHang(line: Line, item: Item): boolean {
-  return line.colour === item.colour && freePegs(line) >= item.pegs;
+  return takesColour(item, line.colour) && freePegs(line) >= item.pegs;
 }
 
 /**

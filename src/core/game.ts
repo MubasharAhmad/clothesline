@@ -5,6 +5,7 @@ import { tappableItems } from './board';
 import { TapItemCommand } from './commands';
 import type { GameEvent } from './events';
 import { nextLinesPreview } from './lines';
+import { tapBlocked, tappableHeld } from './pieces/index';
 import { createGameState } from './state';
 import type { Colour, GameRules, GameState, LevelData } from './types';
 
@@ -113,9 +114,12 @@ export class Game {
     if (this.current.status === 'playing' && ms > 0) this.current.stats.elapsedMs += ms;
   }
 
-  /** Ids of the pile items that can be tapped now. */
+  /** Ids of the items that can be tapped now: uncovered pile items no piece blocks, then held items that are ready. */
   tappableIds(): string[] {
-    return tappableItems(this.current).map((item) => item.id);
+    return [
+      ...tappableItems(this.current).filter((item) => !tapBlocked(item, this.current)),
+      ...tappableHeld(this.current),
+    ].map((item) => item.id);
   }
 
   /** Colours of the next queued lines, next first. */

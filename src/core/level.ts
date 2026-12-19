@@ -3,6 +3,7 @@
 // levels/schema.json describes the same format for editors; a test keeps the two in step.
 
 import { metricsShape } from './metrics';
+import { checkLevelPieces, itemPieceNamed, specialPieceNames } from './pieces/index';
 import { bool, CheckError, fail, list, num, obj, oneOf, opt, record, scalar, str } from './check';
 import {
   colours,
@@ -19,8 +20,8 @@ import {
 /** Level file format version this game reads. */
 export const levelVersion = 1;
 
-/** Special pieces the rules support. Phase 6 adds names here as each piece is built. */
-export const supportedPieces: readonly string[] = [];
+/** Special pieces the rules support (src/core/pieces); each Phase 6 and 7 step adds one. */
+export const supportedPieces: readonly string[] = specialPieceNames;
 
 export class LevelError extends Error {
   override name = 'LevelError';
@@ -76,6 +77,9 @@ function toItem(raw: RawItem): Item {
   if (raw.special !== undefined) {
     special = { piece: raw.special.piece, params: raw.special.params ?? {} };
   }
+  // A piece with fixed pegs (sock pair, big towel) takes them unless the file says otherwise;
+  // checkRules then rejects a file that gives other pegs.
+  const fixedPegs = special === null ? undefined : itemPieceNamed(special.piece)?.pegs;
   return {
     id: raw.id,
     kind: raw.kind,
@@ -86,7 +90,7 @@ function toItem(raw: RawItem): Item {
     h: raw.h,
     layer: raw.layer,
     faceDown: raw.faceDown ?? false,
-    pegs: raw.pegs ?? 1,
+    pegs: raw.pegs ?? fixedPegs ?? 1,
     special,
   };
 }
@@ -124,8 +128,22 @@ function checkRules(level: LevelData): void {
         `${path} does not fit inside the board (${String(board.width)} x ${String(board.height)})`,
       );
     }
-    if (item.special !== null && !supportedPieces.includes(item.special.piece)) {
-      throw new CheckError(`${path}.special.piece "${item.special.piece}" is not supported yet`);
+    if (item.special !== null) {
+      const piece = itemPieceNamed(item.special.piece);
+      if (piece === undefined) {
+        throw new CheckError(`${path}.special.piece "${item.special.piece}" is not supported yet`);
+      }
+      if (piece.pegs !== undefined && item.pegs !== piece.pegs) {
+        throw new CheckError(
+          `${path}.pegs must be ${String(piece.pegs)} for a ${piece.name}, got ${String(item.pegs)}`,
+        );
+      }
+      if (piece.kinds !== undefined && !piece.kinds.includes(item.kind)) {
+        throw new CheckError(
+          `${path}.kind must be ${piece.kinds.map((k) => `"${k}"`).join(' or ')} for a ${piece.name}, got "${item.kind}"`,
+        );
+      }
+      piece.checkItem?.(item, level, path);
     }
     if (item.pegs === 2 && !lines.some((line) => line.colour === item.colour && line.pegs >= 2)) {
       throw new CheckError(`${path} takes 2 pegs but no ${item.colour} line has 2 or more pegs`);
@@ -177,6 +195,7 @@ export function loadLevel(json: unknown): LevelData {
     if (raw.background !== undefined) level.background = raw.background;
     if (raw.soundtrack !== undefined) level.soundtrack = raw.soundtrack;
     checkRules(level);
+    checkLevelPieces(level);
     return level;
   } catch (error) {
     if (error instanceof CheckError) throw new LevelError(error.message);

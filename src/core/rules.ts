@@ -3,21 +3,28 @@
 import { isBasketFull } from './basket';
 import type { GameEvent } from './events';
 import { allLinesDone } from './lines';
+import { heldItems, tappableHeld } from './pieces/index';
 import type { GameRules, GameState, GameStats, LossReason, Stars } from './types';
 
-/** Won when the pile and basket are empty and every line that held clothes has dried. */
+/** Won when the pile, the basket and every piece that holds items are empty, and every line that held clothes has dried. */
 export function isWon(state: GameState): boolean {
-  return state.pile.length === 0 && state.basket.items.length === 0 && allLinesDone(state.lines);
+  return (
+    state.pile.length === 0 &&
+    state.basket.items.length === 0 &&
+    heldItems(state).length === 0 &&
+    allLinesDone(state.lines)
+  );
 }
 
 /**
  * Why the level is lost, or null. The basket filling up ends the level: only an item that no
  * line could take goes in, so a full basket means the item just added can't move (FEATURES 4.4, 4.6).
- * "stuck" covers an empty pile with the level not won, which 2-peg items can cause.
+ * "stuck" covers an empty pile with nothing else to tap and the level not won, which 2-peg
+ * items can cause (or a muddy item still washing when the pile runs out).
  */
 export function findLoss(state: GameState): LossReason | null {
   if (isBasketFull(state.basket)) return 'basketFull';
-  if (state.pile.length === 0 && !isWon(state)) return 'stuck';
+  if (state.pile.length === 0 && tappableHeld(state).length === 0 && !isWon(state)) return 'stuck';
   return null;
 }
 

@@ -1,13 +1,26 @@
 // Move commands. A command works on a copy of the state, returns the new state and
 // the events it caused, and keeps the state from before so it can undo itself.
+// Piece rules plug in through src/core/pieces (PLAN 6.1); nothing here names a piece.
 
 import { addToBasket, autoMoveToLine, isBasketFull, isBasketWarning } from './basket';
-import { isCovered, revealUncovered, takeFromPile } from './board';
+import { isCovered, takeFromPile } from './board';
 import type { GameEvent } from './events';
-import { dryLine, findLineFor, hangItem, isFull, lineAt } from './lines';
+import { dryLine, findLineFor, hangItem, isFull } from './lines';
+import {
+  afterMove,
+  holdItem,
+  lineDried,
+  pieceOf,
+  pileChanged,
+  type PieceContext,
+  takeHeld,
+  tapBlocked,
+  tappableHeld,
+  type TapRoute,
+} from './pieces/index';
 import { settleEnd } from './rules';
 import { cloneState } from './state';
-import type { GameState } from './types';
+import type { GameState, Item } from './types';
 
 /** What a command did. `changed` is false when the action had no effect (for example a covered item). */
 export interface MoveResult {
@@ -16,25 +29,50 @@ export interface MoveResult {
   changed: boolean;
 }
 
-/** Dries the line in a slot while it is full, sliding in queued lines and auto-moving basket items. */
-function settleLine(state: GameState, slot: number, events: GameEvent[]): boolean {
-  let line = lineAt(state.lines, slot);
+/** Moves basket items that fit onto the line in a slot, with an event for each. */
+export function autoMoveInto(ctx: PieceContext, slot: number): void {
+  const line = ctx.state.lines.active[slot];
+  if (line === null || line === undefined) return;
+  for (const moved of autoMoveToLine(ctx.state.basket, line)) {
+    ctx.events.push({ type: 'basketAutoMove', itemId: moved.id, lineId: line.id, slot });
+  }
+}
+
+/**
+ * Dries every full line, starting from one slot: a full line dries, level pieces react (a bird
+ * on a neighbouring line flies off), then the next queued line slides in and basket items jump
+ * onto it. Any slot that is full again is dried in turn. Returns true if a line dried.
+ */
+export function settleLines(ctx: PieceContext, start: number): boolean {
+  const work = [start];
+  const recheck = (slot: number): void => {
+    work.push(slot);
+  };
   let dried = false;
-  while (isFull(line)) {
-    const result = dryLine(state.lines, slot);
+  for (let slot = work.shift(); slot !== undefined; slot = work.shift()) {
+    const line = ctx.state.lines.active[slot];
+    if (line === null || line === undefined || !isFull(line)) continue;
+    const result = dryLine(ctx.state.lines, slot);
     dried = true;
-    events.push({ type: 'lineDried', lineId: result.dried.id, slot });
-    if (result.arrived === null) break;
-    line = result.arrived;
-    events.push({ type: 'lineArrived', lineId: line.id, slot });
-    for (const moved of autoMoveToLine(state.basket, line)) {
-      events.push({ type: 'basketAutoMove', itemId: moved.id, lineId: line.id, slot });
-    }
+    ctx.events.push({ type: 'lineDried', lineId: result.dried.id, slot });
+    lineDried(ctx, slot, recheck);
+    if (result.arrived === null) continue;
+    ctx.events.push({ type: 'lineArrived', lineId: result.arrived.id, slot });
+    autoMoveInto(ctx, slot);
+    recheck(slot);
   }
   return dried;
 }
 
-/** Tapping a pile item (FEATURES 4.4): to a line of its colour if one has room, else to the basket. */
+/** Where a tap sends an item: its piece decides, else a line of its colour, else the basket. */
+function routeOf(item: Item, state: GameState): TapRoute {
+  const special = pieceOf(item).route?.(item, state);
+  if (special !== undefined) return special;
+  const slot = findLineFor(state.lines, item);
+  return slot === -1 ? { to: 'basket' } : { to: 'line', slot };
+}
+
+/** Tapping an item (FEATURES 4.4): to a line of its colour if one has room, else to the basket. */
 export class TapItemCommand {
   readonly kind = 'tapItem';
   readonly itemId: string;
@@ -65,42 +103,46 @@ export class TapItemCommand {
       changed: false,
     });
     if (current.status !== 'playing') return unchanged();
-    const target = current.pile.find((item) => item.id === this.itemId);
+    const onPile = current.pile.find((item) => item.id === this.itemId);
+    const held = tappableHeld(current).find((item) => item.id === this.itemId);
+    const target = onPile ?? held;
     if (target === undefined) return unchanged();
-    if (isCovered(target, current.pile))
+    if (onPile !== undefined && (isCovered(onPile, current.pile) || tapBlocked(onPile, current)))
       return unchanged([{ type: 'itemBlocked', itemId: this.itemId }]);
 
-    const state = cloneState(current);
-    const events: GameEvent[] = [];
-    const lineSlot = findLineFor(state.lines, target);
-    if (lineSlot === -1 && isBasketFull(state.basket)) return unchanged();
+    const route = routeOf(target, current);
+    if (route.to === 'basket' && isBasketFull(current.basket)) return unchanged();
 
-    const item = takeFromPile(state.pile, this.itemId);
-    /* v8 ignore next -- the item was found on this pile a moment ago */
+    const state = cloneState(current);
+    const ctx: PieceContext = { state, events: [] };
+    const item =
+      onPile !== undefined ? takeFromPile(state.pile, this.itemId) : takeHeld(state, this.itemId);
+    /* v8 ignore next -- the item was found in this state a moment ago */
     if (item === undefined) return unchanged();
     state.stats.moves += 1;
-    if (lineSlot !== -1) {
-      const line = hangItem(state.lines, lineSlot, item);
-      events.push({ type: 'itemMoved', itemId: item.id, lineId: line.id, slot: lineSlot });
-    } else {
+    if (route.to === 'line') {
+      const line = hangItem(state.lines, route.slot, item);
+      ctx.events.push({ type: 'itemMoved', itemId: item.id, lineId: line.id, slot: route.slot });
+    } else if (route.to === 'basket') {
       const basketSlot = addToBasket(state.basket, item);
-      events.push({ type: 'itemToBasket', itemId: item.id, basketSlot });
+      ctx.events.push({ type: 'itemToBasket', itemId: item.id, basketSlot });
       state.stats.basketPeak = Math.max(state.stats.basketPeak, state.basket.items.length);
+    } else {
+      holdItem(ctx, route.piece, item);
     }
-    for (const revealed of revealUncovered(state.pile)) {
-      events.push({ type: 'itemRevealed', itemId: revealed.id, colour: revealed.colour });
-    }
-    if (lineSlot !== -1) this.driedLine = settleLine(state, lineSlot, events);
-    if (lineSlot === -1 && isBasketWarning(state.basket)) {
-      events.push({
+    if (onPile !== undefined) pileChanged(ctx);
+    if (route.to === 'line') this.driedLine = settleLines(ctx, route.slot);
+    afterMove(ctx, current, item.id);
+    if (route.to === 'basket' && isBasketWarning(state.basket)) {
+      ctx.events.push({
         type: 'basketWarning',
         used: state.basket.items.length,
         slots: state.basket.slots,
       });
     }
-    events.push(...settleEnd(state));
+    ctx.events.push(...settleEnd(state));
     this.before = cloneState(current);
-    return { state, events, changed: true };
+    return { state, events: ctx.events, changed: true };
   }
 
   /** The state from before the move. Throws if the move has not run. */

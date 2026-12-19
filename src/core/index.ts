@@ -7,6 +7,7 @@ export * from './lines';
 export * from './basket';
 export * from './events';
 export * from './state';
+export * from './pieces/index';
 export * from './commands';
 export * from './rules';
 export * from './game';

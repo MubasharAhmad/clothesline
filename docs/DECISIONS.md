@@ -147,3 +147,9 @@ Choice: `tools/preview/index.html` is a second Vite input, so it is built and se
 Why: the preview must show a level exactly as players see it, so it runs the real scene rather than a copy; plain HTML controls are quicker to build and test than a Phaser UI for a tool.
 Revisit if: Phase 19's web release must not ship tool pages; then build the preview only in a separate tools build.
 
+
+## D23: Special pieces plug in as item pieces and level pieces
+Date: 2026-12-19 · Status: decided (step 6.1)
+Choice: `src/core/pieces/` holds two kinds of plug-in. An **item piece** (`ItemPiece`) decides how one kind of item behaves: fixed pegs and kinds, extra level-file checks, the line colours that take it, whether it may jump from the basket onto a line, and an optional tap route (a line, the basket, or "hold" by a level piece). The basic item is the item piece `basic`. A **level piece** (`LevelPiece`) acts on the whole level: it can hold items outside the pile, lines and basket (and say which can be tapped), block taps, block pegs on a line, and react when the pile changes, a line dries or a move ends. `commands.ts` runs one tap as: route, take the item (from the pile or a piece), place it, pile-changed hooks, settle lines, move hooks, basket warning, win or loss; it never names a piece. Lines settle from a work list: a full line dries, level pieces react to the dried slot (and may ask for another slot to be checked), then the next line slides in and basket items jump onto it. The face-down reveal moved into the `faceDown` level piece. Item pieces live in `itemPieces.ts` apart from level pieces so `lines.ts` and `basket.ts` can ask an item's rules without an import loop.
+Why: PLAN 6.1 and AGENTS.md rule 7: seven pieces in Phase 6 and seven in Phase 7 must not each add branches to the move code.
+Revisit if: a piece needs a hook that runs in the middle of placing an item; add the hook here rather than a branch in commands.ts.

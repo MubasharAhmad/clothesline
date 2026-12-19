@@ -2,6 +2,7 @@
 // Functions that change the basket say so; they change the BasketState they are given.
 
 import { canHang } from './lines';
+import { pieceOf } from './pieces/index';
 import type { BasketState, Item, Line } from './types';
 
 /** An empty basket with this many slots. */
@@ -32,14 +33,14 @@ export function addToBasket(basket: BasketState, item: Item): number {
 }
 
 /**
- * Moves basket items that match a line onto it, oldest first, while they fit.
- * Called when a line gains free pegs (a new line arrives). Changes the basket and the line;
+ * Moves basket items that match a line onto it, oldest first, while they fit. Items whose piece
+ * says they don't jump (a muddy item) stay. Called when a line gains free pegs. Changes the basket and the line;
  * returns the moved items in the order they moved.
  */
 export function autoMoveToLine(basket: BasketState, line: Line): Item[] {
   const moved: Item[] = [];
   for (const item of [...basket.items]) {
-    if (canHang(line, item)) {
+    if (pieceOf(item).autoMoves(item) && canHang(line, item)) {
       line.filled.push(item);
       moved.push(item);
     }
