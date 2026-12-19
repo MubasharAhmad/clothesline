@@ -3,6 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { checkLayoutReport, type LayoutReport } from '../src/layout/layoutReport.ts';
 import { deviceMatrix, type MatrixDevice } from './devices.ts';
 import { callHook } from './hooks.ts';
+import { solutions } from './solutions.ts';
 
 // Phase 3: the gameplay screen (LevelScene) with a real level.
 
@@ -144,4 +145,39 @@ test('step 3.5: basket slots fit the basket and stay at least 40 px', async ({
     if (basket !== undefined) expect(inside(basket, slot)).toBe(true);
   }
   expect(await callHook<number>(page, 'level', 'warningSlot')).toBe(-1);
+});
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+async function tapItem(page: Page, id: string, touch: boolean): Promise<void> {
+  const point = await callHook<Point | undefined>(page, 'level', 'pointOf', [id]);
+  if (point === undefined) throw new Error(`${id} is not on the pile`);
+  if (touch) await page.touchscreen.tap(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
+}
+
+async function status(page: Page): Promise<string> {
+  return (await callHook<{ status: string }>(page, 'level', 'state')).status;
+}
+
+const twoSizes = ['standard-phone', 'laptop'];
+
+test('step 3.6: tapping through a scripted level wins it', async ({ page }, testInfo) => {
+  test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-basic');
+  const taps = solutions['test-basic'] ?? [];
+  for (const [index, id] of taps.entries()) {
+    await tapItem(page, id, device.touch);
+    await expect
+      .poll(
+        async () =>
+          (await callHook<{ stats: { moves: number } }>(page, 'level', 'state')).stats.moves,
+      )
+      .toBe(index + 1);
+  }
+  await expect.poll(async () => status(page)).toBe('won');
 });

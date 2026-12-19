@@ -1,0 +1,37 @@
+import { loadConfig } from '@config/index';
+import { Game } from '@core/index';
+import { getLevel } from '@game/levels';
+import { describe, expect, it } from 'vitest';
+import { solutions } from '../../e2e/solutions.ts';
+import { findWin } from './solve';
+
+// The browser tests tap these orders to win; they must keep winning in the core.
+
+const balance = loadConfig().balance;
+const rules = {
+  continueExtraSlots: balance.continueExtraSlots,
+  threeStarBasketMax: balance.threeStarBasketMax,
+};
+
+describe('stored winning tap orders', () => {
+  for (const [id, taps] of Object.entries(solutions)) {
+    it(`wins ${id}`, () => {
+      const level = getLevel(id);
+      expect(level).toBeDefined();
+      if (level === undefined) return;
+      const game = Game.start(level, 1, rules);
+      for (const tap of taps) {
+        expect(game.tappableIds(), `${tap} can be tapped`).toContain(tap);
+        game.tap(tap);
+      }
+      expect(game.state.status).toBe('won');
+    });
+  }
+
+  it('the test solver finds a win for every stored level', () => {
+    for (const id of Object.keys(solutions)) {
+      const level = getLevel(id);
+      if (level !== undefined) expect(findWin(level, 1, rules)).toBeDefined();
+    }
+  });
+});
