@@ -74,8 +74,15 @@ const game = new Game({
 });
 game.registry.set(urlFlagsKey, flags);
 // Reduced motion (FEATURES 20) from ?motion= or the system setting, until the settings screen (Phase 9).
-const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-setMotion(game, new Motion(motionSettingFrom(flags.motion, prefersReduced)));
+const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motion = new Motion(motionSettingFrom(flags.motion, reducedQuery.matches));
+setMotion(game, motion);
+// Without a page flag, a change of the system setting applies at once (running sway and shakes stop).
+if (flags.motion === undefined) {
+  reducedQuery.addEventListener('change', () => {
+    motion.set(motionSettingFrom(undefined, reducedQuery.matches));
+  });
+}
 
 // Sound (step 4.7): unlocked by the first touch, silent while the page is hidden.
 const audio = new WebAudioService(

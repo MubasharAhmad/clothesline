@@ -336,3 +336,35 @@ test('steps 4.7 and 4.8: sounds play after the first tap, stay silent when hidde
       key,
     ).toBe(true);
 });
+
+test.describe('step 4.9: the system reduced-motion setting', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('turns every effect to its still version: no shake, flash or sway', async ({
+    page,
+  }, testInfo) => {
+    test.slow();
+    test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
+    const device = deviceFor(testInfo.project.name);
+    // No page flag: the setting comes from the system preference.
+    await openLevel(page, device, 'test-double');
+    expect(await callHook<string>(page, 'level', 'motion')).toBe('reduced');
+    const taps = solutions['test-double'] ?? [];
+    for (const [index, id] of taps.entries()) {
+      await tapItem(page, id, device.touch);
+      if (index === 3) {
+        await settled(page);
+        expect(await warning(page)).toEqual({ slot: 4, shaking: false, pulsing: false });
+        expect(await callHook<string[]>(page, 'level', 'rotations')).toEqual([]);
+      }
+    }
+    await settled(page);
+    expect(await status(page)).toBe('won');
+    expect(await callHook<string[]>(page, 'level', 'rotations')).toEqual([]);
+    const log = await fxLog(page);
+    const kinds = new Set(log.map((record) => record.fx));
+    for (const fx of ['flight.land', 'line.sway', 'dry.glint', 'dry.glow', 'basket.warning'])
+      expect(kinds.has(fx), fx).toBe(true);
+    expect(log.filter((record) => record.path === 'full')).toEqual([]);
+  });
+});
