@@ -7,7 +7,8 @@ import { LayoutOverlayScene } from '@game/debug/LayoutOverlay';
 import { layoutReport } from '@game/debug/layoutReport';
 import { enableTestHooks, setTestHook } from '@game/debug/testHooks';
 import { watchFrameTimes } from '@game/frameWatch';
-import { urlFlagsKey } from '@game/gameRegistry';
+import { Motion, motionSettingFrom } from '@game/fx/motion';
+import { setMotion, urlFlagsKey } from '@game/gameRegistry';
 import { BootScene, HomeScene, LevelScene, PreloadScene } from '@game/scenes/index';
 import { browserTimers, browserViewportSource } from '@platform/browserViewport';
 import { applyDisplay, backingSize, getDisplay } from '@platform/display';
@@ -67,6 +68,9 @@ const game = new Game({
   ],
 });
 game.registry.set(urlFlagsKey, flags);
+// Reduced motion (FEATURES 20) from ?motion= or the system setting, until the settings screen (Phase 9).
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+setMotion(game, new Motion(motionSettingFrom(flags.motion, prefersReduced)));
 
 const viewportLog: Viewport[] = [];
 setTestHook('display', () => ({ ...getDisplay(game) }));

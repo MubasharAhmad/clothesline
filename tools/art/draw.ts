@@ -81,6 +81,33 @@ function star(): Shape {
   return polygon(points);
 }
 
+/** A four-point sparkle, white with no outline (sun glint). */
+function sparkle(): Shape {
+  const points: [number, number][] = [];
+  for (let i = 0; i < 8; i += 1) {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 4;
+    const radius = i % 2 === 0 ? 0.48 : 0.12;
+    points.push([0.5 + Math.cos(angle) * radius, 0.5 + Math.sin(angle) * radius]);
+  }
+  return polygon(points);
+}
+
+/** A soft cloud of three blobs (steam puff). */
+const puffShape = union(
+  ellipse(0.35, 0.58, 0.25, 0.22),
+  ellipse(0.62, 0.55, 0.26, 0.24),
+  ellipse(0.5, 0.38, 0.24, 0.22),
+);
+
+const coinIcon: Sampler = (x, y) => {
+  const disc = ellipse(0.5, 0.5, 0.46, 0.46);
+  if (!disc(x, y)) return undefined;
+  if (nearEdge(disc, x, y, outlineWidth * 1.5)) return outline;
+  const ring = ellipse(0.5, 0.5, 0.32, 0.32);
+  if (ring(x, y) && nearEdge(ring, x, y, outlineWidth)) return outline;
+  return shaded(y * 0.8);
+};
+
 const pauseIcon: Sampler = (x, y) => {
   const disc = ellipse(0.5, 0.5, 0.46, 0.46);
   if (!disc(x, y)) return undefined;
@@ -136,5 +163,15 @@ export function drawFrames(itemSize: number): Frame[] {
   add(partFrames.star, iconSize, iconSize, solid(star(), 0.05));
   add(partFrames.pause, iconSize, iconSize, pauseIcon);
   add(partFrames.booster, itemSize, itemSize, solid(ellipse(0.5, 0.5, 0.46, 0.46), 0.03));
+  const glow = sparkle();
+  add(partFrames.glint, iconSize, iconSize, (x, y) => (glow(x, y) ? white : undefined));
+  add(partFrames.puff, iconSize, iconSize, (x, y) => (puffShape(x, y) ? white : undefined));
+  add(
+    partFrames.scrap,
+    Math.round(iconSize / 2),
+    Math.round(iconSize / 3),
+    solid(roundRect(0.05, 0.08, 0.9, 0.84, 0.15), 0.1),
+  );
+  add(partFrames.coin, iconSize, iconSize, coinIcon);
   return frames;
 }

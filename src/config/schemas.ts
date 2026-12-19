@@ -175,6 +175,12 @@ export const artSchema = obj({
     landMs: ms,
     landSquash: share,
     landGlow: share,
+    swayAngle: num({ min: 0, max: 0.5 }),
+    swayPeriodMs: num({ min: 100, integer: true }),
+    glintColour: hexColour,
+    glintShare: share,
+    flutterDelayShare: share,
+    rollDelayShare: share,
   }),
 });
 

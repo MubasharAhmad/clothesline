@@ -8,11 +8,15 @@ import {
   type LineCatalog,
   modelFromState,
 } from '../model/boardModel';
+import { Random } from '@core/random';
+import { hex } from '../assets/palette';
+import { lineSlot } from '../model/placement';
 import type { BoardView } from '../views/BoardView';
 import { depth } from '../views/depths';
 import { flyArc, land } from './flight';
+import { type DryLook, flutterAway, glint, LineSway, puffs } from './lineFx';
 import type { Motion } from './motion';
-import { blowAway, flip, flyTo } from './tweens';
+import { flip, flyTo } from './tweens';
 
 // Plays core events on screen in order (PLAN step 3.7). The core is always
 // ahead: each tap's events wait here and are played one by one into the
@@ -32,6 +36,7 @@ export interface FlightTiming {
 
 /** Flights kept for the timing check. */
 const flightLogLimit = 40;
+const effectSeed = 7;
 
 interface Entry {
   events: GameEvent[];
@@ -63,6 +68,10 @@ export class AnimationQueue {
   private readonly anim: Animation;
   private readonly fx: Fx;
   private readonly flightLog: FlightTiming[] = [];
+  /** Hung clothes swing gently (step 4.2). */
+  readonly sway: LineSway;
+  /** Jitter for effects such as puffs, seeded so runs look the same. */
+  private readonly random = new Random(effectSeed);
   private readonly entries: Entry[] = [];
   private readonly running = new Set<Running>();
   /** When the last item flying to each line slot lands (scene time, ms). */
@@ -75,6 +84,20 @@ export class AnimationQueue {
     this.options = options;
     this.anim = options.art.animation;
     this.fx = options.art.fx;
+    this.sway = new LineSway(options.board.items, options.motion, {
+      angle: this.fx.swayAngle,
+      periodMs: this.fx.swayPeriodMs,
+    });
+  }
+
+  /** Called every frame with the scene clock. */
+  update(timeMs: number): void {
+    this.sway.update(timeMs);
+  }
+
+  /** Stops loops and listeners when the scene ends. */
+  destroy(): void {
+    this.sway.destroy();
   }
 
   /** Recent flights, newest last. */
@@ -247,6 +270,7 @@ export class AnimationQueue {
       case 'moveUndone':
       case 'continued':
         board.setModel(modelFromState(entry.after));
+        this.sway.sync(this.hangingIds());
         return 0;
       case 'itemBlocked':
         return 0;
@@ -274,7 +298,13 @@ export class AnimationQueue {
       board.placeItem(id);
       // A flight ended early by a re-layout snaps into place without a landing.
       if (completed) this.landing(id);
+      if (this.model.places.get(id)?.at === 'line') this.sway.add(id);
     });
+  }
+
+  /** Items hanging on a line in the screen model. */
+  private hangingIds(): string[] {
+    return [...this.model.places].filter(([, place]) => place.at === 'line').map(([id]) => id);
   }
 
   /** The landing squash (or brief glow) once an item reaches its peg or slot. */
@@ -309,28 +339,67 @@ export class AnimationQueue {
     if (geom !== undefined) this.options.board.basket.draw(this.model, geom);
   }
 
-  /** Clothes blow away and the line slides off (FEATURES 4.2). Call before the model changes. */
+  /**
+   * A full line dries (FEATURES 4.2 and 17.3, step 4.2): a sun glint runs along
+   * the rope, steam puffs rise, then the clothes flutter off and the line rolls
+   * away. Call before the model changes.
+   */
   private dry(slot: number): void {
-    const { board, scene } = this.options;
+    const { board, scene, motion } = this.options;
     const line = this.model.lines[slot];
-    const rise = board.geom?.lines.h ?? 0;
-    for (const id of line?.items ?? []) {
+    const geom = board.geom;
+    if (geom === undefined || line === null || line === undefined) return;
+    const g = lineSlot(geom, slot, line.pegs);
+    const look: DryLook = {
+      startX: g.startX,
+      endX: g.endX,
+      ropeY: g.ropeY,
+      itemSize: g.itemSize,
+      glintColour: hex(this.fx.glintColour),
+      rise: geom.lines.h,
+      depth: depth.effects,
+    };
+    const dryMs = this.ms(this.anim.dryMs);
+    const shine = glint(scene, look, dryMs * this.fx.glintShare, motion);
+    if (shine !== undefined) this.track(shine.tween, shine.finish);
+    const points: { x: number; y: number }[] = [];
+    line.items.forEach((id, index) => {
       const view = board.items.get(id);
-      if (view === undefined) continue;
+      if (view === undefined) return;
+      this.sway.remove(id);
+      const r = view.rect;
+      points.push({ x: r.x + r.w / 2, y: r.y + r.h * 0.8 });
       view.setDepth(depth.flying);
-      this.track(
-        blowAway(scene, view, rise, this.ms(this.anim.dryMs), () => undefined),
-        () => {
-          board.placeItem(id);
+      const tween = flutterAway(
+        scene,
+        view,
+        look,
+        {
+          duration: dryMs * (1 - this.fx.flutterDelayShare),
+          delay: dryMs * this.fx.flutterDelayShare,
+          index,
         },
+        motion,
       );
-    }
-    this.slide(slot, 0, board.lines.slideDistance, this.anim.dryMs, () => {
-      const geom = board.geom;
-      if (geom !== undefined && this.model.lines[slot] === null) {
-        board.lines.drawSlot(this.model, geom, slot);
-      }
+      this.track(tween, () => {
+        board.placeItem(id);
+      });
     });
+    const steam = puffs(scene, points, look, dryMs, motion, this.random);
+    this.track(steam.tween, steam.finish);
+    this.slide(
+      slot,
+      0,
+      board.lines.slideDistance,
+      this.anim.dryMs * (1 - this.fx.rollDelayShare),
+      () => {
+        const now = board.geom;
+        if (now !== undefined && this.model.lines[slot] === null) {
+          board.lines.drawSlot(this.model, now, slot);
+        }
+      },
+      dryMs * this.fx.rollDelayShare,
+    );
   }
 
   /** The next line slides in from the side. Call after the model changes. */
@@ -351,7 +420,14 @@ export class AnimationQueue {
     });
   }
 
-  private slide(slot: number, from: number, to: number, ms: number, finish: () => void): void {
+  private slide(
+    slot: number,
+    from: number,
+    to: number,
+    ms: number,
+    finish: () => void,
+    delay = 0,
+  ): void {
     const { board, scene } = this.options;
     const layers = board.lines.layers(slot);
     board.lines.setOffset(slot, from);
@@ -359,6 +435,7 @@ export class AnimationQueue {
       targets: layers,
       x: to,
       duration: this.ms(ms),
+      delay,
       ease: 'Cubic.easeInOut',
     });
     this.track(tween, () => {
@@ -374,5 +451,6 @@ export class AnimationQueue {
     if (diffModels(this.model, truth).length === 0) return;
     this.fixCount += 1;
     this.options.board.setModel(truth);
+    this.sway.sync(this.hangingIds());
   }
 }

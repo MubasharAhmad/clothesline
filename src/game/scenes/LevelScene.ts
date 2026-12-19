@@ -120,17 +120,26 @@ export class LevelScene extends BaseScene {
       lineParts: () => board.lines.partBounds(),
       basketSlots: () => board.basket.slotRects,
       warningSlot: () => board.basket.warningSlot,
+      motion: () => motion.setting,
+      fxLog: () => motion.log.map((record) => ({ ...record })),
+      swaying: () => this.queue?.sway.ids ?? [],
+      rotations: () =>
+        [...board.items.values()].filter((view) => view.rotation !== 0).map((view) => view.info.id),
       timing: () => ({
         taps: [...this.tapFrames],
         flights: (this.queue?.flights ?? []).map((flight) => ({ ...flight })),
       }),
     });
+    this.events.once('shutdown', () => {
+      this.queue?.destroy();
+    });
     this.startLayout();
     document.body.dataset.scene = SceneKey.Level;
   }
 
-  override update(_time: number, delta: number): void {
+  override update(time: number, delta: number): void {
     this.core?.addTime(delta);
+    this.queue?.update(time);
   }
 
   protected onLayout(spec: LayoutSpec): void {

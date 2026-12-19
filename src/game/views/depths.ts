@@ -9,6 +9,8 @@ export const depth = {
   pegs: 250,
   /** Items flying between places. */
   flying: 300,
+  /** Glints, puffs, confetti and coins. */
+  effects: 400,
   /** Win and lose panels. */
   overlay: 1000,
 } as const;

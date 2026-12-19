@@ -2,8 +2,8 @@ import type { Rect } from '@layout/index';
 import type { Scene, Tweens } from 'phaser';
 import type { ItemView } from '../views/ItemView';
 
-// Simple placeholder motion for Phase 3. Phase 4 replaces these with the arc
-// flight, squash, unfold and wobble from FEATURES 17.3 and 19.
+// Simple motion from Phase 3, still used for basket shifts. Phase 4 effects
+// live in flight.ts, lineFx.ts and itemFx.ts.
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -36,29 +36,6 @@ export function flyTo(
       view.place(to);
       onComplete?.();
     },
-  });
-}
-
-/** Floats an item up and fades it out, as a dried line's clothes blow away. */
-export function blowAway(
-  scene: Scene,
-  view: ItemView,
-  rise: number,
-  duration: number,
-  onComplete: () => void,
-): Tweens.Tween {
-  const from = { ...view.rect };
-  const progress = { t: 0 };
-  return scene.tweens.add({
-    targets: progress,
-    t: 1,
-    duration,
-    ease: 'Quad.easeIn',
-    onUpdate: () => {
-      view.place({ ...from, y: from.y - rise * progress.t });
-      view.setAlpha(1 - progress.t);
-    },
-    onComplete,
   });
 }
 

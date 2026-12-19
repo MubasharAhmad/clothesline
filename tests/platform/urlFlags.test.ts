@@ -45,6 +45,12 @@ describe('parseUrlFlags', () => {
     expect(parseUrlFlags('?level=../x')).toEqual({ test: false });
   });
 
+  it('reads the motion setting and ignores a bad one', () => {
+    expect(parseUrlFlags('?motion=reduced')).toEqual({ test: false, motion: 'reduced' });
+    expect(parseUrlFlags('?motion=full')).toEqual({ test: false, motion: 'full' });
+    expect(parseUrlFlags('?motion=wobbly')).toEqual({ test: false });
+  });
+
   it('reads an animation speed only in test runs', () => {
     expect(parseUrlFlags('?test&animspeed=50')).toEqual({ test: true, animSpeed: 50 });
     expect(parseUrlFlags('?animspeed=50')).toEqual({ test: false });

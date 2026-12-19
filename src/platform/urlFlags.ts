@@ -32,6 +32,8 @@ export interface UrlFlags {
    * need the end of a level would otherwise wait minutes for its animations.
    */
   animSpeed?: number;
+  /** `?motion=full|reduced`: the motion setting until the settings screen exists (Phase 9). */
+  motion?: 'full' | 'reduced';
 }
 
 const minForcedScale = 0.5;
@@ -67,6 +69,8 @@ export function parseUrlFlags(search: string): UrlFlags {
   const animSpeed = Number(params.get('animspeed') ?? Number.NaN);
   if (flags.test && Number.isFinite(animSpeed) && animSpeed >= 1 && animSpeed <= maxAnimSpeed)
     flags.animSpeed = animSpeed;
+  const motion = params.get('motion');
+  if (motion === 'full' || motion === 'reduced') flags.motion = motion;
   const level = params.get('level');
   if (level !== null && /^[a-z0-9-]+$/.test(level)) flags.level = level;
   return flags;

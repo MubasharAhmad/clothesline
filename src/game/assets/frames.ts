@@ -48,6 +48,11 @@ export const partFrames = {
   star: 'star',
   pause: 'pause',
   booster: 'booster',
+  /** Effects (Phase 4): sun glint, steam puff, confetti scrap, coin. */
+  glint: 'glint',
+  puff: 'puff',
+  scrap: 'scrap',
+  coin: 'coin',
 } as const;
 
 /** Every frame the atlas must hold, for the tool and the atlas check. */

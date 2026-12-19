@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { callHook } from './hooks.ts';
 import { deviceFor, openLevel, settled, tapItem } from './levelHelpers.ts';
 
@@ -35,3 +35,52 @@ test('step 4.1: the flight starts in the same frame as the tap', async ({ page }
   expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
   expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
 });
+
+interface FxRecord {
+  fx: string;
+  path: 'full' | 'reduced';
+}
+
+async function fxLog(page: Page): Promise<FxRecord[]> {
+  return callHook<FxRecord[]>(page, 'level', 'fxLog');
+}
+
+function pathsOf(log: FxRecord[], fx: string): string[] {
+  return [...new Set(log.filter((record) => record.fx === fx).map((record) => record.path))];
+}
+
+for (const motion of ['full', 'reduced'] as const) {
+  test(`step 4.2: clothes sway and lines dry with effects (${motion} motion)`, async ({
+    page,
+  }, testInfo) => {
+    test.slow();
+    test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
+    const device = deviceFor(testInfo.project.name);
+    await openLevel(page, device, 'test-basic', undefined, `motion=${motion}`);
+    expect(await callHook<string>(page, 'level', 'motion')).toBe(motion);
+    // b3 then r3: one item hangs on each line.
+    for (const id of ['b3', 'r3']) await tapItem(page, id, device.touch);
+    await settled(page);
+    expect((await callHook<string[]>(page, 'level', 'swaying')).sort()).toEqual(['b3', 'r3']);
+    const turned = await callHook<string[]>(page, 'level', 'rotations');
+    if (motion === 'full') expect(turned.length).toBeGreaterThan(0);
+    else expect(turned).toEqual([]);
+    // b2, r1, b1: the blue line fills and dries.
+    for (const id of ['b2', 'r1', 'b1']) await tapItem(page, id, device.touch);
+    await expect.poll(async () => pathsOf(await fxLog(page), 'dry.puffs')).toEqual([motion]);
+    await page.screenshot({
+      path: `e2e-screenshots/fx-dry-${motion}-${testInfo.project.name}.png`,
+      scale: 'css',
+    });
+    await settled(page);
+    const log = await fxLog(page);
+    expect(pathsOf(log, 'dry.glint')).toEqual([motion]);
+    expect(pathsOf(log, 'dry.flutter')).toEqual([motion]);
+    expect(pathsOf(log, 'flight.land')).toEqual([motion]);
+    expect(pathsOf(log, 'line.sway')).toEqual([motion]);
+    // The dried blue items stopped swinging; the red ones still hang.
+    expect((await callHook<string[]>(page, 'level', 'swaying')).sort()).toEqual(['r1', 'r3']);
+    expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
+    expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
+  });
+}
