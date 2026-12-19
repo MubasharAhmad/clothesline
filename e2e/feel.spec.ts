@@ -181,3 +181,49 @@ for (const motion of ['full', 'reduced'] as const) {
     expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
   });
 }
+
+interface WinShown {
+  pools: {
+    confetti: { created: number; active: number };
+    coins: { created: number; active: number };
+  };
+  coins: number;
+  sessionCoins: number;
+}
+
+test('step 4.6: a win throws confetti and flies coins to the counter, from pools', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-basic');
+  const before = await callHook<WinShown>(page, 'level', 'win');
+  // Warmed up when the level starts.
+  expect(before.pools.confetti).toEqual({ created: 48, active: 0 });
+  expect(before.pools.coins).toEqual({ created: 8, active: 0 });
+  expect(before.coins).toBe(0);
+  for (const id of solutions['test-basic'] ?? []) await tapItem(page, id, device.touch);
+  await expect.poll(async () => pathsOf(await fxLog(page), 'win.confetti')).toEqual(['full']);
+  const during = await callHook<WinShown>(page, 'level', 'win');
+  expect(during.pools.confetti.created).toBe(48);
+  await page.screenshot({
+    path: `e2e-screenshots/fx-win-${testInfo.project.name}.png`,
+    scale: 'css',
+  });
+  await settled(page);
+  const after = await callHook<WinShown>(page, 'level', 'win');
+  // test-basic is a normal level: 20 coins (balance.json).
+  expect(after.coins).toBe(20);
+  expect(after.sessionCoins).toBe(20);
+  // No new objects after warm-up, and every one went back.
+  expect(after.pools).toEqual(before.pools);
+  expect(pathsOf(await fxLog(page), 'win.coins')).toEqual(['full']);
+  const panel = await callHook<{ button: { x: number; y: number } } | null>(page, 'level', 'panel');
+  expect(panel).not.toBeNull();
+  if (panel === null) return;
+  await press(page, panel.button, device.touch);
+  await expect.poll(async () => callHook<string>(page, 'level', 'id')).not.toBe('test-basic');
+  // The counter keeps the session's coins on the next level.
+  expect((await callHook<WinShown>(page, 'level', 'win')).coins).toBe(20);
+});

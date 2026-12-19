@@ -54,3 +54,15 @@ export function getMotion(scene: Scene): Motion {
 export function setMotion(scene: { registry: Scene['registry'] }, motion: Motion): void {
   scene.registry.set(motionKey, motion);
 }
+
+const coinsKey = 'sessionCoins';
+
+/** Coins won this session; the wallet in the save replaces this in Phases 9 and 10. */
+export function getSessionCoins(scene: Scene): number {
+  const coins: unknown = scene.registry.get(coinsKey);
+  return typeof coins === 'number' ? coins : 0;
+}
+
+export function setSessionCoins(scene: Scene, coins: number): void {
+  scene.registry.set(coinsKey, coins);
+}

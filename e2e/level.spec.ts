@@ -326,7 +326,7 @@ test('step 3.10: all five test levels can be won by tapping, one after another',
   page,
 }, testInfo) => {
   // Five levels in a row with animations; slow on CI's software renderer.
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   test.skip(!playProjects.includes(testInfo.project.name), 'runs on three sizes');
   const device = deviceFor(testInfo.project.name);
   await openLevel(page, device, 'dev-1');

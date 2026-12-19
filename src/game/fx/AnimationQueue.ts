@@ -17,7 +17,7 @@ import type { BoardView } from '../views/BoardView';
 import { depth } from '../views/depths';
 import { ComboFx } from './comboFx';
 import { flyArc, land } from './flight';
-import { type DryLook, flutterAway, glint, LineSway, puffs } from './lineFx';
+import { type DryLook, flutterAway, type FxPiece, glint, LineSway, puffs } from './lineFx';
 import type { Motion } from './motion';
 import { reveal } from './itemFx';
 import { flyTo } from './tweens';
@@ -76,6 +76,8 @@ export interface QueueOptions {
   coreState: () => GameState;
   /** Called once a win or loss has played. */
   onResult: (event: GameEvent) => void;
+  /** Starts the win effects (confetti, coins) as the win plays; `ms` scales a duration like the queue's own. */
+  onWin: (ms: (value: number) => number) => FxPiece[];
   /** Plays everything this many times faster (tests only, `?animspeed=`). */
   speedFactor?: number;
 }
@@ -311,6 +313,11 @@ export class AnimationQueue {
       case 'levelWon':
       case 'levelLost':
         applyEvent(this.model, event, catalog);
+        if (event.type === 'levelWon') {
+          for (const piece of this.options.onWin((value) => this.ms(value))) {
+            this.track(piece.tween, piece.finish);
+          }
+        }
         this.later(this.ms(this.anim.resultDelayMs), () => {
           this.options.onResult(event);
         });

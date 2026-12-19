@@ -8,7 +8,18 @@ import { AnimationQueue } from '../fx/AnimationQueue';
 import { lineCatalog } from '../model/boardModel';
 import { pickItem } from '../model/placement';
 import { setTestHook } from '../debug/testHooks';
-import { getGameConfig, getMotion, getUrlFlags } from '../gameRegistry';
+import { Random } from '@core/random';
+import type { FxPiece } from '../fx/lineFx';
+import { WinFx } from '../fx/winFx';
+import { colourLook } from '../assets/palette';
+import { depth } from '../views/depths';
+import {
+  getGameConfig,
+  getMotion,
+  getSessionCoins,
+  getUrlFlags,
+  setSessionCoins,
+} from '../gameRegistry';
 import { firstLevelId, getLevel, levelNumber, nextLevelId } from '../levels';
 import { ResultPanel } from '../popups/ResultPanel';
 import { BackgroundView } from '../views/BackgroundView';
@@ -25,6 +36,8 @@ import { SceneKey } from './sceneKeys';
 const levelSeed = 1;
 /** Taps kept for the timing check. */
 const tapLogLimit = 40;
+/** Seed for confetti and coin scatter, so every win looks the same in tests. */
+const winSeed = 11;
 
 export interface LevelSceneData {
   levelId?: string;
@@ -41,6 +54,7 @@ export class LevelScene extends BaseScene {
   private queue?: AnimationQueue;
   private result: GameEvent | undefined;
   private panel?: ResultPanel;
+  private win?: WinFx;
   private levelId = '';
   /** Game frame of each tap, for the step 4.1 timing check. */
   private tapFrames: number[] = [];
@@ -67,10 +81,28 @@ export class LevelScene extends BaseScene {
     const number = levelNumber(level.id);
     const label =
       number > 0 ? t('level.title').replace('{number}', String(number)) : t('level.testTitle');
-    this.topBar = new TopBarView(this, label, config.display.ui.textColour, config.layout.text);
+    this.topBar = new TopBarView(
+      this,
+      label,
+      config.display.ui.textColour,
+      config.layout.text,
+      getSessionCoins(this),
+      hex(config.art.fx.coinColour),
+    );
     this.boosters = new BoosterBarView(this, hex(config.art.slotColour));
     const board = new BoardView(this, game.state, config.art, motion);
     this.board = board;
+    this.win = new WinFx(
+      this,
+      motion,
+      {
+        confettiCount: config.art.fx.confettiCount,
+        coinCount: config.art.fx.coinCount,
+        scrapShare: config.art.fx.scrapShare,
+      },
+      new Random(winSeed),
+      depth.celebration,
+    );
     this.queue = new AnimationQueue({
       scene: this,
       board,
@@ -93,6 +125,7 @@ export class LevelScene extends BaseScene {
       onResult: (event) => {
         this.showResult(event);
       },
+      onWin: (ms) => this.celebrate(ms),
       ...(flags.animSpeed === undefined ? {} : { speedFactor: flags.animSpeed }),
     });
     this.panel = new ResultPanel(
@@ -135,6 +168,11 @@ export class LevelScene extends BaseScene {
       basketWarning: () => board.basket.warningState,
       motion: () => motion.setting,
       combos: () => [...(this.queue?.combo.shown ?? [])],
+      win: () => ({
+        pools: this.win?.pools,
+        coins: this.topBar?.coins ?? 0,
+        sessionCoins: getSessionCoins(this),
+      }),
       fxLog: () => motion.log.map((record) => ({ ...record })),
       swaying: () => this.queue?.sway.ids ?? [],
       glowing: () =>
@@ -209,6 +247,31 @@ export class LevelScene extends BaseScene {
     );
     // No more taps once the level is decided, while the win or lose sequence plays.
     if (core.state.status !== 'playing' && this.taps !== undefined) this.taps.enabled = false;
+  }
+
+  /**
+   * The win effects (step 4.6): confetti in the level's colours, and the win's
+   * coins fly to the counter, which ticks up as they land. The coins count at
+   * once, so leaving mid-flight keeps them.
+   */
+  private celebrate(ms: (value: number) => number): FxPiece[] {
+    const win = this.win;
+    const topBar = this.topBar;
+    const spec = this.layoutSpec;
+    const level = getLevel(this.levelId);
+    if (win === undefined || topBar === undefined || spec === undefined || level === undefined)
+      return [];
+    const config = getGameConfig(this);
+    const reward = config.balance.coinsPerWin[level.difficulty];
+    const start = getSessionCoins(this);
+    setSessionCoins(this, start + reward);
+    const colours = level.colours.map((colour) => colourLook(config.art, colour).fill);
+    const confetti = win.confetti(spec.viewport, colours, ms(config.art.fx.confettiMs));
+    const from = spec.regions.lines ?? spec.viewport;
+    const coins = win.coins(from, topBar.coinTarget, ms(config.art.fx.coinsMs), (landed, total) => {
+      topBar.setCoins(start + Math.round((reward * landed) / total));
+    });
+    return [confetti, coins];
   }
 
   /** The level is won or lost: a simple panel with stars and Next, or the reason and Retry (step 3.8). */

@@ -13,4 +13,6 @@ export const depth = {
   effects: 400,
   /** Win and lose panels. */
   overlay: 1000,
+  /** Confetti and flying coins, over the win panel. */
+  celebration: 1100,
 } as const;

@@ -194,6 +194,12 @@ export const artSchema = obj({
     comboSize: num({ min: 8, integer: true }),
     comboPop: share,
     comboMs: ms,
+    coinColour: hexColour,
+    confettiCount: num({ min: 0, max: 400, integer: true }),
+    confettiMs: ms,
+    scrapShare: share,
+    coinCount: num({ min: 1, max: 50, integer: true }),
+    coinsMs: ms,
   }),
 });
 
