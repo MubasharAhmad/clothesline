@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "dev-1",
+  "difficulty": "normal",
+  "colours": ["red", "blue"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 2,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 60,
+      "y": 180,
+      "w": 260,
+      "h": 280,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "shirt",
+      "colour": "blue",
+      "x": 370,
+      "y": 180,
+      "w": 260,
+      "h": 280,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "trousers",
+      "colour": "red",
+      "x": 680,
+      "y": 180,
+      "w": 260,
+      "h": 280,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "shorts",
+      "colour": "blue",
+      "x": 60,
+      "y": 540,
+      "w": 260,
+      "h": 280,
+      "layer": 0
+    },
+    {
+      "id": "r3",
+      "kind": "skirt",
+      "colour": "red",
+      "x": 370,
+      "y": 540,
+      "w": 260,
+      "h": 280,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "dress",
+      "colour": "blue",
+      "x": 680,
+      "y": 540,
+      "w": 260,
+      "h": 280,
+      "layer": 0
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "dev-5",
+  "difficulty": "normal",
+  "colours": ["red", "blue", "green", "yellow"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "green",
+      "pegs": 3
+    },
+    {
+      "colour": "yellow",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "shorts",
+      "colour": "red",
+      "x": 40,
+      "y": 40,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "skirt",
+      "colour": "blue",
+      "x": 380,
+      "y": 40,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "g1",
+      "kind": "dress",
+      "colour": "green",
+      "x": 720,
+      "y": 40,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "g2",
+      "kind": "sock",
+      "colour": "green",
+      "x": 40,
+      "y": 380,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "scarf",
+      "colour": "red",
+      "x": 380,
+      "y": 380,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "cap",
+      "colour": "blue",
+      "x": 720,
+      "y": 380,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "hoodie",
+      "colour": "blue",
+      "x": 40,
+      "y": 720,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "g3",
+      "kind": "towel",
+      "colour": "green",
+      "x": 380,
+      "y": 720,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "r3",
+      "kind": "pillowcase",
+      "colour": "red",
+      "x": 720,
+      "y": 720,
+      "w": 240,
+      "h": 240,
+      "layer": 0
+    },
+    {
+      "id": "y1",
+      "kind": "onesie",
+      "colour": "yellow",
+      "x": 200,
+      "y": 200,
+      "w": 250,
+      "h": 250,
+      "layer": 1
+    },
+    {
+      "id": "y2",
+      "kind": "apron",
+      "colour": "yellow",
+      "x": 550,
+      "y": 520,
+      "w": 250,
+      "h": 250,
+      "layer": 1
+    },
+    {
+      "id": "y3",
+      "kind": "jumper",
+      "colour": "yellow",
+      "x": 560,
+      "y": 190,
+      "w": 240,
+      "h": 240,
+      "layer": 1
+    }
+  ]
+}

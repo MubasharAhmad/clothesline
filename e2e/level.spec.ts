@@ -324,3 +324,64 @@ test('step 3.9: a level keeps its state and places through resizes and rotations
   const state = await callHook<PlayState>(page, 'level', 'state');
   expect(state.stats.moves).toBe(6);
 });
+
+test('step 3.10: a four-line level lays out on every size and matches its baseline', async ({
+  page,
+}, testInfo) => {
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'dev-4');
+  const report = await levelReport(page);
+  expect(device.modes).toContain(report.mode);
+  expect(checkLayoutReport(report)).toEqual([]);
+  const spec = await callHook<{ regions: Record<string, Box> }>(page, 'level', 'spec');
+  const parts = await callHook<{ name: string; rect: Box }[]>(page, 'level', 'lineParts');
+  // 4 lines × (2 poles + tag + 3 pegs); the queue is empty, so no preview tags.
+  expect(parts).toHaveLength(24);
+  const lines = spec.regions.lines;
+  for (const part of parts) {
+    if (lines !== undefined) expect(inside(lines, part.rect), part.name).toBe(true);
+  }
+  expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
+  await expect(page).toHaveScreenshot('level-start.png', { timeout: screenshotTimeout });
+});
+
+const playProjects = ['standard-phone', 'phone-sideways', 'laptop'];
+
+test('step 3.10: all five test levels can be won by tapping, one after another', async ({
+  page,
+}, testInfo) => {
+  test.skip(!playProjects.includes(testInfo.project.name), 'runs on three sizes');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'dev-1');
+  for (const id of ['dev-1', 'dev-2', 'dev-3', 'dev-4', 'dev-5']) {
+    expect(await callHook<string>(page, 'level', 'id')).toBe(id);
+    const taps = solutions[id] ?? [];
+    for (const [index, tap] of taps.entries()) {
+      await tapItem(page, tap, device.touch);
+      if (id === 'dev-5' && index === 5) {
+        // A level mid-play, saved for a look (not compared).
+        await settled(page);
+        await page.screenshot({
+          path: `e2e-screenshots/level-played-${testInfo.project.name}.png`,
+          scale: 'css',
+        });
+      }
+    }
+    await settled(page);
+    expect(await status(page)).toBe('won');
+    expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
+    const panel = await callHook<PanelShown | null>(page, 'level', 'panel');
+    expect(panel?.title).toBe('Level complete!');
+    if (id === 'dev-5') {
+      await page.screenshot({
+        path: `e2e-screenshots/level-won-${testInfo.project.name}.png`,
+        scale: 'css',
+      });
+    }
+    if (panel === null) return;
+    await press(page, panel.button, device.touch);
+    await expect.poll(async () => callHook<PanelShown | null>(page, 'level', 'panel')).toBeNull();
+  }
+  // After the last test level, Next starts the first again.
+  expect(await callHook<string>(page, 'level', 'id')).toBe('dev-1');
+});

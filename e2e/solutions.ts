@@ -1,6 +1,11 @@
 // Winning tap orders for the levels the browser tests play, with seed 1.
 // tests/game/solutions.test.ts checks each one still wins in the core.
 export const solutions: Readonly<Record<string, readonly string[]>> = {
+  'dev-1': ['r1', 'b1', 'r2', 'b2', 'r3', 'b3'],
+  'dev-2': ['r1', 'b1', 'y1', 'b2', 'y2', 'r2', 'y3', 'r3', 'b3'],
+  'dev-3': ['o1', 'g1', 'p1', 'o2', 'g2', 'p2', 'o3', 'g3', 'p3'],
+  'dev-4': ['p3', 'b3', 'p2', 'r1', 'b2', 't1', 'p1', 'r3', 'b1', 't3', 'r2', 't2'],
+  'dev-5': ['b3', 'y1', 'r1', 'g2', 'y2', 'g3', 'r3', 'y3', 'b1', 'g1', 'r2', 'b2'],
   'test-basic': ['b3', 'r3', 'b2', 'r1', 'b1', 'r2'],
   'test-queue': ['b3', 'r3', 'g3', 'r4', 'r5', 'r6', 'g1', 'r1', 'r2', 'g2', 'b1', 'b2'],
 };

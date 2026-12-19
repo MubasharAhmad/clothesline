@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "id": "dev-2",
+  "difficulty": "normal",
+  "colours": ["red", "blue", "yellow"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 2,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "yellow",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "sock",
+      "colour": "red",
+      "x": 50,
+      "y": 50,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "scarf",
+      "colour": "blue",
+      "x": 375,
+      "y": 50,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    },
+    {
+      "id": "y1",
+      "kind": "cap",
+      "colour": "yellow",
+      "x": 700,
+      "y": 50,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "hoodie",
+      "colour": "blue",
+      "x": 50,
+      "y": 375,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    },
+    {
+      "id": "y2",
+      "kind": "towel",
+      "colour": "yellow",
+      "x": 375,
+      "y": 375,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "pillowcase",
+      "colour": "red",
+      "x": 700,
+      "y": 375,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    },
+    {
+      "id": "y3",
+      "kind": "onesie",
+      "colour": "yellow",
+      "x": 50,
+      "y": 700,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    },
+    {
+      "id": "r3",
+      "kind": "apron",
+      "colour": "red",
+      "x": 375,
+      "y": 700,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "jumper",
+      "colour": "blue",
+      "x": 700,
+      "y": 700,
+      "w": 250,
+      "h": 250,
+      "layer": 0
+    }
+  ]
+}
