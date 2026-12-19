@@ -181,3 +181,28 @@ test('step 3.6: tapping through a scripted level wins it', async ({ page }, test
   }
   await expect.poll(async () => status(page)).toBe('won');
 });
+
+async function settled(page: Page): Promise<void> {
+  await expect
+    .poll(async () => callHook<boolean>(page, 'level', 'idle'), { timeout: 30_000 })
+    .toBe(true);
+}
+
+test('step 3.7: fast taps end with every item in its place', async ({ page }, testInfo) => {
+  test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-queue');
+  const taps = solutions['test-queue'] ?? [];
+  // Half the level as fast as the browser can tap, then check mid-level.
+  const half = Math.floor(taps.length / 2);
+  for (const id of taps.slice(0, half)) await tapItem(page, id, device.touch);
+  await settled(page);
+  expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
+  expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
+  for (const id of taps.slice(half)) await tapItem(page, id, device.touch);
+  await settled(page);
+  expect(await status(page)).toBe('won');
+  expect(await callHook<string | null>(page, 'level', 'result')).toBe('levelWon');
+  expect(await callHook<number>(page, 'level', 'fixes')).toBe(0);
+  expect(await callHook<string[]>(page, 'level', 'misplaced')).toEqual([]);
+});

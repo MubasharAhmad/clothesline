@@ -1,10 +1,11 @@
-import { Game, type GameEvent } from '@core/index';
+import { cloneState, Game, type GameEvent } from '@core/index';
 import { t } from '@i18n/index';
 import type { LayoutSpec } from '@layout/index';
 import { hex } from '../assets/palette';
 import { wobble } from '../fx/tweens';
 import { TapInput } from '../input/TapInput';
-import { modelFromState } from '../model/boardModel';
+import { AnimationQueue } from '../fx/AnimationQueue';
+import { lineCatalog } from '../model/boardModel';
 import { pickItem } from '../model/placement';
 import { setTestHook } from '../debug/testHooks';
 import { getGameConfig } from '../gameRegistry';
@@ -34,6 +35,8 @@ export class LevelScene extends BaseScene {
   private boosters?: BoosterBarView;
   private board?: BoardView;
   private taps?: TapInput;
+  private queue?: AnimationQueue;
+  private result?: GameEvent;
 
   constructor() {
     super(SceneKey.Level);
@@ -56,6 +59,16 @@ export class LevelScene extends BaseScene {
     this.boosters = new BoosterBarView(this, hex(config.art.slotColour));
     const board = new BoardView(this, game.state, config.art);
     this.board = board;
+    this.queue = new AnimationQueue({
+      scene: this,
+      board,
+      art: config.art,
+      catalog: lineCatalog(game.state),
+      coreState: () => game.state,
+      onResult: (event) => {
+        this.showResult(event);
+      },
+    });
     this.taps = new TapInput(this, (x, y) => {
       this.tapAt(x, y);
     });
@@ -73,6 +86,9 @@ export class LevelScene extends BaseScene {
         })),
       misplaced: () => board.misplaced(),
       tappable: () => game.tappableIds(),
+      idle: () => this.queue?.idle ?? false,
+      fixes: () => this.queue?.fixes ?? 0,
+      result: () => this.result?.type ?? null,
       pointOf: (id: string) => this.pointOf(id),
       lineParts: () => board.lines.partBounds(),
       basketSlots: () => board.basket.slotRects,
@@ -90,6 +106,8 @@ export class LevelScene extends BaseScene {
     this.background?.layout(spec);
     this.topBar?.layout(spec, this.renderScale);
     this.boosters?.layout(spec);
+    // Running animations end at once; the board then snaps to the new layout (step 3.9).
+    this.queue?.finishAll();
     this.board?.layout(spec, getGameConfig(this).layout);
     const pile = spec.regions.pile;
     if (pile !== undefined) this.taps?.layout(pile);
@@ -104,7 +122,7 @@ export class LevelScene extends BaseScene {
     if (id !== undefined) this.show(core.tap(id));
   }
 
-  /** Shows what a tap did. */
+  /** Shows what a tap did: a blocked tap wobbles at once, everything else waits its turn in the queue. */
   private show(events: GameEvent[]): void {
     const board = this.board;
     const core = this.core;
@@ -113,9 +131,17 @@ export class LevelScene extends BaseScene {
       const view = event.type === 'itemBlocked' ? board.items.get(event.itemId) : undefined;
       if (view !== undefined) wobble(this, view, getGameConfig(this).art.animation.wobbleMs);
     }
-    if (events.some((event) => event.type !== 'itemBlocked'))
-      board.setModel(modelFromState(core.state));
+    this.queue?.push(
+      events.filter((event) => event.type !== 'itemBlocked'),
+      cloneState(core.state),
+    );
+    // No more taps once the level is decided, while the win or lose sequence plays.
     if (core.state.status !== 'playing' && this.taps !== undefined) this.taps.enabled = false;
+  }
+
+  /** The level is won or lost (step 3.8 adds the panels). */
+  private showResult(event: GameEvent): void {
+    this.result = event;
   }
 
   /** Middle of a pile item in CSS px, for tests that tap it like a finger. */
