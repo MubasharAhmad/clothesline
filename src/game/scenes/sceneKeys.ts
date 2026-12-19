@@ -2,6 +2,7 @@ export const SceneKey = {
   Boot: 'Boot',
   Preload: 'Preload',
   Home: 'Home',
+  Level: 'Level',
   GridTest: 'GridTest',
   LayoutDemo: 'LayoutDemo',
   LayoutOverlay: 'LayoutOverlay',

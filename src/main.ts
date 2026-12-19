@@ -8,7 +8,7 @@ import { layoutReport } from '@game/debug/layoutReport';
 import { enableTestHooks, setTestHook } from '@game/debug/testHooks';
 import { watchFrameTimes } from '@game/frameWatch';
 import { urlFlagsKey } from '@game/gameRegistry';
-import { BootScene, HomeScene, PreloadScene } from '@game/scenes/index';
+import { BootScene, HomeScene, LevelScene, PreloadScene } from '@game/scenes/index';
 import { browserTimers, browserViewportSource } from '@platform/browserViewport';
 import { applyDisplay, backingSize, getDisplay } from '@platform/display';
 import { createCssInsetProbe } from '@platform/safeArea';
@@ -59,6 +59,7 @@ const game = new Game({
     BootScene,
     PreloadScene,
     HomeScene,
+    LevelScene,
     GridTestScene,
     LayoutDemoScene,
     LayoutOverlayScene,

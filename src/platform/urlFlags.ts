@@ -24,6 +24,8 @@ export interface UrlFlags {
   leftHanded?: true;
   /** `?largetext`: turns on large text until the settings screen exists (Phase 12). */
   largeText?: true;
+  /** `?level=<id>`: opens a level straight away (screenshot and play tests use it). */
+  level?: string;
 }
 
 const minForcedScale = 0.5;
@@ -55,5 +57,7 @@ export function parseUrlFlags(search: string): UrlFlags {
   if (debug !== null && /^[a-z-]+$/.test(debug)) flags.debug = debug;
   if (params.has('lefthanded')) flags.leftHanded = true;
   if (params.has('largetext')) flags.largeText = true;
+  const level = params.get('level');
+  if (level !== null && /^[a-z0-9-]+$/.test(level)) flags.level = level;
   return flags;
 }

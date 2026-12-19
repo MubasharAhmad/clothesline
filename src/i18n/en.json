@@ -1,5 +1,12 @@
 {
   "game.title": "Clothesline",
   "screen.tooSmall": "Please make the window a little bigger",
-  "demo.longText": "Clip every piece of clothing onto the washing line of its colour before the basket fills up"
+  "demo.longText": "Clip every piece of clothing onto the washing line of its colour before the basket fills up",
+  "level.title": "Level {number}",
+  "level.testTitle": "Test level",
+  "result.won": "Level complete!",
+  "result.basketFull": "The basket is full",
+  "result.stuck": "No more moves",
+  "result.next": "Next",
+  "result.retry": "Retry"
 }

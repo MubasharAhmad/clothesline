@@ -39,4 +39,9 @@ describe('parseUrlFlags', () => {
     expect(parseUrlFlags('?test&debounce=-1')).toEqual({ test: true });
     expect(parseUrlFlags('?test&debounce=9999')).toEqual({ test: true });
   });
+
+  it('reads a level id and ignores a bad one', () => {
+    expect(parseUrlFlags('?level=dev-1')).toEqual({ test: false, level: 'dev-1' });
+    expect(parseUrlFlags('?level=../x')).toEqual({ test: false });
+  });
 });
