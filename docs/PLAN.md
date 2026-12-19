@@ -164,15 +164,15 @@ Launch on web = Phases 0 to 19. Launch on mobile = Phases 20 to 22. Phases 23 an
 **Depends on:** Phase 3.
 **FEATURES:** 17.3, 18, 19, 20 (reduced motion, sound not required).
 
-- [ ] **4.1 Arc flight.** Items fly in an eased arc to their peg or slot with a small squash on landing; movement starts within 100 ms of the tap. Files: `src/game/fx/flight.ts`. Done when: a timing test shows the tween starts in the same frame as the tap.
-- [ ] **4.2 Sway and drying.** Clothes sway on lines; drying plays sun glint, steam puffs, clothes flutter off, line rolls away. Files: `src/game/fx/lineFx.ts`. Done when: visible in the browser; turned off under reduced motion.
-- [ ] **4.3 Reveal and blocked feedback.** Face-down unfold flip; soft wobble for a blocked tap. Files: `src/game/fx/itemFx.ts`. Done when: both play, with a non-motion version (brief tint) under reduced motion.
-- [ ] **4.4 Basket warning.** Basket shake and empty-slot glow at 4 of 5. Files: `src/game/views/BasketView.ts`. Done when: shows at 4, stops below 4.
-- [ ] **4.5 Line-dry payoff.** Small hit pause and screen glow; "Double dry!" combo text when two or more lines dry from one tap. Files: `src/game/fx/comboFx.ts`. Done when: a scripted double dry shows the text.
-- [ ] **4.6 Win confetti and coin fly.** Fabric-scrap particles on win; coins fly to the counter and tick up. Object pooling for particles and coins. Files: `src/game/fx/winFx.ts`, `src/game/fx/pool.ts`. Done when: no new objects are created after warm-up (checked in a test).
-- [ ] **4.7 Audio service.** Interface plus web implementation with an audio sprite for sound effects, separate music and sound volumes, mute when the tab is hidden, unlock on first tap (mobile browsers). Files: `src/services/audio/`. Done when: sounds play after the first tap on mobile emulation; hidden tab is silent.
-- [ ] **4.8 Placeholder sounds.** Peg snap with rising pitch per peg on the same line, whoosh, dry chime, basket thump, warning, unfold, win, gentle fail. Files: `assets/placeholder/audio/`. Done when: each event has a sound and a matching visual cue.
-- [ ] **4.9 Motion settings hook.** A `motion` setting (full or reduced) read by all fx; reduced turns off shake, flashes and sway. Files: `src/game/fx/motion.ts`. Done when: a test toggles it and fx calls switch to the reduced path.
+- [x] **4.1 Arc flight.** Items fly in an eased arc to their peg or slot with a small squash on landing; movement starts within 100 ms of the tap. Files: `src/game/fx/flight.ts`. Done when: a timing test shows the tween starts in the same frame as the tap.
+- [x] **4.2 Sway and drying.** Clothes sway on lines; drying plays sun glint, steam puffs, clothes flutter off, line rolls away. Files: `src/game/fx/lineFx.ts`. Done when: visible in the browser; turned off under reduced motion.
+- [x] **4.3 Reveal and blocked feedback.** Face-down unfold flip; soft wobble for a blocked tap. Files: `src/game/fx/itemFx.ts`. Done when: both play, with a non-motion version (brief tint) under reduced motion.
+- [x] **4.4 Basket warning.** Basket shake and empty-slot glow at 4 of 5. Files: `src/game/views/BasketView.ts`. Done when: shows at 4, stops below 4.
+- [x] **4.5 Line-dry payoff.** Small hit pause and screen glow; "Double dry!" combo text when two or more lines dry from one tap. Files: `src/game/fx/comboFx.ts`. Done when: a scripted double dry shows the text.
+- [x] **4.6 Win confetti and coin fly.** Fabric-scrap particles on win; coins fly to the counter and tick up. Object pooling for particles and coins. Files: `src/game/fx/winFx.ts`, `src/game/fx/pool.ts`. Done when: no new objects are created after warm-up (checked in a test).
+- [x] **4.7 Audio service.** Interface plus web implementation with an audio sprite for sound effects, separate music and sound volumes, mute when the tab is hidden, unlock on first tap (mobile browsers). Files: `src/services/audio/`. Done when: sounds play after the first tap on mobile emulation; hidden tab is silent.
+- [x] **4.8 Placeholder sounds.** Peg snap with rising pitch per peg on the same line, whoosh, dry chime, basket thump, warning, unfold, win, gentle fail. Files: `assets/placeholder/audio/`. Done when: each event has a sound and a matching visual cue.
+- [x] **4.9 Motion settings hook.** A `motion` setting (full or reduced) read by all fx; reduced turns off shake, flashes and sway. Files: `src/game/fx/motion.ts`. Done when: a test toggles it and fx calls switch to the reduced path.
 
 **Acceptance:** playing a level feels responsive on a mid-range phone emulation at 60 fps; reduced motion removes all shake, flash and sway; every sound has a visual cue.
 

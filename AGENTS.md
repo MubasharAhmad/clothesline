@@ -67,10 +67,11 @@ These exist from Phase 0 on:
 | `npm run lint` / `npm run typecheck` / `npm run format` | Code checks |
 | `npm run levels:check` | Validate and solve every level file |
 | `npm run art:placeholder` | Remake the placeholder atlas (step 3.1) |
+| `npm run audio:placeholder` | Remake the placeholder sound sprite (step 4.8) |
 | `npm run levels:gen -- <args>` | Generate levels (Phase 5) |
 | `npm run ci` | Typecheck, lint, unit tests, levels check, build |
 
-Useful URL flags in dev: `?level=<id>`, `?debug=layout`, `?insets=t,r,b,l`, `?scale=2` (see RESPONSIVE.md section 8).
+Useful URL flags in dev: `?level=<id>`, `?debug=layout`, `?insets=t,r,b,l`, `?scale=2` (see RESPONSIVE.md section 8), `?motion=reduced` (D16).
 
 ## 6. Folder structure
 
