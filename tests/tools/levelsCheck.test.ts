@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -59,9 +59,10 @@ describe('levels:check, one level', () => {
     expect(checkLevel('five.json', { ...level, basketSlots: 5 }).problems).toEqual([
       'unsolvable: no tap order wins',
     ]);
-    expect(checkLevel('fine.json', { ...copy(unsolvableJson), basketSlots: 6 }).problems).toEqual(
-      [],
-    );
+    // Three waiting items fit the default basket; only the metrics block is missing.
+    expect(checkLevel('fine.json', { ...copy(unsolvableJson), basketSlots: 6 }).problems).toEqual([
+      'no metrics block: run npm run levels:check -- --write',
+    ]);
   });
 
   it('fails a shuffled face-down level when a shuffle cannot be won', () => {
@@ -75,6 +76,36 @@ describe('levels:check, one level', () => {
     for (const item of level.items) if (item.layer === 0) item.faceDown = true;
     const problems = checkLevel('fd.json', level).problems.join();
     expect(problems).toMatch(/unsolvable|face-down shuffle: \d+ of \d+ assignments can't be won/);
+  });
+});
+
+describe('levels:check, metrics block', () => {
+  it('fails a level with no metrics block', () => {
+    const level = copy(dev3) as Record<string, unknown>;
+    delete level.metrics;
+    expect(checkLevel('dev-3.json', level).problems).toEqual([
+      'no metrics block: run npm run levels:check -- --write',
+    ]);
+  });
+
+  it('fails a level whose metrics are out of date, naming each changed field', () => {
+    const level = copy(dev3) as {
+      metrics: { sims: { greedyLossRate: number }; solver: { minBasketPeak: number } };
+    };
+    level.metrics.sims.greedyLossRate = 0.5;
+    level.metrics.solver.minBasketPeak = 1;
+    const [problem] = checkLevel('dev-3.json', level).problems;
+    expect(problem).toMatch(/^metrics out of date \(run npm run levels:check -- --write\): /);
+    expect(problem).toContain('metrics.sims.greedyLossRate: file has 0.5, now 0');
+    expect(problem).toContain('metrics.solver.minBasketPeak: file has 1, now 3');
+  });
+
+  it("keeps a generated level's generator block", () => {
+    const level = copy(dev3) as { metrics: { generator?: unknown } };
+    level.metrics.generator = { preset: 'hard', seed: 12 };
+    const check = checkLevel('dev-3.json', level);
+    expect(check.problems).toEqual([]);
+    expect(check.metrics?.generator).toEqual({ preset: 'hard', seed: 12 });
   });
 });
 
@@ -111,6 +142,34 @@ describe('levels:check command', () => {
     expect(result.stdout).toContain('unsolvable: no tap order wins');
     expect(result.stdout).toContain('unreadable:');
     expect(result.stdout).toContain('1 of 3 level files pass');
+  });
+
+  it('writes missing or stale metrics with --write, changing nothing else', () => {
+    const folder = mkdtempSync(path.join(tmpdir(), 'levels-'));
+    const level = copy(dev3) as Record<string, unknown>;
+    delete level.metrics;
+    const file = path.join(folder, 'dev-3.json');
+    writeFileSync(file, JSON.stringify(level, null, 2));
+    expect(run(folder).status).toBe(1);
+    const written = spawnSync(
+      process.execPath,
+      [
+        '--experimental-strip-types',
+        '--no-warnings=ExperimentalWarning',
+        '--import',
+        './tools/node/register.mjs',
+        'tools/levels-check.ts',
+        '--write',
+        folder,
+      ],
+      { encoding: 'utf8' },
+    );
+    expect(written.status, written.stdout).toBe(0);
+    const after = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    expect(after.metrics).toEqual(dev3.metrics);
+    delete after.metrics;
+    expect(after).toEqual(level);
+    expect(run(folder).status).toBe(0);
   });
 
   it('fails an empty folder', () => {

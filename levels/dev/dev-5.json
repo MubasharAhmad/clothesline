@@ -148,5 +148,20 @@
       "h": 240,
       "layer": 1
     }
-  ]
+  ],
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 3,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0,
+      "greedyLossRate": 0
+    }
+  }
 }

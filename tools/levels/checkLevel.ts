@@ -6,9 +6,12 @@ import {
   type FaceDownResult,
   type GameRules,
   type LevelData,
+  type LevelMetrics,
   type SolverResult,
   checkFaceDown,
+  computeMetrics,
   loadLevel,
+  metricsDiff,
   solveLevel,
 } from '@core/index';
 import { boardRectToCss, computeLayout } from '@layout/index';
@@ -31,9 +34,14 @@ export interface LevelCheck {
   faceDown: FaceDownResult | null;
   /** Smallest item size in CSS px over the checked viewports. */
   smallestItemPx: number | null;
+  /** Metrics worked out now (null when the file does not load); `--write` stores them. */
+  metrics: LevelMetrics | null;
   /** Why the level fails; empty when it passes. */
   problems: string[];
 }
+
+/** What to tell people when a metrics block is missing or stale. */
+export const writeHint = 'run npm run levels:check -- --write';
 
 /** Game rule numbers from balance.json, as a level starts with them. */
 export function balanceRules(): GameRules {
@@ -77,6 +85,7 @@ export function checkLevel(file: string, json: unknown, rules = balanceRules()):
     solver: null,
     faceDown: null,
     smallestItemPx: null,
+    metrics: null,
     problems: [],
   };
   try {
@@ -123,6 +132,19 @@ export function checkLevel(file: string, json: unknown, rules = balanceRules()):
     }
     if (fd.unknown > 0)
       check.problems.push(`face-down shuffle: ${String(fd.unknown)} assignments not proven`);
+  }
+  // Metrics (PLAN 5.6): recomputed every time; the file's copy must match. The generator
+  // block can't be recomputed, so it is carried over from the file.
+  check.metrics = computeMetrics(level, rules, level.metrics?.generator);
+  if (check.problems.length === 0) {
+    if (level.metrics === undefined) {
+      check.problems.push(`no metrics block: ${writeHint}`);
+    } else {
+      const differences = metricsDiff(level.metrics, check.metrics);
+      if (differences.length > 0) {
+        check.problems.push(`metrics out of date (${writeHint}): ${differences.join('; ')}`);
+      }
+    }
   }
   return check;
 }
