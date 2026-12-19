@@ -45,7 +45,7 @@ These do not block the early phases. Each one is needed by the phase shown. Reco
 - [x] Phase 2: Responsive display foundation
 - [x] Phase 3: First playable level
 - [ ] Phase 4: Game feel and sound basics
-- [ ] Phase 5: Level tools: solver, generator, preview
+- [x] Phase 5: Level tools: solver, generator, preview
 - [ ] Phase 6: Special pieces, part 1
 - [ ] Phase 7: Special pieces, part 2
 - [ ] Phase 8: UI kit and screen flow
@@ -190,7 +190,7 @@ Launch on web = Phases 0 to 19. Launch on mobile = Phases 20 to 22. Phases 23 an
 - [x] **5.4 Solver CLI and CI check.** `npm run levels:check` runs the validator and solver on every file in `levels/` and fails on any unsolvable or invalid level; add the RESPONSIVE.md minimum visible size check (32 CSS px at 320 × 480 and 480 × 320). Files: `tools/levels-check.ts`, CI workflow. Done when: CI fails on a planted bad level.
 - [x] **5.5 Generator CLI.** Makes candidate levels from difficulty parameters (FEATURES 7.3) and a seed, runs the solver, writes passing ones with their metrics. Files: `tools/levels-gen.ts`, `tools/difficulty-presets.json`. Done when: generating 50 levels at three presets gives solvable levels with rising metrics.
 - [x] **5.6 Level metrics file.** Each level gets a metrics block (solver and simulation results, generator seed). Files: `levels/**`. Done when: `levels:check` writes and verifies metrics.
-- [ ] **5.7 Level preview page.** A separate Vite page that loads any level JSON (file picker or `?level=`), with a debug panel: reveal face-down items, step back, auto-solve, show metrics, switch device size presets from the matrix. Files: `tools/preview/`. Done when: auto-solve plays a level to a win in the page.
+- [x] **5.7 Level preview page.** A separate Vite page that loads any level JSON (file picker or `?level=`), with a debug panel: reveal face-down items, step back, auto-solve, show metrics, switch device size presets from the matrix. Files: `tools/preview/`. Done when: auto-solve plays a level to a win in the page.
 
 **Acceptance:** `levels:check` runs in CI; the generator makes solvable levels for each preset; the preview page works on desktop.
 
