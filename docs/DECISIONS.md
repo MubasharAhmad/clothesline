@@ -214,3 +214,9 @@ Choice: A level file sets `wind: true`. The `wind` level piece keeps `{ movesLef
 Why: FEATURES 5.2 calls the wind a visual challenge and asks for a meter; taking the pairs in turn needs no random numbers, so the solver plays gusts exactly and every play of a level is the same.
 Revisit if: playtests find the pattern too easy to read and want pairs chosen with the level seed.
 
+## D34: A frozen line counts the items hung on other lines while it is on screen
+Date: 2026-12-20 · Status: decided (step 7.5)
+Choice: A level file marks a line with `frozen: true`; the `frost` level piece gives every frozen line `frost = frostItems` (3, balance.json) at the start and blocks all its pegs while the count is above 0 (it takes no item and can't dry). After each move, every frozen line that was on screen before the move takes off the number of items hung on lines during the move (taps, partners and basket items that jumped, counted as the change in items on lines, dried ones included); a line that arrives during a move starts counting with the next move. Lines that reach 0 thaw in slot order (event `lineThawed`, with `frostEased` for each smaller count): basket items jump onto them and they dry at once if full, which makes the move one that can't be undone. The thaw runs after the wash tub and before a wind gust. The compact rules count hung items as items off the pile minus the basket and the tub, keep frost per slot and per queued line, and put it in the state key. On screen a frozen line has an ice band along its rope with a frost flake and one pip per item still needed; it thaws with a sun glint.
+Why: FEATURES 5.2 says "after 3 items have been hung on other lines" without saying when counting starts; counting from the moment the line is on screen is what the player can see.
+Revisit if: playtests want items that went to the basket to count as well.
+

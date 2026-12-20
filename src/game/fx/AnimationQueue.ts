@@ -381,6 +381,16 @@ export class AnimationQueue {
         board.pile.refreshLooks(this.model, board.items);
         return this.ms(this.anim.staggerMs);
       }
+      case 'frostEased':
+      case 'lineThawed': {
+        applyEvent(this.model, event, catalog);
+        const geom = board.geom;
+        if (geom === undefined) return 0;
+        board.lines.drawFrostOf(this.model, geom, event.slot);
+        if (event.type === 'frostEased') return 0;
+        this.thawGlint(event.slot);
+        return this.ms(this.options.art.pieces.thawMs);
+      }
       case 'windTick':
         applyEvent(this.model, event, catalog);
         this.redrawWind();
@@ -483,6 +493,30 @@ export class AnimationQueue {
         board.placeItem(id);
       });
     }
+  }
+
+  /** A frozen line thaws: a sun glint runs along its rope. */
+  private thawGlint(slot: number): void {
+    const { board, scene, motion } = this.options;
+    const line = this.model.lines[slot];
+    const geom = board.geom;
+    if (geom === undefined || line === null || line === undefined) return;
+    const g = lineSlot(geom, slot, line.pegs);
+    const shine = glint(
+      scene,
+      {
+        startX: g.startX,
+        endX: g.endX,
+        ropeY: g.ropeY,
+        itemSize: g.itemSize,
+        glintColour: hex(this.fx.glintColour),
+        rise: geom.lines.h,
+        depth: depth.effects,
+      },
+      this.ms(this.options.art.pieces.thawMs),
+      motion,
+    );
+    if (shine !== undefined) this.track(shine.tween, shine.finish);
   }
 
   private redrawWind(): void {

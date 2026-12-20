@@ -64,6 +64,7 @@ const lineCheck = obj({
   pegs: num({ min: 1, integer: true }),
   filled: list(itemCheck),
   bird: opt(bool),
+  frost: opt(count),
 });
 
 const stateCheck: Check<GameState> = obj({

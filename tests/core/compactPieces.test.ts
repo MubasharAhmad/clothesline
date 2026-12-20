@@ -50,6 +50,16 @@ describe('compact rules, Phase 7 pieces', () => {
     }
   });
 
+  it('play exactly like the core on random levels with frozen lines', () => {
+    const frozen = levels(141, { frozenShare: 0.4, birdShare: 0.2, wind: true, cats: 1 });
+    expect(
+      frozen.filter((level) => level.lines.some((line) => line.frozen)).length,
+    ).toBeGreaterThan(3);
+    for (const level of frozen) {
+      for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
+    }
+  });
+
   it('play exactly like the core on random levels with a clothes rack', () => {
     for (const level of levels(121, { rack: 4, knots: 1, cats: 1, muddyShare: 0.1 })) {
       expect(level.items.filter((item) => item.special?.piece === 'rack').length).toBeGreaterThan(

@@ -238,6 +238,10 @@ export const artSchema = obj({
     /** The wind meter's colour, and a gust swapping two lines. */
     windColour: hexColour,
     gustMs: ms,
+    /** The frost on a frozen line, and its thaw. */
+    frostColour: hexColour,
+    frostAlpha: share,
+    thawMs: ms,
   }),
 });
 

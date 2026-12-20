@@ -9,6 +9,7 @@ import { washTub } from './washTub';
 import { birdPiece } from './bird';
 import { catPiece } from './cat';
 import { rackPiece } from './rack';
+import { frostPiece } from './frost';
 import { windPiece } from './wind';
 import { companionsOf } from './itemPieces';
 import type { LevelPiece, PieceContext } from './types';
@@ -26,6 +27,7 @@ export { secondColour, twoTone } from './twoTone';
 export { knotted, partnerOf } from './knotted';
 export { rackItem, rackOrder, rackPiece, rackSize } from './rack';
 export { windPiece } from './wind';
+export { frostPiece } from './frost';
 export { birdPiece } from './bird';
 export { catPiece } from './cat';
 
@@ -36,6 +38,7 @@ export const levelPieces: readonly LevelPiece[] = [
   birdPiece,
   catPiece,
   rackPiece,
+  frostPiece,
   windPiece,
 ];
 
@@ -55,6 +58,7 @@ export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>
   knotted: (level) => level.items.some((item) => item.special?.piece === 'knotted'),
   rack: (level) => level.items.some((item) => item.special?.piece === 'rack'),
   wind: (level) => level.wind === true,
+  frost: (level) => level.lines.some((line) => line.frozen === true),
   cat: (level) => (level.cats?.length ?? 0) > 0,
 };
 

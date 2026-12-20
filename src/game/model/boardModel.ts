@@ -48,6 +48,8 @@ export interface LineModel {
   pegs: number;
   /** A bird sits on the last peg (FEATURES 5.2). */
   bird: boolean;
+  /** Items still to hang on other lines before this frozen line thaws; 0 when not frozen. */
+  frost: number;
   /** Item ids on the line, oldest first. */
   items: string[];
 }
@@ -79,7 +81,10 @@ export interface BoardModel {
 }
 
 /** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
-export type LineCatalog = ReadonlyMap<string, { colour: Colour; pegs: number; bird: boolean }>;
+export type LineCatalog = ReadonlyMap<
+  string,
+  { colour: Colour; pegs: number; bird: boolean; frost: number }
+>;
 
 function info(item: Item): ItemInfo {
   const { id, kind, colour, pegs, layer, x, y, w, h } = item;
@@ -93,6 +98,7 @@ function lineModel(line: Line): LineModel {
     colour: line.colour,
     pegs: line.pegs,
     bird: line.bird === true,
+    frost: line.frost ?? 0,
     items: line.filled.map((i) => i.id),
   };
 }
@@ -107,7 +113,7 @@ export function lineCatalog(state: GameState): LineCatalog {
   return new Map(
     all.map((line) => [
       line.id,
-      { colour: line.colour, pegs: line.pegs, bird: line.bird === true },
+      { colour: line.colour, pegs: line.pegs, bird: line.bird === true, frost: line.frost ?? 0 },
     ]),
   );
 }
@@ -240,6 +246,7 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
           colour: line.colour,
           pegs: line.pegs,
           bird: line.bird,
+          frost: line.frost,
           items: [],
         };
       }
@@ -278,6 +285,14 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
     case 'catWoke':
       model.cats[event.cat] = null;
       break;
+    case 'frostEased':
+    case 'lineThawed': {
+      const line = model.lines[event.slot];
+      if (line !== null && line !== undefined) {
+        line.frost = event.type === 'frostEased' ? event.left : 0;
+      }
+      break;
+    }
     case 'windTick':
       model.wind = event.movesLeft;
       break;

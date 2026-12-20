@@ -44,7 +44,11 @@ export type GameEvent =
   /** A move went by in a windy level; `movesLeft` until the next gust. */
   | { type: 'windTick'; movesLeft: number }
   /** A gust swapped the lines in slots a and b (clothes stay on their lines). */
-  | { type: 'windGust'; a: number; b: number; movesLeft: number };
+  | { type: 'windGust'; a: number; b: number; movesLeft: number }
+  /** Items were hung on other lines, so a frozen line needs `left` more before it thaws. */
+  | { type: 'frostEased'; lineId: string; slot: number; left: number }
+  /** A frozen line thawed and takes items now. */
+  | { type: 'lineThawed'; lineId: string; slot: number };
 
 /** The name of one kind of event. */
 export type GameEventType = GameEvent['type'];

@@ -50,6 +50,7 @@ export class BoardView {
     this.slotCount = state.lines.active.length;
     this.lines = new LinesView(scene, art, this.slotCount);
     this.lines.catalog = lineCatalog(state);
+    this.lines.frostItems = state.rules.frostItems;
     this.basket = new BasketView(scene, art, motion);
     this.hasTub = this.current.muddy.size > 0 || this.current.tub !== null;
     this.tub = new TubView(scene, art, state.rules.washMoves);

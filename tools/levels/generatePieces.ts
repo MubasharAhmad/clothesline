@@ -23,6 +23,8 @@ export interface Phase7Preset {
   rack?: Range | undefined;
   /** Wind gusts swap two lines every few moves (FEATURES 5.2). */
   wind?: boolean | undefined;
+  /** Share of lines that start frozen (FEATURES 5.2). */
+  frozenShare?: number | undefined;
 }
 
 /** A candidate level as plain data, before loadLevel checks it. */
@@ -88,6 +90,10 @@ function addRack(rng: Random, raw: RawCandidate, count: Range): void {
 export function addPhase7Pieces(rng: Random, raw: RawCandidate, preset: Phase7Preset): void {
   if (preset.rack !== undefined) addRack(rng, raw, preset.rack);
   if (preset.wind === true) raw.wind = true;
+  const frozenShare = preset.frozenShare;
+  if (frozenShare !== undefined) {
+    for (const line of raw.lines) if (rng.next() < frozenShare) line.frozen = true;
+  }
   if (preset.knots !== undefined) addKnots(rng, raw, preset.knots);
   if (preset.cats !== undefined) addCats(rng, raw, preset.cats);
 }

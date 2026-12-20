@@ -48,6 +48,14 @@ describe('level generator, Phase 7 pieces', () => {
     }
   });
 
+  it('freezes lines', { timeout: 120_000 }, () => {
+    const made = make('frost', { frozenShare: 0.3 });
+    for (const g of made) {
+      expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems).toEqual([]);
+    }
+    expect(made.some((g) => g.level.lines.some((line) => line.frozen === true))).toBe(true);
+  });
+
   it('puts items on the clothes rack', { timeout: 120_000 }, () => {
     const made = make('rack', { rack: [2, 4] });
     for (const g of made) {

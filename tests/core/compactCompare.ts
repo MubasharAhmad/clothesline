@@ -21,7 +21,12 @@ function fromCore(state: GameState): unknown {
     slots: state.lines.active.map((line) =>
       line === null
         ? null
-        : [line.id, line.filled.reduce((sum, item) => sum + item.pegs, 0), line.bird === true],
+        : [
+            line.id,
+            line.filled.reduce((sum, item) => sum + item.pegs, 0),
+            line.bird === true,
+            line.frost ?? 0,
+          ],
     ),
     next: state.lines.queue[0]?.id ?? null,
     basket: state.basket.items.map(
@@ -46,7 +51,12 @@ function fromCompact(game: ReturnType<typeof toCompact>): unknown {
     slots: [...state.slotLine].map((line, slot) =>
       line === -1
         ? null
-        : [`line-${String(line)}`, state.slotUsed[slot], state.slotBird[slot] === 1],
+        : [
+            `line-${String(line)}`,
+            state.slotUsed[slot],
+            state.slotBird[slot] === 1,
+            state.slotFrost[slot],
+          ],
     ),
     next: state.nextLine < level.lineColour.length ? `line-${String(state.nextLine)}` : null,
     basket: state.basket.map(

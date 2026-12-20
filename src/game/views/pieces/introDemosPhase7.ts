@@ -278,7 +278,69 @@ function windDemo(ctx: DemoContext): IntroDemo {
   return { objects: [...rows.flatMap((row) => row.parts), pips, icon], tweens: [tween] };
 }
 
+/** Three items hang on the top line one by one; the frozen bottom line's ice melts away. */
+function frostDemo(ctx: DemoContext): IntroDemo {
+  const rowH = ctx.box.h / 2;
+  const upper = demoLine(ctx, { ...ctx.box, h: rowH }, 'yellow', 3);
+  const lower = demoLine(ctx, { ...ctx.box, y: ctx.box.y + rowH, h: rowH }, 'blue', 3);
+  const size = Math.min(upper.pegGap * 0.8, rowH * 0.55);
+  const groundY = ctx.box.y + ctx.box.h - size;
+  const items = upper.pegX.map((x, i) =>
+    demoItem(ctx, i === 1 ? 'cap' : 'tshirt', 'yellow', {
+      x: x - size / 2,
+      y: groundY,
+      w: size,
+      h: size,
+    }),
+  );
+  const colour = hex(ctx.art.pieces.frostColour);
+  const ice = ctx.scene.add.graphics().setDepth(ctx.depth + 1);
+  const flakeSide = size * 0.8;
+  const flake = demoPart(
+    ctx,
+    partFrames.flake,
+    {
+      x: ctx.box.x + ctx.box.w / 2 - flakeSide / 2,
+      y: lower.ropeY + size * 0.1,
+      w: flakeSide,
+      h: flakeSide,
+    },
+    colour,
+  );
+  flake.setDepth(ctx.depth + 1);
+  const draw = (t: number, smooth: boolean): void => {
+    items.forEach((item, i) => {
+      const hang = smooth ? phase(t, 0.1 + i * 0.15, 0.22 + i * 0.15) : t < 0.2 + i * 0.15 ? 0 : 1;
+      const x = upper.pegX[i] ?? 0;
+      item.setPosition(x, groundY + size / 2 + (upper.ropeY - groundY) * hang);
+    });
+    const melt = smooth ? phase(t, 0.6, 0.8) : t < 0.7 ? 0 : 1;
+    ice.clear();
+    ice
+      .fillStyle(colour, ctx.art.pieces.frostAlpha * (1 - melt))
+      .fillRoundedRect(ctx.box.x, lower.ropeY - size * 0.15, ctx.box.w, size * 0.3, size * 0.15);
+    flake.setAlpha(1 - melt);
+  };
+  const loop = (smooth: boolean): Tweens.BaseTween =>
+    ctx.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: demoLoopMs * 1.25,
+      repeat: -1,
+      onUpdate: (counter) => {
+        draw(counter.getValue() ?? 0, smooth);
+      },
+    });
+  const tween = ctx.motion.pick(
+    'intro.frost',
+    () => loop(true),
+    () => loop(false),
+  );
+  return { objects: [...upper.objects, ...lower.objects, ...items, ice, flake], tweens: [tween] };
+}
+
 export const phase7Demos = {
+  frost: frostDemo,
   wind: windDemo,
   rack: rackDemo,
   cat: catDemo,

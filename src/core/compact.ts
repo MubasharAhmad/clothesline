@@ -41,6 +41,10 @@ export interface CompactLevel {
   /** True in a windy level; moves between gusts. */
   wind: boolean;
   windMoves: number;
+  /** Frost on each line in queue order (items to hang elsewhere before it thaws), 0 for none. */
+  lineFrost: Int16Array;
+  /** True when some line is or was frozen. */
+  frost: boolean;
 }
 
 /** Whether a compact game is still being played (plain numbers so states copy cheaply). */
@@ -62,6 +66,8 @@ export interface CompactState {
   slotUsed: Int16Array;
   /** 1 while a bird sits on the line in a slot (it blocks one peg). */
   slotBird: Uint8Array;
+  /** Frost left on the line in each slot (0 = not frozen). */
+  slotFrost: Int16Array;
   /** Index of the next queued line (equal to the line count when the queue is empty). */
   nextLine: number;
   /** Items in the basket, oldest first. */
@@ -140,12 +146,15 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     partner: Int16Array.from(items, (item) => index.get(partnerOf(item) ?? '') ?? -1),
     wind: state.pieces.wind !== null,
     windMoves: state.rules.windMoves,
+    lineFrost: new Int16Array(lines.length),
+    frost: lines.some((line) => line.frost !== undefined),
   };
   lines.forEach((line, i) => {
     if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
     level.lineColour.push(colourIndex(line.colour));
     level.linePegs.push(line.pegs);
     level.lineBird[i] = line.bird === true ? 1 : 0;
+    level.lineFrost[i] = line.frost ?? 0;
   });
   // Cover links among items still on the pile; items that left can't cover anything again.
   const coveredBy = new Int16Array(items.length);
@@ -175,9 +184,11 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
   const slotLine = new Int16Array(level.slots);
   const slotUsed = new Int16Array(level.slots);
   const slotBird = new Uint8Array(level.slots);
+  const slotFrost = new Int16Array(level.slots);
   state.lines.active.forEach((line, slot) => {
     slotLine[slot] = line === null ? -1 : lineIndex(line);
     slotBird[slot] = line?.bird === true ? 1 : 0;
+    slotFrost[slot] = line?.frost ?? 0;
     slotUsed[slot] = line === null ? 0 : line.filled.reduce((sum, item) => sum + item.pegs, 0);
   });
   const next = state.lines.queue[0];
@@ -195,6 +206,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       slotLine,
       slotUsed,
       slotBird,
+      slotFrost,
       nextLine: next === undefined ? lines.length : lineIndex(next),
       basket: state.basket.items.map((item) => index.get(item.id) ?? -1),
       basketSlots: state.basket.slots,
@@ -219,6 +231,7 @@ export function copyCompact(s: CompactState): CompactState {
     slotLine: s.slotLine.slice(),
     slotUsed: s.slotUsed.slice(),
     slotBird: s.slotBird.slice(),
+    slotFrost: s.slotFrost.slice(),
     nextLine: s.nextLine,
     basket: s.basket.slice(),
     basketSlots: s.basketSlots,
@@ -283,7 +296,7 @@ export function compactLineFor(level: CompactLevel, s: CompactState, item: numbe
   let bestFree = Infinity;
   for (let slot = 0; slot < level.slots; slot++) {
     const line = s.slotLine[slot] ?? -1;
-    if (line === -1 || !takes(level, line, item)) continue;
+    if (line === -1 || (s.slotFrost[slot] ?? 0) > 0 || !takes(level, line, item)) continue;
     const free = (level.linePegs[line] ?? 0) - (s.slotUsed[slot] ?? 0) - (s.slotBird[slot] ?? 0);
     if (free >= (level.pegs[item] ?? 1) && free < bestFree) {
       best = slot;
@@ -301,7 +314,7 @@ function slotFull(level: CompactLevel, s: CompactState, slot: number): boolean {
 /** Moves basket items that fit onto the line in a slot (oldest first), as the core does. */
 function autoMove(level: CompactLevel, s: CompactState, slot: number): void {
   const line = s.slotLine[slot] ?? -1;
-  if (line === -1) return;
+  if (line === -1 || (s.slotFrost[slot] ?? 0) > 0) return;
   let used = s.slotUsed[slot] ?? 0;
   const capacity = (level.linePegs[line] ?? 0) - (s.slotBird[slot] ?? 0);
   const keep: number[] = [];
@@ -336,6 +349,7 @@ function settleFrom(level: CompactLevel, s: CompactState, start: number): void {
       s.slotLine[slot] = -1;
       s.slotUsed[slot] = 0;
       s.slotBird[slot] = 0;
+      s.slotFrost[slot] = 0;
       continue;
     }
     const line = s.nextLine;
@@ -343,6 +357,7 @@ function settleFrom(level: CompactLevel, s: CompactState, start: number): void {
     s.slotLine[slot] = line;
     s.slotUsed[slot] = 0;
     s.slotBird[slot] = level.lineBird[line] ?? 0;
+    s.slotFrost[slot] = level.lineFrost[line] ?? 0;
     autoMove(level, s, slot);
     work.push(slot);
   }
@@ -388,12 +403,36 @@ function settleTub(level: CompactLevel, s: CompactState, tubBefore: number): voi
   }
 }
 
+/** Items hung on lines so far: every item that left the pile, minus the basket and the tub. */
+function hungCount(s: CompactState): number {
+  return s.removedCount - s.basket.length - (s.tubItem === -1 ? 0 : 1);
+}
+
+/**
+ * Frozen lines that were on screen before the move count the items hung during it; those that
+ * reach 0 thaw in slot order, take basket items and dry if full (the core's frost piece).
+ */
+function thaw(level: CompactLevel, s: CompactState, hung: number, before: Int16Array): void {
+  if (hung <= 0) return;
+  const thawed: number[] = [];
+  for (let slot = 0; slot < level.slots; slot++) {
+    const line = s.slotLine[slot] ?? -1;
+    if (line === -1 || (s.slotFrost[slot] ?? 0) <= 0 || !before.includes(line)) continue;
+    s.slotFrost[slot] = Math.max(0, (s.slotFrost[slot] ?? 0) - hung);
+    if (s.slotFrost[slot] === 0) thawed.push(slot);
+  }
+  for (const slot of thawed) {
+    autoMove(level, s, slot);
+    settleFrom(level, s, slot);
+  }
+}
+
 /** A move went by in a windy level: every few moves a gust swaps two slots, pairs in turn. */
 function blow(level: CompactLevel, s: CompactState): void {
   s.windLeft -= 1;
   if (s.windLeft > 0) return;
   const a = s.windGusts % Math.max(1, level.slots - 1);
-  for (const slots of [s.slotLine, s.slotUsed, s.slotBird]) {
+  for (const slots of [s.slotLine, s.slotUsed, s.slotBird, s.slotFrost]) {
     const keep = slots[a] ?? 0;
     slots[a] = slots[a + 1] ?? 0;
     slots[a + 1] = keep;
@@ -432,6 +471,8 @@ export function compactTap(level: CompactLevel, s: CompactState, item: number): 
   const slot = toTub ? -1 : compactLineFor(level, s, item);
   if (!toTub && slot === -1 && s.basket.length >= s.basketSlots) return false;
   const tubBefore = s.tubItem;
+  const hungBefore = hungCount(s);
+  const linesBefore = level.frost ? s.slotLine.slice() : undefined;
   if (fromTub) s.tubItem = -1;
   else takeOff(level, s, item);
   if (toTub) {
@@ -450,6 +491,7 @@ export function compactTap(level: CompactLevel, s: CompactState, item: number): 
     }
   }
   settleTub(level, s, tubBefore);
+  if (linesBefore !== undefined) thaw(level, s, hungCount(s) - hungBefore, linesBefore);
   if (level.wind) blow(level, s);
   settleEnd(level, s);
   return true;
@@ -470,6 +512,7 @@ export function compactKey(level: CompactLevel, s: CompactState): string {
       (s.slotLine[slot] ?? -1) + 1,
       (s.slotUsed[slot] ?? 0) * 2 + (s.slotBird[slot] ?? 0),
     );
+    if (level.frost) key += String.fromCharCode(s.slotFrost[slot] ?? 0);
   }
   for (const item of s.basket) {
     const mud = compactMuddy(level, s, item) ? 1 : 0;

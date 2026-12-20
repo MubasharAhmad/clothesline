@@ -7,6 +7,7 @@ import { colourLook, hex } from '../assets/palette';
 import type { BoardModel } from '../model/boardModel';
 import { type BoardGeometry, lineSlot } from '../model/placement';
 import { depth } from './depths';
+import { drawFrost } from './lineFrost';
 import type { FxPiece } from '../fx/lineFx';
 import type { Motion } from '../fx/motion';
 
@@ -40,6 +41,9 @@ interface SlotParts {
   pegs: GameObjects.Image[];
   /** The bird on the last peg (FEATURES 5.2), shown while the line has one. */
   bird: GameObjects.Image;
+  /** Frost on a frozen line (PLAN 7.5): an ice band with pips, and a flake. */
+  ice: GameObjects.Graphics;
+  flake: GameObjects.Image;
 }
 
 interface PreviewTag {
@@ -55,6 +59,8 @@ export class LinesView {
   private region: Rect = rect(0, 0, 0, 0);
   /** Line colours by id, for the preview (set once by the board). */
   catalog?: ReadonlyMap<string, { colour: Colour }>;
+  /** Items to hang elsewhere before a frozen line thaws, for its pips (set by the board). */
+  frostItems = 0;
 
   constructor(scene: Scene, art: ArtConfig, slotCount: number) {
     this.scene = scene;
@@ -130,6 +136,7 @@ export class LinesView {
         .setDisplaySize(pegW, pegW * 2);
     });
     for (const extra of parts.pegs.slice(g.pegs.length)) extra.setVisible(false);
+    drawFrost(parts.ice, parts.flake, g, line.frost, this.frostItems, this.art);
     const birdRect = this.birdRect(geom, slot, line.pegs);
     parts.bird.setVisible(line.bird && birdRect !== undefined);
     if (birdRect !== undefined) {
@@ -138,6 +145,21 @@ export class LinesView {
         .setDisplaySize(birdRect.w, birdRect.h)
         .setAlpha(1);
     }
+  }
+
+  /** Redraws only a slot's frost (it can change while the slot slides in). */
+  drawFrostOf(model: BoardModel, geom: BoardGeometry, slot: number): void {
+    const parts = this.slots[slot];
+    const line = model.lines[slot];
+    if (parts === undefined || line === null || line === undefined) return;
+    drawFrost(
+      parts.ice,
+      parts.flake,
+      lineSlot(geom, slot, line.pegs),
+      line.frost,
+      this.frostItems,
+      this.art,
+    );
   }
 
   /** Where a bird sits on a line's last peg: just above the rope. */
@@ -305,6 +327,12 @@ export class LinesView {
       .setVisible(false)
       .setName(`bird:${String(slot)}`);
     front.add(bird);
-    return { back, front, rope, poles, tag, icon, pegs: [], bird };
+    const ice = scene.add.graphics().setVisible(false);
+    const flake = scene.add
+      .image(0, 0, placeholderAtlas, partFrames.flake)
+      .setVisible(false)
+      .setName(`frost:${String(slot)}`);
+    front.add([ice, flake]);
+    return { back, front, rope, poles, tag, icon, pegs: [], bird, ice, flake };
   }
 }

@@ -26,6 +26,8 @@ export interface RandomLevelOptions {
   rack?: number;
   /** Wind gusts swap lines every few moves (Phase 7). */
   wind?: boolean;
+  /** Share of lines that start frozen (Phase 7). */
+  frozenShare?: number;
 }
 
 /** A valid level built from a seed. */
@@ -84,12 +86,16 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     };
   });
   const birdShare = options.birdShare;
-  const withBirds =
-    birdShare === undefined
-      ? lines
-      : lines.map((line) =>
-          line.pegs >= 2 && rng.next() < birdShare ? { ...line, bird: true } : line,
-        );
+  const frozenShare = options.frozenShare;
+  const withBirds = lines
+    .map((line) =>
+      birdShare !== undefined && line.pegs >= 2 && rng.next() < birdShare
+        ? { ...line, bird: true }
+        : line,
+    )
+    .map((line) =>
+      frozenShare !== undefined && rng.next() < frozenShare ? { ...line, frozen: true } : line,
+    );
   // Knots tie plain 1-peg items of different colours on one layer (neither lies over the other).
   const plainOnes = rng.shuffle(items.filter((item) => item.pegs === 1 && !('special' in item)));
   for (let k = 0; k < (options.knots ?? 0); k++) {

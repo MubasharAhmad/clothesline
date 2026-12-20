@@ -161,6 +161,7 @@ const checkPresets = record(
     knots: opt(range(0, 4)),
     rack: opt(range(0, 6)),
     wind: opt(bool),
+    frozenShare: opt(share),
   }),
 );
 

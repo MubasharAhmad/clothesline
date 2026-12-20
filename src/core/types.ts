@@ -97,6 +97,8 @@ export interface Line {
   filled: Item[];
   /** A bird sits on its last peg until a neighbouring line dries (FEATURES 5.2). */
   bird?: boolean | undefined;
+  /** A frozen line: items still to hang on other lines before it thaws (FEATURES 5.2). */
+  frost?: number | undefined;
 }
 
 /** A line as a level file describes it, before the game gives it an id. */
@@ -105,6 +107,8 @@ export interface LineSpec {
   pegs: number;
   /** A bird starts on this line (FEATURES 5.2). */
   bird?: boolean | undefined;
+  /** The line starts frozen (FEATURES 5.2). */
+  frozen?: boolean | undefined;
 }
 
 /**

@@ -179,7 +179,7 @@
     "intro": {
       "type": "string",
       "minLength": 1,
-      "description": "The special piece this level introduces (faceDown, sockPair, bigTowel, laundryBag, muddy, twoTone, bird, cat, knotted, rack, wind): the game shows its short animated introduction the first time. The level must have that piece."
+      "description": "The special piece this level introduces (faceDown, sockPair, bigTowel, laundryBag, muddy, twoTone, bird, cat, knotted, rack, wind, frost): the game shows its short animated introduction the first time. The level must have that piece."
     },
     "cats": {
       "type": "array",
@@ -237,6 +237,10 @@
         "bird": {
           "type": "boolean",
           "description": "A bird starts on this line's last peg: that peg can't be used until a line in a neighbouring slot dries (FEATURES 5.2). The line needs at least 2 pegs."
+        },
+        "frozen": {
+          "type": "boolean",
+          "description": "The line starts frozen (FEATURES 5.2): it takes no items until frostItems items (3 at launch) have been hung on other lines while it is on screen."
         }
       }
     },
