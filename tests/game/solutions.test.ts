@@ -12,6 +12,9 @@ const rules = {
   continueExtraSlots: balance.continueExtraSlots,
   threeStarBasketMax: balance.threeStarBasketMax,
   washMoves: balance.washMoves,
+  catLines: balance.catLines,
+  windMoves: balance.windMoves,
+  frostItems: balance.frostItems,
 };
 
 describe('stored winning tap orders', () => {

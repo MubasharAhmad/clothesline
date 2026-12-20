@@ -10,6 +10,7 @@ import { depth } from './depths';
 import { ItemView } from './ItemView';
 import { LinesView } from './LinesView';
 import { PileView } from './PileView';
+import { CatView } from './pieces/CatView';
 import { TubView } from './pieces/TubView';
 
 // Everything on the board (PLAN steps 3.3 to 3.5): one ItemView per item, and
@@ -22,6 +23,7 @@ export class BoardView {
   readonly lines: LinesView;
   readonly basket: BasketView;
   readonly tub: TubView;
+  readonly cats: CatView;
   /** True when the level has a wash tub (a muddy item somewhere). */
   private readonly hasTub: boolean;
   private current: BoardModel;
@@ -43,6 +45,7 @@ export class BoardView {
     this.basket = new BasketView(scene, art, motion);
     this.hasTub = this.current.muddy.size > 0 || this.current.tub !== null;
     this.tub = new TubView(scene, art, state.rules.washMoves);
+    this.cats = new CatView(scene, art);
     for (const info of this.current.items.values())
       this.items.set(info.id, new ItemView(scene, info, art));
   }
@@ -103,6 +106,7 @@ export class BoardView {
     this.lines.draw(this.current, geom);
     this.basket.draw(this.current, geom);
     this.tub.draw(this.current, geom);
+    this.cats.draw(this.current, geom);
     for (const [id, view] of this.items) {
       view.setLook({ ...view.currentLook, muddy: this.current.muddy.has(id) });
     }

@@ -3,7 +3,7 @@
 // Piece rules plug in through src/core/pieces (PLAN 6.1); nothing here names a piece.
 
 import { addToBasket, autoMoveToLine, isBasketFull, isBasketWarning } from './basket';
-import { isCovered, takeFromPile } from './board';
+import { takeFromPile } from './board';
 import type { GameEvent } from './events';
 import { dryLine, findLineFor, hangItem, isFull } from './lines';
 import {
@@ -13,8 +13,8 @@ import {
   pieceOf,
   pileChanged,
   type PieceContext,
+  pileTappable,
   takeHeld,
-  tapBlocked,
   tappableHeld,
   type TapRoute,
 } from './pieces/index';
@@ -54,6 +54,7 @@ export function settleLines(ctx: PieceContext, start: number): boolean {
     if (line === null || line === undefined || !isFull(line)) continue;
     const result = dryLine(ctx.state.lines, slot);
     dried = true;
+    ctx.dried = true;
     ctx.events.push({ type: 'lineDried', lineId: result.dried.id, slot });
     lineDried(ctx, slot, recheck);
     if (result.arrived === null) continue;
@@ -107,7 +108,7 @@ export class TapItemCommand {
     const held = tappableHeld(current).find((item) => item.id === this.itemId);
     const target = onPile ?? held;
     if (target === undefined) return unchanged();
-    if (onPile !== undefined && (isCovered(onPile, current.pile) || tapBlocked(onPile, current)))
+    if (onPile !== undefined && !pileTappable(onPile, current))
       return unchanged([{ type: 'itemBlocked', itemId: this.itemId }]);
 
     const route = routeOf(target, current);
@@ -115,6 +116,9 @@ export class TapItemCommand {
 
     const state = cloneState(current);
     const ctx: PieceContext = { state, events: [] };
+    ctx.settle = (slot) => {
+      settleLines(ctx, slot);
+    };
     const item =
       onPile !== undefined ? takeFromPile(state.pile, this.itemId) : takeHeld(state, this.itemId);
     /* v8 ignore next -- the item was found in this state a moment ago */
@@ -131,8 +135,9 @@ export class TapItemCommand {
       holdItem(ctx, route.piece, item);
     }
     if (onPile !== undefined) pileChanged(ctx);
-    if (route.to === 'line') this.driedLine = settleLines(ctx, route.slot);
+    if (route.to === 'line') settleLines(ctx, route.slot);
     afterMove(ctx, current, item.id);
+    this.driedLine = ctx.dried === true;
     if (route.to === 'basket' && isBasketWarning(state.basket)) {
       ctx.events.push({
         type: 'basketWarning',

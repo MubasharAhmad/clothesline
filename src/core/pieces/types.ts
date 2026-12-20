@@ -16,6 +16,10 @@ export type TapRoute =
 export interface PieceContext {
   state: GameState;
   events: GameEvent[];
+  /** Set once a line has dried during the action (a move that dries a line can't be undone). */
+  dried?: boolean;
+  /** Dries every full line from a slot on, as a tap does; given by the command. */
+  settle?: (slot: number) => void;
 }
 
 /** Rules for one kind of item (FEATURES 5.1, 5.2). The basic item is one too. */
@@ -41,6 +45,8 @@ export interface ItemPiece {
 /** Rules that act on the whole level. Every hook is optional. */
 export interface LevelPiece {
   readonly name: string;
+  /** Sets up the piece's state at the start of a level (after the pile is built). */
+  init?(state: GameState, level: LevelData): void;
   /** Level-file checks for the whole level; throws CheckError naming the field. */
   checkLevel?(level: LevelData): void;
   /** True when the piece stops a pile item being tapped (the tap wobbles). */

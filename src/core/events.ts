@@ -38,7 +38,9 @@ export type GameEvent =
   /** The item in the wash tub is clean and can be tapped out of the tub. */
   | { type: 'itemCleaned'; itemId: string }
   /** A neighbouring line dried, so the bird on this line flew away and freed its peg. */
-  | { type: 'birdFlew'; lineId: string; slot: number };
+  | { type: 'birdFlew'; lineId: string; slot: number }
+  /** Enough lines dried, so a sleeping cat woke and left the pile; items under it can be tapped. */
+  | { type: 'catWoke'; cat: number };
 
 /** The name of one kind of event. */
 export type GameEventType = GameEvent['type'];

@@ -16,5 +16,8 @@
   "adsFreeLevels": 15,
   "adsFreeMinutes": 10,
   "threeStarBasketMax": 3,
-  "washMoves": 3
+  "washMoves": 3,
+  "catLines": 2,
+  "windMoves": 8,
+  "frostItems": 3
 }

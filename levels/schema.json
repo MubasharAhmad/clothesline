@@ -179,7 +179,15 @@
     "intro": {
       "type": "string",
       "minLength": 1,
-      "description": "The special piece this level introduces (faceDown, sockPair, bigTowel, laundryBag, muddy, twoTone, bird): the game shows its short animated introduction the first time. The level must have that piece."
+      "description": "The special piece this level introduces (faceDown, sockPair, bigTowel, laundryBag, muddy, twoTone, bird, cat): the game shows its short animated introduction the first time. The level must have that piece."
+    },
+    "cats": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Sleeping cats lying on the pile (FEATURES 5.2): items a cat's rectangle overlaps can't be tapped until the level's catLines lines (2 at launch) have dried. Each cat must lie on an item and fit inside the board.",
+      "items": {
+        "$ref": "#/$defs/rect"
+      }
     },
     "theme": {
       "type": "string",
@@ -309,6 +317,30 @@
               }
             }
           }
+        }
+      }
+    },
+    "rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "w", "h"],
+      "description": "A rectangle in board units; x and y are the top-left corner.",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     }

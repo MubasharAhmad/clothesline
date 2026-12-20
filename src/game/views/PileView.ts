@@ -6,7 +6,7 @@ import type { GameObjects, Scene } from 'phaser';
 import { partFrames, placeholderAtlas } from '../assets/frames';
 import { hex, shade } from '../assets/palette';
 import type { Motion } from '../fx/motion';
-import { type BoardModel, pileItems } from '../model/boardModel';
+import { type BoardModel, pileItems, underCat } from '../model/boardModel';
 import { type BoardGeometry, itemRect } from '../model/placement';
 import type { ItemView } from './ItemView';
 
@@ -84,7 +84,8 @@ export class PileView {
   refreshLooks(model: BoardModel, views: ReadonlyMap<string, ItemView>, pop = true): void {
     const pile = pileItems(model);
     for (const item of pile) {
-      views.get(item.id)?.setLook({ faceDown: item.faceDown, covered: isCovered(item, pile) });
+      const covered = isCovered(item, pile) || underCat(model, item);
+      views.get(item.id)?.setLook({ faceDown: item.faceDown, covered });
     }
     this.refreshBags(model, views, pop);
   }

@@ -25,6 +25,9 @@ export const balanceSchema = obj({
   threeStarBasketMax: num({ min: 0, integer: true }),
   /** Moves a muddy item spends in the wash tub before it is clean (FEATURES 5.2). */
   washMoves: num({ min: 1, max: 10, integer: true }),
+  catLines: num({ min: 1, max: 10, integer: true }),
+  windMoves: num({ min: 1, max: 30, integer: true }),
+  frostItems: num({ min: 1, max: 10, integer: true }),
 });
 
 // RESPONSIVE.md sections 2 and 3.
@@ -221,6 +224,10 @@ export const artSchema = obj({
     birdColour: hexColour,
     birdSize: share,
     birdFlyMs: ms,
+    /** A sleeping cat's size against the rectangle it lies on, its colour and its wake-up (Phase 7). */
+    catSize: share,
+    catColour: hexColour,
+    catWakeMs: ms,
   }),
 });
 

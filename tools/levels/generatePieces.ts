@@ -1,0 +1,39 @@
+// Phase 7 pieces for the level generator (FEATURES 5.2): each preset field adds one piece to a
+// candidate level before it is loaded. A field that a preset leaves out draws nothing from the
+// random generator, so presets without Phase 7 pieces make exactly the levels they made before.
+import { type Colour, isCovered, type Item, overlaps, type Random, type Rect } from '@core/index';
+
+type Range = [number, number];
+
+/** The Phase 7 preset fields (all optional). */
+export interface Phase7Preset {
+  /** Sleeping cats, each lying on a pile item of the lowest layer (FEATURES 5.2). */
+  cats?: Range | undefined;
+}
+
+/** A candidate level as plain data, before loadLevel checks it. */
+export interface RawCandidate {
+  colours: Colour[];
+  lines: { colour: Colour; pegs: number; [key: string]: unknown }[];
+  items: (Rect & { id: string; layer: number; [key: string]: unknown })[];
+  [key: string]: unknown;
+}
+
+/** Cats on random bottom-layer items, keeping at least one item free to tap at the start. */
+function addCats(rng: Random, raw: RawCandidate, count: Range): void {
+  const pile = raw.items as unknown as Item[]; // the cover check reads only ids, layers and rectangles
+  const bottom = raw.items.filter((item) => item.layer === 0);
+  const cats: Rect[] = rng
+    .shuffle(bottom)
+    .slice(0, rng.int(count[0], count[1]))
+    .map(({ x, y, w, h }) => ({ x, y, w, h }));
+  const free = (): boolean =>
+    pile.some((item) => !isCovered(item, pile) && !cats.some((cat) => overlaps(cat, item)));
+  while (cats.length > 0 && !free()) cats.pop();
+  if (cats.length > 0) raw.cats = cats;
+}
+
+/** Adds every Phase 7 piece the preset asks for. Changes the candidate. */
+export function addPhase7Pieces(rng: Random, raw: RawCandidate, preset: Phase7Preset): void {
+  if (preset.cats !== undefined) addCats(rng, raw, preset.cats);
+}

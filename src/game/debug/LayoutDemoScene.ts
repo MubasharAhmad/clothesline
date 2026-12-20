@@ -66,6 +66,9 @@ export class LayoutDemoScene extends BaseScene {
         continueExtraSlots: config.balance.continueExtraSlots,
         threeStarBasketMax: config.balance.threeStarBasketMax,
         washMoves: config.balance.washMoves,
+        catLines: config.balance.catLines,
+        windMoves: config.balance.windMoves,
+        frostItems: config.balance.frostItems,
       },
       demoSeed,
     );

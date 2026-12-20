@@ -3,7 +3,7 @@
 import { isBasketFull } from './basket';
 import type { GameEvent } from './events';
 import { allLinesDone } from './lines';
-import { heldItems, tappableHeld } from './pieces/index';
+import { heldItems, pileTappable, tappableHeld } from './pieces/index';
 import type { GameRules, GameState, GameStats, LossReason, Stars } from './types';
 
 /** Won when the pile, the basket and every piece that holds items are empty, and every line that held clothes has dried. */
@@ -19,12 +19,15 @@ export function isWon(state: GameState): boolean {
 /**
  * Why the level is lost, or null. The basket filling up ends the level: only an item that no
  * line could take goes in, so a full basket means the item just added can't move (FEATURES 4.4, 4.6).
- * "stuck" covers an empty pile with nothing else to tap and the level not won, which 2-peg
- * items can cause (or a muddy item still washing when the pile runs out).
+ * "stuck" covers a level that is not won with nothing left to tap: an empty pile, which 2-peg
+ * items can cause (or a muddy item still washing when the pile runs out), or a pile whose free
+ * items a piece blocks (a sleeping cat that no line is left to wake).
  */
 export function findLoss(state: GameState): LossReason | null {
   if (isBasketFull(state.basket)) return 'basketFull';
-  if (state.pile.length === 0 && tappableHeld(state).length === 0 && !isWon(state)) return 'stuck';
+  const canTap =
+    state.pile.some((item) => pileTappable(item, state)) || tappableHeld(state).length > 0;
+  if (!canTap && !isWon(state)) return 'stuck';
   return null;
 }
 

@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { playBoth } from './compactCompare';
+import { randomLevel, type RandomLevelOptions } from './randomLevel';
+
+// The compact rules against the core on random levels with the Phase 7 pieces.
+
+const base: Omit<RandomLevelOptions, 'colours' | 'linesPerColour' | 'layers' | 'activeLines'> = {
+  pegs: 3,
+  twoPegShare: 0.3,
+  faceDownShare: 0.2,
+};
+
+function levels(
+  first: number,
+  extra: Partial<RandomLevelOptions>,
+): ReturnType<typeof randomLevel>[] {
+  return [0, 1, 2, 3, 4, 5].map((i) => {
+    const seed = first + i;
+    return randomLevel(seed, {
+      ...base,
+      colours: 2 + (seed % 3),
+      linesPerColour: 1 + (seed % 2),
+      layers: 2 + (seed % 2),
+      activeLines: 2 + (seed % 3),
+      basketSlots: 4 + (seed % 2),
+      ...extra,
+    });
+  });
+}
+
+describe('compact rules, Phase 7 pieces', () => {
+  it('play exactly like the core on random levels with sleeping cats', () => {
+    for (const level of levels(101, { cats: 2, muddyShare: 0.1, birdShare: 0.2 })) {
+      expect(level.cats?.length ?? 0).toBeGreaterThan(0);
+      for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
+    }
+  });
+});

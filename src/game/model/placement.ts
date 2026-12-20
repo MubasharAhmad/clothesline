@@ -200,9 +200,10 @@ function distanceSq(r: Rect, x: number, y: number): number {
 
 /**
  * The pile item a tap at (x, y) means (RESPONSIVE.md 4.2): the topmost item
- * under the finger if it is uncovered; otherwise the nearest uncovered item
- * whose padded hit area holds the point; otherwise the covered item under the
- * finger (the core answers that with a "blocked" wobble).
+ * under the finger if it is free; otherwise the nearest free item whose padded
+ * hit area holds the point; otherwise the covered or blocked item under the
+ * finger (the core answers that with a "blocked" wobble). Free means uncovered,
+ * unless `free` says otherwise (a sleeping cat blocks the items it lies on).
  */
 export function pickItem(
   pile: readonly Item[],
@@ -210,12 +211,13 @@ export function pickItem(
   x: number,
   y: number,
   minHitSize: number,
+  free: (item: Item) => boolean = (item) => !isCovered(item, pile),
 ): string | undefined {
   const byLayer = [...pile].sort((a, b) => b.layer - a.layer);
   const top = byLayer.find((item) => within(boardRectToCss(fit, item), x, y));
-  if (top !== undefined && !isCovered(top, pile)) return top.id;
+  if (top !== undefined && free(top)) return top.id;
   const padded = byLayer
-    .filter((item) => !isCovered(item, pile))
+    .filter((item) => free(item))
     .map((item) => ({ item, area: padHitArea(boardRectToCss(fit, item), minHitSize) }))
     .filter((entry) => within(entry.area, x, y))
     .sort((a, b) => distanceSq(a.area, x, y) - distanceSq(b.area, x, y));

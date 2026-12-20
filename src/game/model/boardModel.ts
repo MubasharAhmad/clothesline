@@ -1,4 +1,4 @@
-import { isMuddy } from '@core/index';
+import { isMuddy, overlaps } from '@core/index';
 import type {
   Colour,
   GameEvent,
@@ -8,6 +8,7 @@ import type {
   ItemKind,
   Line,
   PegCount,
+  Rect,
 } from '@core/index';
 
 // What the screen shows, as plain data (PLAN step 3.7). The core is always
@@ -68,6 +69,8 @@ export interface BoardModel {
   tub: { id: string; movesLeft: number } | null;
   /** Items that still have mud on them. */
   muddy: Set<string>;
+  /** Sleeping cats on the pile, in board units; null once a cat has woken and left (FEATURES 5.2). */
+  cats: (Rect | null)[];
 }
 
 /** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
@@ -155,6 +158,7 @@ export function modelFromState(state: GameState): BoardModel {
     warning: warningFor(state.basket.items.length, state.basket.slots),
     tub: washTub === null ? null : { id: washTub.item.id, movesLeft: washTub.movesLeft },
     muddy,
+    cats: state.pieces.cats.map((cat) => ({ ...cat })),
   };
 }
 
@@ -241,6 +245,9 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
       if (line !== null && line !== undefined) line.bird = false;
       break;
     }
+    case 'catWoke':
+      model.cats[event.cat] = null;
+      break;
     case 'itemBlocked':
     case 'basketWarning':
     case 'moveUndone':
@@ -261,6 +268,11 @@ export function pegOf(model: BoardModel, itemId: string): number {
     peg += model.items.get(id)?.pegs ?? 1;
   }
   return -1;
+}
+
+/** True when a sleeping cat lies on a pile item (it can't be tapped and is drawn darker). */
+export function underCat(model: BoardModel, item: Rect): boolean {
+  return model.cats.some((cat) => cat !== null && overlaps(cat, item));
 }
 
 /** Item ids still on the pile, as core items (for cover checks). */
@@ -294,5 +306,7 @@ export function diffModels(a: BoardModel, b: BoardModel): string[] {
   for (const field of fields) {
     if (JSON.stringify(a[field]) !== JSON.stringify(b[field])) out.push(`${field} differs`);
   }
+  const sleeping = (model: BoardModel): string => JSON.stringify(model.cats.filter(Boolean));
+  if (sleeping(a) !== sleeping(b)) out.push('cats differ');
   return out;
 }

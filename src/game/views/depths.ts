@@ -1,6 +1,8 @@
 // Draw order on the gameplay screen. Pile items use their layer number (0 and
 // up, below `parts`); everything else sits in these bands.
 export const depth = {
+  /** Pieces lying on top of the pile (a sleeping cat), over every pile layer. */
+  onPile: 90,
   /** Lines (rope, poles, tags), the basket and the preview. */
   parts: 100,
   /** Items hung on a line or waiting in the basket. */

@@ -1,6 +1,15 @@
 // Random but valid levels for tests that compare the compact rules, the solver and the bots
 // with the core. Items sit in a grid per layer; each layer is offset so it covers the one below.
-import { colours, type Colour, type LevelData, loadLevel, Random } from '@core/index';
+import {
+  colours,
+  type Colour,
+  isCovered,
+  type Item,
+  type LevelData,
+  loadLevel,
+  overlaps,
+  Random,
+} from '@core/index';
 
 export interface RandomLevelOptions {
   colours: number;
@@ -18,6 +27,8 @@ export interface RandomLevelOptions {
   twoToneShare?: number;
   /** Share of lines that start with a bird on them (Phase 6). */
   birdShare?: number;
+  /** Sleeping cats, each lying on a random item's rectangle (Phase 7). */
+  cats?: number;
 }
 
 /** A valid level built from a seed. */
@@ -82,6 +93,15 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
       : lines.map((line) =>
           line.pegs >= 2 && rng.next() < birdShare ? { ...line, bird: true } : line,
         );
+  // Cats lie on random items, but leave at least one free item to tap at the start.
+  const cats = rng
+    .shuffle(items)
+    .slice(0, options.cats ?? 0)
+    .map(({ x, y, w, h }) => ({ x, y, w, h }));
+  const pile = items as unknown as Item[]; // the cover check reads only ids, layers and rectangles
+  const free = (): boolean =>
+    pile.some((item) => !isCovered(item, pile) && !cats.some((cat) => overlaps(cat, item)));
+  while (cats.length > 0 && !free()) cats.pop();
   return loadLevel({
     version: 1,
     id: `random-${String(seed)}`,
@@ -92,5 +112,6 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     basketSlots: options.basketSlots ?? 5,
     lines: withBirds,
     items,
+    ...(cats.length > 0 ? { cats } : {}),
   });
 }

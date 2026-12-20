@@ -3,7 +3,7 @@
 // the whole GameState. It must follow the core exactly: tests play thousands of random games
 // in both and compare them move by move, and every solution is replayed through the core.
 
-import { isCovered } from './board';
+import { isCovered, overlaps } from './board';
 import { isMuddy, secondColour } from './pieces/index';
 import type { Colour, GameState, Item, Line } from './types';
 
@@ -30,6 +30,12 @@ export interface CompactLevel {
   muddy: Uint8Array;
   /** Other moves an item washes before it is clean. */
   washMoves: number;
+  /** 1 for an item a sleeping cat lies on (as it was when the compact game was built). */
+  catBlock: Uint8Array;
+  /** Lines that must have dried before the cats leave. */
+  catLines: number;
+  /** True when a piece can leave the pile with nothing to tap (so the end check must look). */
+  needsScan: boolean;
 }
 
 /** Whether a compact game is still being played (plain numbers so states copy cheaply). */
@@ -63,6 +69,8 @@ export interface CompactState {
   /** The item in the wash tub, or -1; and the other moves it still needs (0 = clean). */
   tubItem: number;
   tubLeft: number;
+  /** Lines dried so far. */
+  dried: number;
 }
 
 function lineIndex(line: Line): number {
@@ -113,6 +121,11 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     slots: state.lines.active.length,
     muddy: Uint8Array.from(items, (item) => (isMuddy(item) ? 1 : 0)),
     washMoves: state.rules.washMoves,
+    catBlock: Uint8Array.from(items, (item) =>
+      state.pieces.cats.some((cat) => overlaps(cat, item)) ? 1 : 0,
+    ),
+    catLines: state.rules.catLines,
+    needsScan: state.pieces.cats.length > 0,
   };
   lines.forEach((line, i) => {
     if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
@@ -168,6 +181,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       cleaned: new Uint16Array(removed.length),
       tubItem: tub === null ? -1 : (index.get(tub.item.id) ?? -1),
       tubLeft: tub === null ? 0 : tub.movesLeft,
+      dried: state.lines.dried.length,
     },
   };
 }
@@ -189,6 +203,7 @@ export function copyCompact(s: CompactState): CompactState {
     cleaned: s.cleaned.slice(),
     tubItem: s.tubItem,
     tubLeft: s.tubLeft,
+    dried: s.dried,
   };
 }
 
@@ -208,12 +223,22 @@ export function onPile(s: CompactState, item: number): boolean {
   return ((s.removed[item >> 4] ?? 0) & (1 << (item & 15))) === 0;
 }
 
+/** True while a sleeping cat lies on the item. */
+function catBlocked(level: CompactLevel, s: CompactState, item: number): boolean {
+  return level.catBlock[item] === 1 && s.dried < level.catLines;
+}
+
+/** True when a pile item can be tapped: on the pile, uncovered and not blocked by a piece. */
+function pileFree(level: CompactLevel, s: CompactState, item: number): boolean {
+  return s.coveredBy[item] === 0 && onPile(s, item) && !catBlocked(level, s, item);
+}
+
 /** Items that can be tapped now, in index order, then a clean item in the wash tub. */
 export function compactTappable(level: CompactLevel, s: CompactState): number[] {
   const result: number[] = [];
   if (s.status !== CompactStatus.Playing) return result;
   for (let i = 0; i < level.ids.length; i++) {
-    if (s.coveredBy[i] === 0 && onPile(s, i)) result.push(i);
+    if (pileFree(level, s, i)) result.push(i);
   }
   if (s.tubItem !== -1 && s.tubLeft === 0) result.push(s.tubItem);
   return result;
@@ -267,6 +292,7 @@ function settleFrom(level: CompactLevel, s: CompactState, start: number): void {
   const work = [start];
   for (let slot = work.shift(); slot !== undefined; slot = work.shift()) {
     if (!slotFull(level, s, slot)) continue;
+    s.dried += 1;
     for (const near of [slot - 1, slot + 1]) {
       if (near < 0 || near >= level.slots || (s.slotLine[near] ?? -1) === -1) continue;
       if (s.slotBird[near] !== 1) continue;
@@ -299,7 +325,17 @@ function settleEnd(level: CompactLevel, s: CompactState): void {
   if (pileEmpty && s.basket.length === 0 && s.tubItem === -1 && linesDone)
     s.status = CompactStatus.Won;
   else if (s.basket.length >= s.basketSlots) s.status = CompactStatus.Lost;
-  else if (pileEmpty && !(s.tubItem !== -1 && s.tubLeft === 0)) s.status = CompactStatus.Lost;
+  else if (
+    level.needsScan ? !anyTappable(level, s) : pileEmpty && !(s.tubItem !== -1 && s.tubLeft === 0)
+  )
+    s.status = CompactStatus.Lost;
+}
+
+/** True when some item can be tapped (the stuck check for levels whose pieces block taps). */
+function anyTappable(level: CompactLevel, s: CompactState): boolean {
+  if (s.tubItem !== -1 && s.tubLeft === 0) return true;
+  for (let i = 0; i < level.ids.length; i++) if (pileFree(level, s, i)) return true;
+  return false;
 }
 
 /** After a move: the item washing counts it, and an empty tub takes the oldest muddy basket item. */
@@ -327,7 +363,7 @@ function settleTub(level: CompactLevel, s: CompactState, tubBefore: number): voi
 export function compactTap(level: CompactLevel, s: CompactState, item: number): boolean {
   if (s.status !== CompactStatus.Playing) return false;
   const fromTub = item === s.tubItem && s.tubLeft === 0;
-  if (!fromTub && (s.coveredBy[item] !== 0 || !onPile(s, item))) return false;
+  if (!fromTub && !pileFree(level, s, item)) return false;
   const toTub = !fromTub && compactMuddy(level, s, item) && s.tubItem === -1;
   const slot = toTub ? -1 : compactLineFor(level, s, item);
   if (!toTub && slot === -1 && s.basket.length >= s.basketSlots) return false;
@@ -361,6 +397,7 @@ export function compactTap(level: CompactLevel, s: CompactState, item: number): 
  */
 export function compactKey(level: CompactLevel, s: CompactState): string {
   let key = String.fromCharCode(...s.removed, s.nextLine, s.basketSlots);
+  if (level.needsScan) key += String.fromCharCode(Math.min(s.dried, level.catLines));
   for (let slot = 0; slot < level.slots; slot++) {
     key += String.fromCharCode(
       (s.slotLine[slot] ?? -1) + 1,

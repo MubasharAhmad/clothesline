@@ -19,11 +19,12 @@ import {
 import { CheckError, list, num, obj, oneOf, opt, record } from '@core/check';
 import { difficulties } from '@core/types';
 import { minVisible, smallestItemPx } from './checkLevel.ts';
+import { addPhase7Pieces, type Phase7Preset, type RawCandidate } from './generatePieces.ts';
 
 type Range = [number, number];
 
 /** One difficulty preset from tools/difficulty-presets.json. */
-export interface DifficultyPreset {
+export interface DifficultyPreset extends Phase7Preset {
   /** Difficulty tag written into the level. */
   difficulty: Difficulty;
   colours: Range;
@@ -156,6 +157,7 @@ const checkPresets = record(
     muddyShare: opt(share),
     twoToneShare: opt(share),
     birdShare: opt(share),
+    cats: opt(range(0, 4)),
   }),
 );
 
@@ -307,7 +309,7 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
     h: itemSize,
     special: { piece: 'laundryBag', params: { bag: entry.bag } },
   }));
-  return loadLevel({
+  const raw: RawCandidate = {
     version: 1,
     id,
     difficulty: preset.difficulty,
@@ -317,7 +319,9 @@ export function buildCandidate(id: string, preset: DifficultyPreset, seed: numbe
     basketSlots: preset.basketSlots,
     lines: withBirds,
     items: [...items, ...bagItems],
-  });
+  };
+  addPhase7Pieces(rng, raw, preset);
+  return loadLevel(raw);
 }
 
 /** The level as it is written to a file, with the metrics block last. */

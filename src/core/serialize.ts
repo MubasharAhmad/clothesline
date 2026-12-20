@@ -16,11 +16,12 @@ import {
   str,
 } from './check';
 import { TapItemCommand } from './commands';
+import { phase7Rules, rulesShape } from './formats';
 import { Game } from './game';
 import { colours, itemKinds, type GameState, type Item } from './types';
 
 /** Save format version. Bump it when GameState changes shape, and add a migration. */
-export const saveVersion = 2;
+export const saveVersion = 3;
 
 /**
  * Version 1 saves came before the wash tub (Phase 6). No version 1 game had a muddy item, so the
@@ -70,16 +71,15 @@ const stateCheck: Check<GameState> = obj({
   seed: num(),
   rngState: whole,
   board: obj({ width: num({ above: 0 }), height: num({ above: 0 }) }),
-  rules: obj({
-    continueExtraSlots: count,
-    threeStarBasketMax: count,
-    washMoves: num({ min: 1, integer: true }),
-  }),
+  rules: obj(rulesShape),
   pile: list(itemCheck),
   lines: obj({ active: list(nullable(lineCheck)), queue: list(lineCheck), dried: list(lineCheck) }),
   basket: obj({ slots: num({ min: 1, integer: true }), items: list(itemCheck) }),
   pieces: obj({
     washTub: nullable(obj({ item: itemCheck, movesLeft: count })),
+    cats: list(
+      obj({ x: num({ min: 0 }), y: num({ min: 0 }), w: num({ above: 0 }), h: num({ above: 0 }) }),
+    ),
   }),
   stats: obj({
     moves: count,
@@ -120,31 +120,36 @@ const savedCheck = obj({
   ),
 });
 
+type StateUpgrade = (state: { rules?: object; pieces?: object }) => object;
+
+/** Each step brings a save from one version to the next: version 2 added the wash tub, version 3 the Phase 7 pieces. */
+const upgrades: Record<number, StateUpgrade> = {
+  1: (s) => ({ ...s, rules: { ...s.rules, washMoves: v1WashMoves }, pieces: { washTub: null } }),
+  2: (s) => ({ ...s, rules: { ...s.rules, ...phase7Rules }, pieces: { ...s.pieces, cats: [] } }),
+};
+
 /** Brings an older save up to the current version, or returns it unchanged. */
 function migrate(json: unknown): unknown {
-  const saved = json as { version?: unknown; state?: unknown; undo?: unknown } | null;
-  if (saved?.version !== 1) return json;
-  const upgrade = (state: unknown): unknown => {
-    if (typeof state !== 'object' || state === null) return state;
-    const s = state as { rules?: Record<string, unknown>; pieces?: unknown };
-    return {
-      ...s,
-      rules: { ...s.rules, washMoves: v1WashMoves },
-      pieces: { washTub: null },
+  let saved = json as { version?: unknown; state?: unknown; undo?: unknown } | null;
+  for (;;) {
+    const version = saved?.version;
+    const upgrade = typeof version === 'number' ? upgrades[version] : undefined;
+    if (saved === null || upgrade === undefined) return saved;
+    const step = (state: unknown): unknown =>
+      typeof state === 'object' && state !== null ? upgrade(state) : state;
+    saved = {
+      ...saved,
+      version: (version as number) + 1,
+      state: step(saved.state),
+      undo: Array.isArray(saved.undo)
+        ? saved.undo.map((entry: unknown) =>
+            typeof entry === 'object' && entry !== null
+              ? { ...entry, before: step((entry as { before?: unknown }).before) }
+              : entry,
+          )
+        : saved.undo,
     };
-  };
-  return {
-    ...saved,
-    version: 2,
-    state: upgrade(saved.state),
-    undo: Array.isArray(saved.undo)
-      ? saved.undo.map((entry: unknown) =>
-          typeof entry === 'object' && entry !== null
-            ? { ...entry, before: upgrade((entry as { before?: unknown }).before) }
-            : entry,
-        )
-      : saved.undo,
-  };
+  }
 }
 
 /** Turns a game into save text. */

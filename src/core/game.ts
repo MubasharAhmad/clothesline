@@ -1,11 +1,10 @@
 // The game controller: holds the state, runs commands and tells listeners what happened.
 // It never waits for animations; views listen to events and catch up in their own time.
 
-import { tappableItems } from './board';
 import { TapItemCommand } from './commands';
 import type { GameEvent } from './events';
 import { nextLinesPreview } from './lines';
-import { tapBlocked, tappableHeld } from './pieces/index';
+import { pileTappable, tappableHeld } from './pieces/index';
 import { createGameState } from './state';
 import type { Colour, GameRules, GameState, LevelData } from './types';
 
@@ -117,7 +116,7 @@ export class Game {
   /** Ids of the items that can be tapped now: uncovered pile items no piece blocks, then held items that are ready. */
   tappableIds(): string[] {
     return [
-      ...tappableItems(this.current).filter((item) => !tapBlocked(item, this.current)),
+      ...this.current.pile.filter((item) => pileTappable(item, this.current)),
       ...tappableHeld(this.current),
     ].map((item) => item.id);
   }

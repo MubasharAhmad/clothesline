@@ -22,6 +22,7 @@ import {
   type Shape,
   union,
 } from './raster.ts';
+import { catIcon, flakeIcon, hamperIcon, hangerIcon, windIcon } from './drawPieces.ts';
 import { type ClothingShape, clothingShape, crumpledShape } from './shapes.ts';
 
 export interface Frame {
@@ -251,5 +252,10 @@ export function drawFrames(itemSize: number): Frame[] {
   add(partFrames.bag, itemSize, itemSize, bagIcon);
   add(partFrames.tub, itemSize, itemSize, tubIcon);
   add(partFrames.bird, iconSize, iconSize, birdIcon);
+  add(partFrames.cat, itemSize, itemSize, catIcon);
+  add(partFrames.hanger, iconSize, iconSize, hangerIcon);
+  add(partFrames.hamper, itemSize, itemSize, hamperIcon);
+  add(partFrames.flake, iconSize, iconSize, flakeIcon);
+  add(partFrames.wind, iconSize, iconSize, windIcon);
   return frames;
 }

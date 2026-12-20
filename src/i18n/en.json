@@ -25,5 +25,7 @@
   "intro.twoTone.title": "Two-tone shirts",
   "intro.twoTone.text": "A striped shirt in two colours can hang on either colour's line.",
   "intro.bird.title": "Birds on the line",
-  "intro.bird.text": "A bird blocks one peg. It flies off when a line beside it dries."
+  "intro.bird.text": "A bird blocks one peg. It flies off when a line beside it dries.",
+  "intro.cat.title": "Sleeping cats",
+  "intro.cat.text": "Clothes under a sleeping cat can't be taken. It wakes up and leaves after {lines} lines dry."
 }

@@ -3,20 +3,28 @@
 
 import { type Check, CheckError, fail, list, num, obj, oneOf, str } from './check';
 import type { GameEvent } from './events';
+import { phase7Rules, rulesShape } from './formats';
 import { Game } from './game';
 import type { GameRules, LevelData } from './types';
 
 /** Move log format version. Bump it when the log changes shape. */
-export const moveLogVersion = 2;
+export const moveLogVersion = 3;
 
 /** Version 1 logs came before the wash tub; no muddy item was in them, so the count is unused. */
 const v1WashMoves = 3;
 
-/** Brings a version 1 log up to version 2 (adds the wash count), or returns it unchanged. */
+/**
+ * Brings an older log up to the current version, or returns it unchanged: version 2 added the
+ * wash count, version 3 the Phase 7 rule numbers.
+ */
 function migrateLog(json: unknown): unknown {
-  const log = json as { version?: unknown; rules?: unknown } | null;
-  if (log?.version !== 1 || typeof log.rules !== 'object' || log.rules === null) return json;
-  return { ...log, version: 2, rules: { ...log.rules, washMoves: v1WashMoves } };
+  const start = json as { version?: unknown; rules?: unknown } | null;
+  if (typeof start?.rules !== 'object' || start.rules === null) return json;
+  let log = { ...start, rules: start.rules };
+  if (log.version === 1)
+    log = { ...log, version: 2, rules: { ...log.rules, washMoves: v1WashMoves } };
+  if (log.version === 2) log = { ...log, version: 3, rules: { ...log.rules, ...phase7Rules } };
+  return log;
 }
 
 export class ReplayError extends Error {
@@ -118,11 +126,7 @@ const moveLogCheck: Check<MoveLog> = obj({
   version: num({ integer: true }),
   levelId: str(1),
   seed: num(),
-  rules: obj({
-    continueExtraSlots: num({ min: 0, integer: true }),
-    threeStarBasketMax: num({ min: 0, integer: true }),
-    washMoves: num({ min: 1, integer: true }),
-  }),
+  rules: obj(rulesShape),
   actions: list(actionCheck),
 });
 

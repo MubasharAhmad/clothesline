@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "id": "piece-cat",
+  "difficulty": "normal",
+  "colours": ["red", "blue", "yellow"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 2
+    },
+    {
+      "colour": "yellow",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 1
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "shirt",
+      "colour": "blue",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y3",
+      "kind": "cap",
+      "colour": "yellow",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "shorts",
+      "colour": "red",
+      "x": 20,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "jumper",
+      "colour": "blue",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y1",
+      "kind": "skirt",
+      "colour": "yellow",
+      "x": 770,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "scarf",
+      "colour": "blue",
+      "x": 770,
+      "y": 770,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y2",
+      "kind": "apron",
+      "colour": "yellow",
+      "x": 520,
+      "y": 770,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "r3",
+      "kind": "hoodie",
+      "colour": "red",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    }
+  ],
+  "intro": "cat",
+  "cats": [
+    {
+      "x": 745,
+      "y": 500,
+      "w": 250,
+      "h": 490
+    }
+  ],
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0,
+      "greedyLossRate": 0
+    }
+  }
+}

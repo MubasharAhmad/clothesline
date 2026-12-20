@@ -127,6 +127,9 @@
     "birdSize": 0.75,
     "birdFlyMs": 700,
     "bagColour": "#d9c7a3",
-    "birdColour": "#e07a5f"
+    "birdColour": "#e07a5f",
+    "catSize": 0.95,
+    "catColour": "#f2a65a",
+    "catWakeMs": 650
   }
 }

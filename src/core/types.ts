@@ -154,6 +154,8 @@ export interface LevelData {
   metrics?: LevelMetricsData;
   /** The special piece this level introduces with a short animation the first time (FEATURES 5.2). */
   intro?: string;
+  /** Sleeping cats lying on the pile, in board units (FEATURES 5.2). */
+  cats?: Rect[];
   theme?: string;
   background?: string;
   soundtrack?: string;
@@ -196,6 +198,12 @@ export interface GameRules {
   threeStarBasketMax: number;
   /** Other moves a muddy item waits in the wash tub before it is clean (FEATURES 5.2). */
   washMoves: number;
+  /** Lines that must dry before a sleeping cat wakes and leaves the pile (FEATURES 5.2). */
+  catLines: number;
+  /** Moves between two wind gusts, each swapping two lines on screen (FEATURES 5.2). */
+  windMoves: number;
+  /** Items hung on other lines before a frozen line thaws (FEATURES 5.2). */
+  frostItems: number;
 }
 
 /** Stars for a won level (FEATURES 6.3). */
@@ -217,6 +225,8 @@ export interface WashTubState {
 /** State that special pieces keep outside the pile, lines and basket. */
 export interface PieceStates {
   washTub: WashTubState | null;
+  /** Sleeping cats on the pile, in board units; empty once they have woken and left (FEATURES 5.2). */
+  cats: Rect[];
 }
 
 /** Everything needed to show, continue or save a level in play. */

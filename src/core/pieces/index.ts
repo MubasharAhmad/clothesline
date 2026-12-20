@@ -1,11 +1,13 @@
 // The piece registry (PLAN 6.1). Item pieces decide how one item behaves; level pieces act on the
 // whole level. Commands and rules call the helpers below and never name a piece.
 
+import { isCovered } from '../board';
 import { CheckError } from '../check';
 import type { GameState, Item, LevelData, Line } from '../types';
 import { faceDownPiece } from './faceDown';
 import { washTub } from './washTub';
 import { birdPiece } from './bird';
+import { catPiece } from './cat';
 import type { LevelPiece, PieceContext } from './types';
 
 export * from './types';
@@ -19,9 +21,10 @@ export { isMuddy, muddyItem } from './muddy';
 export { washTub } from './washTub';
 export { secondColour, twoTone } from './twoTone';
 export { birdPiece } from './bird';
+export { catPiece } from './cat';
 
 /** Every level piece, in the order their hooks run. Phase 6 adds pieces here. */
-export const levelPieces: readonly LevelPiece[] = [faceDownPiece, washTub, birdPiece];
+export const levelPieces: readonly LevelPiece[] = [faceDownPiece, washTub, birdPiece, catPiece];
 
 /**
  * Pieces a level can introduce with its `intro` field (FEATURES 5.2: a short animated
@@ -36,6 +39,7 @@ export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>
   muddy: (level) => level.items.some((item) => item.special?.piece === 'muddy'),
   twoTone: (level) => level.items.some((item) => item.special?.piece === 'twoTone'),
   bird: (level) => level.lines.some((line) => line.bird === true),
+  cat: (level) => (level.cats?.length ?? 0) > 0,
 };
 
 /** Names a level's `intro` field may use. */
@@ -58,6 +62,11 @@ export function levelPieceNamed(name: string): LevelPiece | undefined {
   return levelPieces.find((piece) => piece.name === name);
 }
 
+/** Runs every level piece's start hook on a new game state. */
+export function startLevelPieces(state: GameState, level: LevelData): void {
+  for (const piece of levelPieces) piece.init?.(state, level);
+}
+
 /** Runs every level piece's whole-level check and the intro check. */
 export function checkLevelPieces(level: LevelData): void {
   for (const piece of levelPieces) piece.checkLevel?.(level);
@@ -72,6 +81,11 @@ export function tapBlocked(item: Item, state: GameState): boolean {
 /** Items held by level pieces (outside the pile, lines and basket). */
 export function heldItems(state: GameState): Item[] {
   return levelPieces.flatMap((piece) => piece.held?.(state) ?? []);
+}
+
+/** True when a pile item can be tapped now: nothing covers it and no level piece blocks it. */
+export function pileTappable(item: Item, state: GameState): boolean {
+  return !isCovered(item, state.pile) && !tapBlocked(item, state);
 }
 
 /** Held items that can be tapped now. */

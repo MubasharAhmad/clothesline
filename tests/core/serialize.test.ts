@@ -95,8 +95,8 @@ describe('serialize and deserialize', () => {
     it('with another version', () => {
       const save = good();
       save.version = 99;
-      expect(() => deserialize(JSON.stringify(save))).toThrow('save.version must be 2, got 99');
-      expect(() => deserialize('null')).toThrow('save.version must be 2, got null');
+      expect(() => deserialize(JSON.stringify(save))).toThrow('save.version must be 3, got 99');
+      expect(() => deserialize('null')).toThrow('save.version must be 3, got null');
     });
 
     it('except a version 1 save, which is migrated (empty wash tub, launch wash count)', () => {
@@ -111,8 +111,27 @@ describe('serialize and deserialize', () => {
         delete state.rules.washMoves;
       }
       const game = deserialize(JSON.stringify(save));
-      expect(game.state.pieces).toEqual({ washTub: null });
+      expect(game.state.pieces).toEqual(Game.start(level('basic'), 1, rules).state.pieces);
       expect(game.state.rules.washMoves).toBe(3);
+    });
+
+    it('except a version 2 save, which is migrated (no Phase 7 pieces, launch rule numbers)', () => {
+      const save = good() as unknown as {
+        version: number;
+        state: Record<string, unknown> & {
+          rules: Record<string, unknown>;
+          pieces: Record<string, unknown>;
+        };
+        undo: { before: Record<string, unknown> }[];
+      };
+      save.version = 2;
+      save.state.pieces = { washTub: null };
+      delete save.state.rules.catLines;
+      delete save.state.rules.windMoves;
+      delete save.state.rules.frostItems;
+      const game = deserialize(JSON.stringify(save));
+      expect(game.state.pieces).toEqual(Game.start(level('basic'), 1, rules).state.pieces);
+      expect(game.state.rules).toEqual({ ...rules, catLines: 2, windMoves: 8, frostItems: 3 });
     });
 
     it('with a wrong field', () => {

@@ -368,6 +368,17 @@ export class AnimationQueue {
         }
         return this.ms(this.anim.staggerMs);
       }
+      case 'catWoke': {
+        applyEvent(this.model, event, catalog);
+        const piece = board.cats.wake(
+          event.cat,
+          this.ms(this.options.art.pieces.catWakeMs),
+          this.options.motion,
+        );
+        if (piece !== undefined) this.track(piece.tween, piece.finish);
+        board.pile.refreshLooks(this.model, board.items);
+        return this.ms(this.anim.staggerMs);
+      }
       case 'moveUndone':
       case 'continued':
         board.setModel(modelFromState(entry.after));

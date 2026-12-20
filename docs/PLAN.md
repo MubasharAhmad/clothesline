@@ -222,7 +222,7 @@ For **every** piece, the step covers: core rule in `src/core/pieces/<piece>.ts`,
 **Goal:** the remaining launch pieces, with the same checklist as Phase 6.
 **Depends on:** Phase 6.
 
-- [ ] **7.1 Sleeping cat** (level 95): blocks items under it until 2 lines dry.
+- [x] **7.1 Sleeping cat** (level 95): blocks items under it until 2 lines dry.
 - [ ] **7.2 Knotted items** (level 110): tapping one moves both.
 - [ ] **7.3 Clothes rack** (level 130): side column, bottom item only. Needs a new layout region; update `computeLayout` and its tests for all three modes.
 - [ ] **7.4 Wind gust** (level 150): two lines swap every 8 moves, wind meter.

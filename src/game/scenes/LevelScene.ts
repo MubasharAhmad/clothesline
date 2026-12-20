@@ -97,6 +97,9 @@ export class LevelScene extends BaseScene {
       continueExtraSlots: config.balance.continueExtraSlots,
       threeStarBasketMax: config.balance.threeStarBasketMax,
       washMoves: config.balance.washMoves,
+      catLines: config.balance.catLines,
+      windMoves: config.balance.windMoves,
+      frostItems: config.balance.frostItems,
     });
     for (const id of data.replay ?? []) {
       if (game.tap(id).some((event) => event.type !== 'itemBlocked')) this.moveLog.push(id);
@@ -193,7 +196,13 @@ export class LevelScene extends BaseScene {
       flags.noIntro !== true &&
       !introSeen(this, level.intro)
     ) {
-      this.intro.show(level.intro, { moves: String(game.state.rules.washMoves) });
+      const { washMoves, catLines, windMoves, frostItems } = game.state.rules;
+      this.intro.show(level.intro, {
+        moves: String(washMoves),
+        lines: String(catLines),
+        gust: String(windMoves),
+        items: String(frostItems),
+      });
       this.taps.enabled = false;
     }
     setTestHook('level', {
@@ -292,7 +301,15 @@ export class LevelScene extends BaseScene {
     if (core === undefined || geom === undefined || core.state.status !== 'playing') return;
     this.tapFrames.push(this.game.loop.frame);
     if (this.tapFrames.length > tapLogLimit) this.tapFrames.shift();
-    const id = pickItem(core.state.pile, geom.fit, x, y, getGameConfig(this).layout.minItemHitSize);
+    const tappable = new Set(core.tappableIds());
+    const id = pickItem(
+      core.state.pile,
+      geom.fit,
+      x,
+      y,
+      getGameConfig(this).layout.minItemHitSize,
+      (item) => tappable.has(item.id),
+    );
     if (id !== undefined) this.tapItem(id);
   }
 

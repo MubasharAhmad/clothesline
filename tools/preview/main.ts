@@ -52,6 +52,9 @@ const rules: GameRules = {
   continueExtraSlots: balance.continueExtraSlots,
   threeStarBasketMax: balance.threeStarBasketMax,
   washMoves: balance.washMoves,
+  catLines: balance.catLines,
+  windMoves: balance.windMoves,
+  frostItems: balance.frostItems,
 };
 
 let current: LevelData | undefined = getLevel(startId);

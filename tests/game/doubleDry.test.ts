@@ -18,6 +18,9 @@ describe('test-double', () => {
       continueExtraSlots: balance.continueExtraSlots,
       threeStarBasketMax: balance.threeStarBasketMax,
       washMoves: balance.washMoves,
+      catLines: balance.catLines,
+      windMoves: balance.windMoves,
+      frostItems: balance.frostItems,
     });
     const taps = solutions['test-double'] ?? [];
     const perTap = taps.map((id) => game.tap(id));

@@ -57,6 +57,12 @@ export const partFrames = {
   bag: 'bag',
   tub: 'tub',
   bird: 'bird',
+  /** Special pieces (Phase 7): sleeping cat, clothes hanger, mystery hamper, frost and wind. */
+  cat: 'cat',
+  hanger: 'hanger',
+  hamper: 'hamper',
+  flake: 'flake',
+  wind: 'wind',
 } as const;
 
 /** Every frame the atlas must hold, for the tool and the atlas check. */

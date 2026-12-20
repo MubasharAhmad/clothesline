@@ -27,4 +27,7 @@ export const rules: GameRules = {
   continueExtraSlots: loadConfig().balance.continueExtraSlots,
   threeStarBasketMax: loadConfig().balance.threeStarBasketMax,
   washMoves: loadConfig().balance.washMoves,
+  catLines: loadConfig().balance.catLines,
+  windMoves: loadConfig().balance.windMoves,
+  frostItems: loadConfig().balance.frostItems,
 };
