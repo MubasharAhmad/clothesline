@@ -10,7 +10,9 @@ import {
   demoLoopMs,
   demoPart,
   type IntroDemo,
+  phase,
 } from './introDemoParts';
+import { hamperDemo } from './introDemoHamper';
 import type { IntroDemoName } from './introDemoNames';
 
 // First-time intro demos for the Phase 7 pieces (FEATURES 5.2, PLAN 7.1 to 7.7). Each loops
@@ -21,11 +23,6 @@ type Movable = GameObjects.GameObject & GameObjects.Components.Transform;
 /** True for a game object that has a position (images, graphics and containers do). */
 function movable(object: GameObjects.GameObject): object is Movable {
   return 'setY' in object && 'y' in object;
-}
-
-/** Share of a loop that has passed, held between two marks (0 before `from`, 1 after `to`). */
-function phase(t: number, from: number, to: number): number {
-  return Math.min(1, Math.max(0, (t - from) / (to - from)));
 }
 
 /** A cat sleeps on two items (they are dark); two suns rise for two dried lines, and it leaves. */
@@ -408,4 +405,5 @@ export const phase7Demos = {
   rack: rackDemo,
   cat: catDemo,
   knotted: knottedDemo,
+  hamper: hamperDemo,
 } satisfies Partial<Record<IntroDemoName, DemoBuilder>>;

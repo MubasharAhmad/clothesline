@@ -11,6 +11,7 @@ import { ItemView } from './ItemView';
 import { LinesView } from './LinesView';
 import { PileView } from './PileView';
 import { CatView } from './pieces/CatView';
+import { HamperView } from './pieces/HamperView';
 import { RackView } from './pieces/RackView';
 import { WindView } from './pieces/WindView';
 import { TubView } from './pieces/TubView';
@@ -28,6 +29,7 @@ export class BoardView {
   readonly cats: CatView;
   readonly rack: RackView;
   readonly wind: WindView;
+  readonly hamper: HamperView;
   /** True in a windy level (the meter takes the bottom of the preview strip). */
   private readonly windy: boolean;
   /** True when the level has a wash tub (a muddy item somewhere). */
@@ -59,6 +61,7 @@ export class BoardView {
     this.rackCells = rackCells(this.current);
     this.wind = new WindView(scene, art, state.rules.windMoves);
     this.windy = this.current.wind !== null;
+    this.hamper = new HamperView(scene, art);
     for (const info of this.current.items.values())
       this.items.set(info.id, new ItemView(scene, info, art));
   }
@@ -124,6 +127,7 @@ export class BoardView {
     this.cats.draw(this.current, geom);
     this.rack.draw(geom);
     this.wind.draw(this.current, geom);
+    this.hamper.draw(this.current, geom);
     for (const [id, view] of this.items) {
       view.setLook({ ...view.currentLook, muddy: this.current.muddy.has(id) });
     }
@@ -144,7 +148,10 @@ export class BoardView {
       view.setVisible(false);
       return;
     }
-    if (this.current.places.get(id)?.at !== 'pile') view.setDepth(depth.placed);
+    const place = this.current.places.get(id);
+    // Dropped items stack on the hamper, the newest on top (and over the hamper itself).
+    if (place?.at === 'hamper') view.setDepth(depth.onHamper + place.index * depth.stackStep);
+    else if (place?.at !== 'pile') view.setDepth(depth.placed);
     view.setVisible(true);
     view.place(r);
   }

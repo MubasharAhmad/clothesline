@@ -81,6 +81,7 @@ export const levelShape = {
   intro: opt(str(1)),
   cats: opt(list(obj(rectShape), 1)),
   wind: opt(bool),
+  hamper: opt(obj({ ...rectShape, seed: num({ integer: true }) })),
   theme: opt(str(1)),
   background: opt(str(1)),
   soundtrack: opt(str(1)),
@@ -279,6 +280,10 @@ export function loadLevel(json: unknown): LevelData {
     if (raw.intro !== undefined) level.intro = raw.intro;
     if (raw.cats !== undefined) level.cats = raw.cats.map(({ x, y, w, h }) => ({ x, y, w, h }));
     if (raw.wind === true) level.wind = true;
+    if (raw.hamper !== undefined) {
+      const { x, y, w, h, seed } = raw.hamper;
+      level.hamper = { x, y, w, h, seed };
+    }
     if (raw.theme !== undefined) level.theme = raw.theme;
     if (raw.background !== undefined) level.background = raw.background;
     if (raw.soundtrack !== undefined) level.soundtrack = raw.soundtrack;

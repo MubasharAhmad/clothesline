@@ -245,6 +245,10 @@ export const artSchema = obj({
     /** The hangers on a delicates line: colour, and size against the peg gap. */
     hangerColour: hexColour,
     hangerSize: share,
+    /** The mystery hamper: its wicker colour, a dropped item's size against it, and a drop. */
+    hamperColour: hexColour,
+    hamperItem: share,
+    hamperDropMs: ms,
   }),
 });
 

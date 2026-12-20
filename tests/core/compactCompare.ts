@@ -17,7 +17,16 @@ import { rules } from './fixtures';
 /** What both rule sets must agree on, by item id rather than index. */
 function fromCore(state: GameState): unknown {
   return {
-    pile: [...state.pile, ...state.pieces.rack].map((item) => item.id).sort(),
+    pile: [
+      ...state.pile,
+      ...state.pieces.rack,
+      ...(state.pieces.hamper === null
+        ? []
+        : [...state.pieces.hamper.out, ...state.pieces.hamper.left]),
+    ]
+      .map((item) => item.id)
+      .sort(),
+    hamper: state.pieces.hamper?.left.length ?? 0,
     slots: state.lines.active.map((line) =>
       line === null
         ? null
@@ -48,6 +57,7 @@ function fromCompact(game: ReturnType<typeof toCompact>): unknown {
   const statusName = ['playing', 'won', 'lost'] as const;
   return {
     pile: level.ids.filter((_, i) => ((state.removed[i >> 4] ?? 0) & (1 << (i & 15))) === 0).sort(),
+    hamper: level.hamper.length - state.hamperOut,
     slots: [...state.slotLine].map((line, slot) =>
       line === -1
         ? null

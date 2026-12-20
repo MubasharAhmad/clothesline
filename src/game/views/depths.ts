@@ -3,6 +3,10 @@
 export const depth = {
   /** Pieces lying on top of the pile (a sleeping cat), over every pile layer. */
   onPile: 90,
+  /** Items dropped on the mystery hamper (each newer one a stack step higher). */
+  onHamper: 91,
+  /** Depth between items stacked in one place. */
+  stackStep: 0.01,
   /** Lines (rope, poles, tags), the basket and the preview. */
   parts: 100,
   /** Items hung on a line or waiting in the basket. */

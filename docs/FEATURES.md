@@ -178,7 +178,7 @@ A new special piece arrives every 10 to 20 levels so the game keeps changing. Ea
 | **Wind gust** | Level 150 | Every 8 moves, two active lines swap places, shown by a wind meter. The gusts take neighbouring slots in turn (the first two, then the next two, and back). Clothes stay on their lines. Visual challenge only. [Launch] |
 | **Frozen line** (winter world) | Level 170 | A line covered in frost; it accepts items only after 3 items have been hung on other lines while it is on screen (items jumping from the basket count too). Then it thaws, and waiting basket items jump onto it. [Launch] |
 | **Delicates line** | Level 190 | A line with clothes hangers instead of pegs, which only accepts dresses and shirts of its colour. [Launch] |
-| **Mystery hamper** | Level 210 | A hamper that drops a random item from the level's colour set each time a line dries, until it is empty. [Launch] |
+| **Mystery hamper** | Level 210 | A hamper on the pile holding 1 to 8 of the level's items. Each time a line dries it drops the next one, in a hidden order that is fixed for the level, on top of itself, until it is empty. Only the newest dropped item can be taken (tap the hamper). Dots under it show how many are still inside. [Launch] |
 | **Rain cloud** | Special levels | A soft timer: a cloud moves across the sky, and the player must clear the board before it rains. Only in marked "Rain" levels and events. [Live] |
 | **Iron-on patch** | Level 300+ | An item whose colour changes when the item above it is taken. [Live] |
 | **Washing machine** | Level 330+ | A machine that turns every 5 moves and swaps the colours of the 2 items inside it. [Live] |

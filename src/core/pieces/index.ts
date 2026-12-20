@@ -10,6 +10,7 @@ import { birdPiece } from './bird';
 import { catPiece } from './cat';
 import { rackPiece } from './rack';
 import { delicatesPiece } from './delicates';
+import { hamperPiece } from './hamper';
 import { frostPiece } from './frost';
 import { windPiece } from './wind';
 import { companionsOf } from './itemPieces';
@@ -30,6 +31,7 @@ export { rackItem, rackOrder, rackPiece, rackSize } from './rack';
 export { windPiece } from './wind';
 export { frostPiece } from './frost';
 export { delicatesPiece, hangerKinds, onHanger } from './delicates';
+export { hamperItem, hamperPiece, hamperSize, inHamper } from './hamper';
 export { birdPiece } from './bird';
 export { catPiece } from './cat';
 
@@ -43,6 +45,7 @@ export const levelPieces: readonly LevelPiece[] = [
   frostPiece,
   windPiece,
   delicatesPiece,
+  hamperPiece,
 ];
 
 /**
@@ -63,6 +66,7 @@ export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>
   wind: (level) => level.wind === true,
   frost: (level) => level.lines.some((line) => line.frozen === true),
   delicates: (level) => level.lines.some((line) => line.delicates === true),
+  hamper: (level) => level.items.some((item) => item.special?.piece === 'hamper'),
   cat: (level) => (level.cats?.length ?? 0) > 0,
 };
 

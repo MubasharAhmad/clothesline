@@ -166,6 +166,8 @@ export interface LevelData {
   cats?: Rect[];
   /** Wind gusts swap two lines on screen every few moves (FEATURES 5.2). */
   wind?: boolean;
+  /** The mystery hamper's place on the pile, in board units, and the seed of its drop order (FEATURES 5.2). */
+  hamper?: Rect & { seed: number };
   theme?: string;
   background?: string;
   soundtrack?: string;
@@ -241,6 +243,8 @@ export interface PieceStates {
   rack: Item[];
   /** The wind: moves left until the next gust, and gusts so far (FEATURES 5.2); null without wind. */
   wind: { movesLeft: number; gusts: number } | null;
+  /** The mystery hamper (FEATURES 5.2), or null: items still inside in drop order, items dropped on top (oldest first), and its place in board units. */
+  hamper: { left: Item[]; out: Item[]; spot: Rect } | null;
 }
 
 /** Everything needed to show, continue or save a level in play. */

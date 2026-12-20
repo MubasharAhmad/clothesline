@@ -312,6 +312,7 @@ export class LevelScene extends BaseScene {
     if (core === undefined || geom === undefined || core.state.status !== 'playing') return;
     this.tapFrames.push(this.game.loop.frame);
     if (this.tapFrames.length > tapLogLimit) this.tapFrames.shift();
+    if (this.tapHamper(x, y)) return;
     const tappable = new Set(core.tappableIds());
     const id = pickItem(
       core.state.pile,
@@ -336,6 +337,20 @@ export class LevelScene extends BaseScene {
       return;
     }
     this.show([{ type: 'itemBlocked', itemId: tub.item.id }]);
+  }
+
+  /**
+   * A tap on the mystery hamper takes the newest dropped item (an empty top wobbles the hamper's
+   * last item, if any). Returns false when the tap missed the hamper.
+   */
+  private tapHamper(x: number, y: number): boolean {
+    const hamper = this.core?.state.pieces.hamper;
+    const area = this.board?.hamper.rect;
+    if (hamper === null || hamper === undefined || area === undefined) return false;
+    if (x < area.x || x >= area.x + area.w || y < area.y || y >= area.y + area.h) return false;
+    const top = hamper.out.at(-1);
+    if (top !== undefined) this.tapItem(top.id);
+    return true;
   }
 
   /** A tap on the clothes rack takes its bottom item, the only one that can be taken. */
@@ -459,6 +474,9 @@ export class LevelScene extends BaseScene {
     const state = this.core?.state;
     const onPile = state?.pile.some((entry) => entry.id === id) === true;
     const inTub = state?.pieces.washTub?.item.id === id;
+    const hamper = board?.hamper.rect;
+    if (hamper !== undefined && state?.pieces.hamper?.out.some((entry) => entry.id === id) === true)
+      return { x: hamper.x + hamper.w / 2, y: hamper.y + hamper.h / 2 };
     if (state?.pieces.rack.some((entry) => entry.id === id) === true) {
       const r = board?.targetOf(id);
       return r === undefined ? undefined : { x: r.x + r.w / 2, y: r.y + r.h / 2 };

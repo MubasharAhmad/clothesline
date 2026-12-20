@@ -48,7 +48,9 @@ export type GameEvent =
   /** Items were hung on other lines, so a frozen line needs `left` more before it thaws. */
   | { type: 'frostEased'; lineId: string; slot: number; left: number }
   /** A frozen line thawed and takes items now. */
-  | { type: 'lineThawed'; lineId: string; slot: number };
+  | { type: 'lineThawed'; lineId: string; slot: number }
+  /** A line dried, so the mystery hamper dropped an item on top of itself; `left` are still inside. */
+  | { type: 'hamperDropped'; itemId: string; left: number };
 
 /** The name of one kind of event. */
 export type GameEventType = GameEvent['type'];

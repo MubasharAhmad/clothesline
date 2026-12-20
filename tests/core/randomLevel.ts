@@ -30,6 +30,8 @@ export interface RandomLevelOptions {
   frozenShare?: number;
   /** Share of lines that are delicates lines; their colour's items become dresses and shirts (Phase 7). */
   delicatesShare?: number;
+  /** Plain items moved from the pile into the mystery hamper, placed in a free corner (Phase 7). */
+  hamper?: number;
 }
 
 /** A valid level built from a seed. */
@@ -118,8 +120,23 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     forRack.forEach((item, order) => {
       Object.assign(item, { faceDown: false, special: { piece: 'rack', params: { order } } });
     });
+  // The hamper takes plain items; it sits in the free strip under the last row.
+  const forHamper =
+    options.hamper === undefined
+      ? []
+      : rng.shuffle(items.filter((item) => !('special' in item))).slice(0, options.hamper);
+  for (const item of forHamper) {
+    Object.assign(item, { faceDown: false, special: { piece: 'hamper' } });
+  }
+  const side = Math.floor(cell * 0.5);
+  const hamper =
+    forHamper.length > 0
+      ? { x: 0, y: Math.ceil(1000 - cell * 0.55), w: side, h: side, seed: rng.int(0, 1_000_000) }
+      : undefined;
   const cats = rng
-    .shuffle(items.filter((item) => item.special?.piece !== 'rack'))
+    .shuffle(
+      items.filter((item) => item.special?.piece !== 'rack' && item.special?.piece !== 'hamper'),
+    )
     .slice(0, options.cats ?? 0)
     .map(({ x, y, w, h }) => ({ x, y, w, h }));
   // Delicates lines: every item of their colour becomes a dress or a shirt, so they can fill.
@@ -150,6 +167,7 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     items,
     ...(cats.length > 0 ? { cats } : {}),
     ...(options.wind === true ? { wind: true } : {}),
+    ...(hamper === undefined ? {} : { hamper }),
   };
   // Cats and knots can leave nothing to tap at the start: take cats away, then knots, until a tap is left.
   for (;;) {

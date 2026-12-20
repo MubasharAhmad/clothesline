@@ -49,6 +49,8 @@ export interface CompactLevel {
   lineDelicate: Uint8Array;
   /** 1 for an item that goes on a hanger (a dress or a shirt). */
   hanger: Uint8Array;
+  /** Items of the mystery hamper in drop order (dropped ones first); each dried line drops the next. */
+  hamper: Int16Array;
 }
 
 /** Whether a compact game is still being played (plain numbers so states copy cheaply). */
@@ -89,6 +91,8 @@ export interface CompactState {
   /** Moves left until the next gust, and gusts so far (windy levels). */
   windLeft: number;
   windGusts: number;
+  /** Hamper items dropped so far (the first `hamperOut` of `level.hamper`). */
+  hamperOut: number;
 }
 
 function lineIndex(line: Line): number {
@@ -109,8 +113,11 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     ...state.lines.queue,
   ].sort((a, b) => lineIndex(a) - lineIndex(b));
   const tub = state.pieces.washTub;
-  // Items still to be taken: the pile, and the clothes rack (its items cover the ones above them).
-  const waiting: Item[] = [...state.pile, ...state.pieces.rack];
+  // Items still to be taken: the pile, the clothes rack (its items cover the ones above them) and
+  // the mystery hamper (dropped items first, oldest first; each covers the ones dropped before it).
+  const hamper = state.pieces.hamper;
+  const hamperItems = hamper === null ? [] : [...hamper.out, ...hamper.left];
+  const waiting: Item[] = [...state.pile, ...state.pieces.rack, ...hamperItems];
   const pileIds = new Set(state.pile.map((item) => item.id));
   const items: Item[] = [
     ...waiting,
@@ -146,7 +153,10 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       pileIds.has(item.id) && state.pieces.cats.some((cat) => overlaps(cat, item)) ? 1 : 0,
     ),
     catLines: state.rules.catLines,
-    needsScan: state.pieces.cats.length > 0 || items.some((item) => partnerOf(item) !== undefined),
+    needsScan:
+      state.pieces.cats.length > 0 ||
+      hamper !== null ||
+      items.some((item) => partnerOf(item) !== undefined),
     partner: Int16Array.from(items, (item) => index.get(partnerOf(item) ?? '') ?? -1),
     wind: state.pieces.wind !== null,
     windMoves: state.rules.windMoves,
@@ -154,6 +164,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     frost: lines.some((line) => line.frost !== undefined),
     lineDelicate: Uint8Array.from(lines, (line) => (line.delicates === true ? 1 : 0)),
     hanger: Uint8Array.from(items, (item) => (onHanger(item) ? 1 : 0)),
+    hamper: Int16Array.from(hamperItems, (item) => index.get(item.id) ?? -1),
   };
   lines.forEach((line, i) => {
     if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
@@ -181,6 +192,12 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     const u = index.get(above.id) ?? -1;
     level.covers[index.get(item.id) ?? -1]?.push(u);
     coveredBy[u] = (coveredBy[u] ?? 0) + 1;
+  });
+  // In the hamper, a dropped item covers every item dropped before it; one still inside is locked.
+  const hamperOut = hamper?.out.length ?? 0;
+  level.hamper.forEach((item, i) => {
+    level.covers[item] = Array.from(level.hamper.subarray(0, i));
+    coveredBy[item] = (coveredBy[item] ?? 0) + (i < hamperOut ? hamperOut - 1 - i : 1);
   });
   const removed = new Uint16Array(Math.ceil(items.length / 16));
   const onPile = new Set(waiting.map((item) => item.id));
@@ -224,6 +241,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       dried: state.lines.dried.length,
       windLeft: state.pieces.wind?.movesLeft ?? 0,
       windGusts: state.pieces.wind?.gusts ?? 0,
+      hamperOut,
     },
   };
 }
@@ -249,6 +267,7 @@ export function copyCompact(s: CompactState): CompactState {
     dried: s.dried,
     windLeft: s.windLeft,
     windGusts: s.windGusts,
+    hamperOut: s.hamperOut,
   };
 }
 
@@ -345,6 +364,7 @@ function settleFrom(level: CompactLevel, s: CompactState, start: number): void {
   for (let slot = work.shift(); slot !== undefined; slot = work.shift()) {
     if (!slotFull(level, s, slot)) continue;
     s.dried += 1;
+    dropFromHamper(level, s);
     for (const near of [slot - 1, slot + 1]) {
       if (near < 0 || near >= level.slots || (s.slotLine[near] ?? -1) === -1) continue;
       if (s.slotBird[near] !== 1) continue;
@@ -367,6 +387,17 @@ function settleFrom(level: CompactLevel, s: CompactState, start: number): void {
     s.slotFrost[slot] = level.lineFrost[line] ?? 0;
     autoMove(level, s, slot);
     work.push(slot);
+  }
+}
+
+/** A line dried: the hamper drops its next item on top of the ones dropped before. */
+function dropFromHamper(level: CompactLevel, s: CompactState): void {
+  const item = level.hamper[s.hamperOut];
+  if (item === undefined) return;
+  s.hamperOut += 1;
+  s.coveredBy[item] = (s.coveredBy[item] ?? 0) - 1;
+  for (const under of level.covers[item] ?? []) {
+    if (onPile(s, under)) s.coveredBy[under] = (s.coveredBy[under] ?? 0) + 1;
   }
 }
 
@@ -511,6 +542,7 @@ export function compactTap(level: CompactLevel, s: CompactState, item: number): 
 export function compactKey(level: CompactLevel, s: CompactState): string {
   let key = String.fromCharCode(...s.removed, s.nextLine, s.basketSlots);
   if (level.needsScan) key += String.fromCharCode(Math.min(s.dried, level.catLines));
+  if (level.hamper.length > 0) key += String.fromCharCode(s.hamperOut);
   if (level.wind) {
     key += String.fromCharCode(s.windLeft, s.windGusts % Math.max(1, level.slots - 1));
   }

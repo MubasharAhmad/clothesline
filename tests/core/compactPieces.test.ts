@@ -83,4 +83,12 @@ describe('compact rules, Phase 7 pieces', () => {
       for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
     }
   });
+
+  it('play exactly like the core on random levels with a mystery hamper', () => {
+    const made = levels(151, { hamper: 3, rack: 2, cats: 1, birdShare: 0.2, frozenShare: 0.2 });
+    for (const level of made) {
+      expect(level.hamper).toBeDefined();
+      for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
+    }
+  });
 });

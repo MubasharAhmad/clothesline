@@ -14,6 +14,7 @@ export const solutions: Readonly<Record<string, readonly string[]>> = {
   // Piece levels (Phase 6), from the solver.
   'piece-face-down': ['y3', 'b3', 'r3', 'r1', 'r2', 'g3', 'b1', 'y1', 'g1', 'b2', 'g2', 'y2'],
   'piece-delicates': ['o3', 'p1', 'p2', 'p5', 'g1', 'p3', 'g2', 'g3', 'o1', 'o2', 'p4', 'g4'],
+  'piece-hamper': ['g3', 'o3', 'g1', 'g2', 'o1', 'p1', 'o2', 'p3', 'p2', 'g5', 'g4'],
   'piece-frost': ['b3', 'y2', 'y3', 'r1', 'b1', 'b2', 'r2', 'y1', 'r3'],
   'piece-wind': [
     'y4',

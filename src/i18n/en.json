@@ -37,5 +37,7 @@
   "intro.frost.title": "Frozen lines",
   "intro.frost.text": "A frozen line takes nothing until {items} items hang on other lines. Then it thaws.",
   "intro.delicates.title": "Delicates lines",
-  "intro.delicates.text": "A line with hangers takes only dresses and shirts of its colour."
+  "intro.delicates.text": "A line with hangers takes only dresses and shirts of its colour.",
+  "intro.hamper.title": "Mystery hamper",
+  "intro.hamper.text": "Each time a line dries, the hamper drops a surprise item on top. Take the newest one first."
 }

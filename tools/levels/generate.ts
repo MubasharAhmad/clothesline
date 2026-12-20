@@ -163,6 +163,7 @@ const checkPresets = record(
     wind: opt(bool),
     frozenShare: opt(share),
     delicatesShare: opt(share),
+    hamper: opt(range(0, 8)),
   }),
 );
 

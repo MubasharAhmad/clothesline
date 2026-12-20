@@ -97,3 +97,8 @@ export function demoLine(
   }
   return { objects, pegX, ropeY, pegGap };
 }
+
+/** Share of a loop that has passed, held between two marks (0 before `from`, 1 after `to`). */
+export function phase(t: number, from: number, to: number): number {
+  return Math.min(1, Math.max(0, (t - from) / (to - from)));
+}

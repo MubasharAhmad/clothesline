@@ -72,4 +72,15 @@ describe('level generator, Phase 7 pieces', () => {
       expect(onRack.length).toBeGreaterThanOrEqual(2);
     }
   });
+
+  it('fills a mystery hamper and finds it a free spot', { timeout: 120_000 }, () => {
+    const made = make('hamper', { hamper: [2, 3] });
+    for (const g of made) {
+      expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems).toEqual([]);
+      expect(g.level.hamper).toBeDefined();
+      expect(
+        g.level.items.filter((item) => item.special?.piece === 'hamper').length,
+      ).toBeGreaterThanOrEqual(2);
+    }
+  });
 });

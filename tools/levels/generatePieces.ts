@@ -7,6 +7,7 @@ import {
   isCovered,
   type ItemKind,
   type Item,
+  hamperSize,
   overlaps,
   rackSize,
   type Random,
@@ -29,6 +30,8 @@ export interface Phase7Preset {
   frozenShare?: number | undefined;
   /** Share of lines that are delicates lines; items of their colour become dresses and shirts (FEATURES 5.2). */
   delicatesShare?: number | undefined;
+  /** Items moved from the top of the pile into the mystery hamper (FEATURES 5.2). */
+  hamper?: Range | undefined;
 }
 
 /** A candidate level as plain data, before loadLevel checks it. */
@@ -90,6 +93,50 @@ function addRack(rng: Random, raw: RawCandidate, count: Range): void {
   });
 }
 
+/** The hamper's side against an item's, so a dropped item is drawn about item size. */
+const hamperScale = 1.3;
+/** Steps per hamper side when looking for a free spot on the board. */
+const spotSteps = 4;
+
+/**
+ * Moves plain items from the top of the pile into the mystery hamper, and puts the hamper on a
+ * free spot of the board (or a new strip under the pile when there is none). Its drop order
+ * comes from a seed drawn here, so the level file fixes it.
+ */
+function addHamper(rng: Random, raw: RawCandidate, count: Range): void {
+  const plain = raw.items
+    .filter((item) => item.special === undefined && item.pegs === undefined)
+    .sort((a, b) => b.layer - a.layer);
+  const taken = plain.slice(0, Math.min(rng.int(count[0], count[1]), hamperSize.max));
+  if (taken.length < hamperSize.min) return;
+  for (const item of taken) {
+    delete item.faceDown;
+    item.special = { piece: 'hamper' };
+  }
+  const board = raw.board as { width: number; height: number };
+  const side = Math.round(Math.max(...taken.map((item) => Math.max(item.w, item.h))) * hamperScale);
+  const pile = raw.items.filter((item) => !taken.includes(item));
+  const step = side / spotSteps;
+  let spot: Rect | undefined;
+  for (let y = board.height - side; y >= 0 && spot === undefined; y -= step) {
+    for (let x = (board.width - side) / 2, k = 0; k <= board.width / step; k++) {
+      // Try the middle first, then alternately further left and right.
+      const at = x + (k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * step;
+      if (at < 0 || at + side > board.width) continue;
+      const r = { x: Math.round(at), y: Math.round(y), w: side, h: side };
+      if (!pile.some((item) => overlaps(item, r))) {
+        spot = r;
+        break;
+      }
+    }
+  }
+  if (spot === undefined) {
+    spot = { x: Math.round((board.width - side) / 2), y: board.height, w: side, h: side };
+    raw.board = { ...board, height: board.height + side };
+  }
+  raw.hamper = { ...spot, seed: rng.int(0, 999_999) };
+}
+
 /**
  * Makes some lines delicates lines, and turns enough plain 1-peg items of each such line's
  * colour into dresses and shirts to fill it; a line whose colour lacks them stays plain.
@@ -121,4 +168,5 @@ export function addPhase7Pieces(rng: Random, raw: RawCandidate, preset: Phase7Pr
   }
   if (preset.knots !== undefined) addKnots(rng, raw, preset.knots);
   if (preset.cats !== undefined) addCats(rng, raw, preset.cats);
+  if (preset.hamper !== undefined) addHamper(rng, raw, preset.hamper);
 }

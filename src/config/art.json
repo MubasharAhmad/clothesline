@@ -140,6 +140,9 @@
     "frostAlpha": 0.75,
     "thawMs": 500,
     "hangerColour": "#8e9aaf",
-    "hangerSize": 0.6
+    "hangerSize": 0.6,
+    "hamperColour": "#c79a5b",
+    "hamperItem": 0.72,
+    "hamperDropMs": 420
   }
 }

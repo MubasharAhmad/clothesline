@@ -57,6 +57,7 @@ export const laundryBag: ItemPiece = {
       (other) =>
         bagOf(other) !== bag &&
         other.special?.piece !== 'rack' &&
+        other.special?.piece !== 'hamper' &&
         other.layer > low &&
         other.layer < high &&
         overlaps(other, item),

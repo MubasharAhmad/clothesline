@@ -8,6 +8,7 @@ import { laundryBag } from './laundryBag';
 import { knotted } from './knotted';
 import { muddyItem } from './muddy';
 import { rackItem } from './rack';
+import { hamperItem } from './hamper';
 import { twoTone } from './twoTone';
 import { sockPair } from './sockPair';
 import type { ItemPiece } from './types';
@@ -22,6 +23,7 @@ export const itemPieces: readonly ItemPiece[] = [
   twoTone,
   knotted,
   rackItem,
+  hamperItem,
 ];
 
 const byName = new Map(itemPieces.map((piece) => [piece.name, piece]));

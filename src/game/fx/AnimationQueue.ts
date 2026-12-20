@@ -400,6 +400,10 @@ export class AnimationQueue {
           applyEvent(this.model, event, catalog);
         });
         return this.ms(this.options.art.pieces.gustMs);
+      case 'hamperDropped':
+        applyEvent(this.model, event, catalog);
+        this.dropFromHamper(event.itemId);
+        return this.ms(this.options.art.pieces.hamperDropMs);
       case 'moveUndone':
       case 'continued':
         board.setModel(modelFromState(entry.after));
@@ -408,6 +412,31 @@ export class AnimationQueue {
       case 'itemBlocked':
         return 0;
     }
+  }
+
+  /** An item pops out of the mystery hamper onto its top (a fade under reduced motion). */
+  private dropFromHamper(id: string): void {
+    const { board, scene } = this.options;
+    const geom = board.geom;
+    if (geom !== undefined) board.hamper.draw(this.model, geom);
+    board.placeItem(id);
+    const view = board.items.get(id);
+    if (view?.visible !== true) return;
+    const tween = reveal(
+      scene,
+      view,
+      {
+        duration: this.ms(this.options.art.pieces.hamperDropMs),
+        pop: this.fx.revealPop,
+        glow: this.fx.revealGlow,
+      },
+      this.options.motion,
+      () => undefined,
+    );
+    this.track(tween, () => {
+      view.resetEffects();
+      board.placeItem(id);
+    });
   }
 
   private fly(id: string): void {

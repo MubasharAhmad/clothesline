@@ -42,7 +42,7 @@ describe('core types', () => {
         dried: [],
       },
       basket: { slots: 5, items: [] },
-      pieces: { washTub: null, cats: [], rack: [], wind: null },
+      pieces: { washTub: null, cats: [], rack: [], wind: null, hamper: null },
       stats: { moves: 0, basketPeak: 0, continuesUsed: 0, undosUsed: 0, elapsedMs: 0 },
       status: 'playing',
       lossReason: null,

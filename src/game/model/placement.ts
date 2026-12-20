@@ -41,6 +41,8 @@ export interface LineSlotGeometry {
 export interface BagLook {
   bagTopScale: number;
   bagTopDrop: number;
+  /** Share of the mystery hamper's smaller side a dropped item fills (art config). */
+  hamperItem?: number;
 }
 
 /** Where the item peeking out of a bag is drawn, inside the bag's rectangle. */
@@ -143,6 +145,12 @@ export function boardGeometry(
 /** Share of the next-lines strip the wind meter takes in a windy level. */
 const windMeterShare = 0.36;
 
+/** Where a dropped item sits on the mystery hamper: centred on it, a share of its smaller side. */
+export function hamperItemRect(hamper: Rect, share: number): Rect {
+  const side = Math.min(hamper.w, hamper.h) * share;
+  return centred(hamper, side, side);
+}
+
 /** Share of a rack place an item fills. */
 const rackItemShare = 0.86;
 
@@ -226,6 +234,12 @@ export function itemRect(model: BoardModel, id: string, geom: BoardGeometry): Re
       return geom.rack === undefined
         ? undefined
         : rackItemRect(geom.rack, geom.rackCells, place.index);
+    case 'hamper':
+      return model.hamper === null
+        ? undefined
+        : hamperItemRect(boardRectToCss(geom.fit, model.hamper.spot), geom.bag.hamperItem ?? 1);
+    case 'inHamper':
+      return undefined;
     case 'gone':
       return undefined;
   }

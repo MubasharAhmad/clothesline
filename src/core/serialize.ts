@@ -84,6 +84,18 @@ const stateCheck: Check<GameState> = obj({
     ),
     rack: list(itemCheck),
     wind: nullable(obj({ movesLeft: count, gusts: count })),
+    hamper: nullable(
+      obj({
+        left: list(itemCheck),
+        out: list(itemCheck),
+        spot: obj({
+          x: num({ min: 0 }),
+          y: num({ min: 0 }),
+          w: num({ above: 0 }),
+          h: num({ above: 0 }),
+        }),
+      }),
+    ),
   }),
   stats: obj({
     moves: count,
@@ -105,6 +117,9 @@ function checkUniqueItems(state: GameState, path: string): GameState {
     ...lines.flatMap((line) => line?.filled ?? []),
     ...(state.pieces.washTub === null ? [] : [state.pieces.washTub.item]),
     ...state.pieces.rack,
+    ...(state.pieces.hamper === null
+      ? []
+      : [...state.pieces.hamper.left, ...state.pieces.hamper.out]),
   ];
   const seen = new Set<string>();
   for (const item of all) {
@@ -133,7 +148,7 @@ const upgrades: Record<number, StateUpgrade> = {
   2: (s) => ({
     ...s,
     rules: { ...s.rules, ...phase7Rules },
-    pieces: { ...s.pieces, cats: [], rack: [], wind: null },
+    pieces: { ...s.pieces, cats: [], rack: [], wind: null, hamper: null },
   }),
 };
 

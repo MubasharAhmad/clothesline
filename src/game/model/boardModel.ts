@@ -23,6 +23,8 @@ export type ItemPlace =
   | { at: 'basket'; index: number }
   | { at: 'tub' }
   | { at: 'rack'; index: number }
+  | { at: 'hamper'; index: number }
+  | { at: 'inHamper' }
   | { at: 'gone' };
 
 /** The parts of an item that never change during a level. */
@@ -80,6 +82,8 @@ export interface BoardModel {
   rack: string[];
   /** Moves left until the next wind gust, or null in a level without wind (FEATURES 5.2). */
   wind: number | null;
+  /** The mystery hamper: its place in board units, items still inside, and dropped item ids oldest first (FEATURES 5.2). */
+  hamper: { spot: Rect; left: number; out: string[] } | null;
 }
 
 /** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
@@ -167,6 +171,15 @@ export function modelFromState(state: GameState): BoardModel {
     items.set(item.id, info(item));
     places.set(item.id, { at: 'rack', index });
   });
+  const hamper = state.pieces.hamper;
+  hamper?.out.forEach((item, index) => {
+    items.set(item.id, info(item));
+    places.set(item.id, { at: 'hamper', index });
+  });
+  for (const item of hamper?.left ?? []) {
+    items.set(item.id, info(item));
+    places.set(item.id, { at: 'inHamper' });
+  }
   const muddy = new Set<string>();
   const all = [...state.pile, ...state.basket.items, ...(washTub === null ? [] : [washTub.item])];
   for (const item of all) if (isMuddy(item)) muddy.add(item.id);
@@ -185,12 +198,17 @@ export function modelFromState(state: GameState): BoardModel {
     cats: state.pieces.cats.map((cat) => ({ ...cat })),
     rack: state.pieces.rack.map((item) => item.id),
     wind: state.pieces.wind?.movesLeft ?? null,
+    hamper:
+      hamper === null
+        ? null
+        : { spot: { ...hamper.spot }, left: hamper.left.length, out: hamper.out.map((i) => i.id) },
   };
 }
 
-/** Takes an item out of the wash tub or off the rack in the model if it was there. */
+/** Takes an item out of the wash tub, off the rack or off the hamper in the model if it was there. */
 function leaveTub(model: BoardModel, itemId: string): void {
   if (model.tub?.id === itemId) model.tub = null;
+  if (model.hamper !== null) model.hamper.out = model.hamper.out.filter((id) => id !== itemId);
   if (!model.rack.includes(itemId)) return;
   model.rack = model.rack.filter((id) => id !== itemId);
   model.rack.forEach((id, index) => model.places.set(id, { at: 'rack', index }));
@@ -310,6 +328,13 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
       swapSlots(model, event.a, event.b);
       model.wind = event.movesLeft;
       break;
+    case 'hamperDropped':
+      if (model.hamper !== null) {
+        model.places.set(event.itemId, { at: 'hamper', index: model.hamper.out.length });
+        model.hamper.out.push(event.itemId);
+        model.hamper.left = event.left;
+      }
+      break;
     case 'itemBlocked':
     case 'basketWarning':
     case 'moveUndone':
@@ -374,6 +399,7 @@ export function diffModels(a: BoardModel, b: BoardModel): string[] {
     'tub',
     'rack',
     'wind',
+    'hamper',
   ] as const;
   for (const field of fields) {
     if (JSON.stringify(a[field]) !== JSON.stringify(b[field])) out.push(`${field} differs`);

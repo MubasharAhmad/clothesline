@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "piece-hamper",
+  "difficulty": "normal",
+  "colours": ["green", "orange", "pink"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "green",
+      "pegs": 3
+    },
+    {
+      "colour": "orange",
+      "pegs": 3
+    },
+    {
+      "colour": "pink",
+      "pegs": 3
+    },
+    {
+      "colour": "green",
+      "pegs": 2
+    }
+  ],
+  "items": [
+    {
+      "id": "g1",
+      "kind": "tshirt",
+      "colour": "green",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "o1",
+      "kind": "shorts",
+      "colour": "orange",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p1",
+      "kind": "cap",
+      "colour": "pink",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "o2",
+      "kind": "skirt",
+      "colour": "orange",
+      "x": 20,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g2",
+      "kind": "jumper",
+      "colour": "green",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p2",
+      "kind": "apron",
+      "colour": "pink",
+      "x": 520,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g3",
+      "kind": "scarf",
+      "colour": "green",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "o3",
+      "kind": "hoodie",
+      "colour": "orange",
+      "x": 395,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "p3",
+      "kind": "dress",
+      "colour": "pink",
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "hamper"
+      }
+    },
+    {
+      "id": "g4",
+      "kind": "shirt",
+      "colour": "green",
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "hamper"
+      }
+    },
+    {
+      "id": "g5",
+      "kind": "onesie",
+      "colour": "green",
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "hamper"
+      }
+    }
+  ],
+  "intro": "hamper",
+  "hamper": {
+    "x": 365,
+    "y": 540,
+    "w": 270,
+    "h": 270,
+    "seed": 210
+  },
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0,
+      "greedyLossRate": 0
+    }
+  }
+}
