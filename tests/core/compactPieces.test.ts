@@ -43,6 +43,13 @@ describe('compact rules, Phase 7 pieces', () => {
     }
   });
 
+  it('play exactly like the core on random levels with wind gusts', () => {
+    for (const level of levels(131, { wind: true, birdShare: 0.3, rack: 3, muddyShare: 0.1 })) {
+      expect(level.wind).toBe(true);
+      for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
+    }
+  });
+
   it('play exactly like the core on random levels with a clothes rack', () => {
     for (const level of levels(121, { rack: 4, knots: 1, cats: 1, muddyShare: 0.1 })) {
       expect(level.items.filter((item) => item.special?.piece === 'rack').length).toBeGreaterThan(

@@ -31,5 +31,7 @@
   "intro.knotted.title": "Knotted clothes",
   "intro.knotted.text": "Two clothes tied together move as one. Tap either, and each goes to its own line or the basket.",
   "intro.rack.title": "Clothes racks",
-  "intro.rack.text": "Only the bottom item on the rack can be taken. Tap the rack to take it."
+  "intro.rack.text": "Only the bottom item on the rack can be taken. Tap the rack to take it.",
+  "intro.wind.title": "Windy days",
+  "intro.wind.text": "Every {gust} moves a gust swaps two lines. The meter shows when the next one comes."
 }

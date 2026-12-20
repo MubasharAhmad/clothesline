@@ -235,6 +235,9 @@ export const artSchema = obj({
     knotWidth: share,
     /** The clothes rack's wood. */
     rackColour: hexColour,
+    /** The wind meter's colour, and a gust swapping two lines. */
+    windColour: hexColour,
+    gustMs: ms,
   }),
 });
 

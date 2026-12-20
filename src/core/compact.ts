@@ -38,6 +38,9 @@ export interface CompactLevel {
   needsScan: boolean;
   /** Each item's knot partner, or -1 (FEATURES 5.2). */
   partner: Int16Array;
+  /** True in a windy level; moves between gusts. */
+  wind: boolean;
+  windMoves: number;
 }
 
 /** Whether a compact game is still being played (plain numbers so states copy cheaply). */
@@ -73,6 +76,9 @@ export interface CompactState {
   tubLeft: number;
   /** Lines dried so far. */
   dried: number;
+  /** Moves left until the next gust, and gusts so far (windy levels). */
+  windLeft: number;
+  windGusts: number;
 }
 
 function lineIndex(line: Line): number {
@@ -132,6 +138,8 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     catLines: state.rules.catLines,
     needsScan: state.pieces.cats.length > 0 || items.some((item) => partnerOf(item) !== undefined),
     partner: Int16Array.from(items, (item) => index.get(partnerOf(item) ?? '') ?? -1),
+    wind: state.pieces.wind !== null,
+    windMoves: state.rules.windMoves,
   };
   lines.forEach((line, i) => {
     if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
@@ -196,6 +204,8 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       tubItem: tub === null ? -1 : (index.get(tub.item.id) ?? -1),
       tubLeft: tub === null ? 0 : tub.movesLeft,
       dried: state.lines.dried.length,
+      windLeft: state.pieces.wind?.movesLeft ?? 0,
+      windGusts: state.pieces.wind?.gusts ?? 0,
     },
   };
 }
@@ -218,6 +228,8 @@ export function copyCompact(s: CompactState): CompactState {
     tubItem: s.tubItem,
     tubLeft: s.tubLeft,
     dried: s.dried,
+    windLeft: s.windLeft,
+    windGusts: s.windGusts,
   };
 }
 
@@ -376,6 +388,20 @@ function settleTub(level: CompactLevel, s: CompactState, tubBefore: number): voi
   }
 }
 
+/** A move went by in a windy level: every few moves a gust swaps two slots, pairs in turn. */
+function blow(level: CompactLevel, s: CompactState): void {
+  s.windLeft -= 1;
+  if (s.windLeft > 0) return;
+  const a = s.windGusts % Math.max(1, level.slots - 1);
+  for (const slots of [s.slotLine, s.slotUsed, s.slotBird]) {
+    const keep = slots[a] ?? 0;
+    slots[a] = slots[a + 1] ?? 0;
+    slots[a + 1] = keep;
+  }
+  s.windGusts += 1;
+  s.windLeft = level.windMoves;
+}
+
 /** Takes an item off the pile: the items under it lose one cover. */
 function takeOff(level: CompactLevel, s: CompactState, item: number): void {
   s.removed[item >> 4] = (s.removed[item >> 4] ?? 0) | (1 << (item & 15));
@@ -424,6 +450,7 @@ export function compactTap(level: CompactLevel, s: CompactState, item: number): 
     }
   }
   settleTub(level, s, tubBefore);
+  if (level.wind) blow(level, s);
   settleEnd(level, s);
   return true;
 }
@@ -435,6 +462,9 @@ export function compactTap(level: CompactLevel, s: CompactState, item: number): 
 export function compactKey(level: CompactLevel, s: CompactState): string {
   let key = String.fromCharCode(...s.removed, s.nextLine, s.basketSlots);
   if (level.needsScan) key += String.fromCharCode(Math.min(s.dried, level.catLines));
+  if (level.wind) {
+    key += String.fromCharCode(s.windLeft, s.windGusts % Math.max(1, level.slots - 1));
+  }
   for (let slot = 0; slot < level.slots; slot++) {
     key += String.fromCharCode(
       (s.slotLine[slot] ?? -1) + 1,

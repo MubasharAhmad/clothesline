@@ -40,7 +40,11 @@ export type GameEvent =
   /** A neighbouring line dried, so the bird on this line flew away and freed its peg. */
   | { type: 'birdFlew'; lineId: string; slot: number }
   /** Enough lines dried, so a sleeping cat woke and left the pile; items under it can be tapped. */
-  | { type: 'catWoke'; cat: number };
+  | { type: 'catWoke'; cat: number }
+  /** A move went by in a windy level; `movesLeft` until the next gust. */
+  | { type: 'windTick'; movesLeft: number }
+  /** A gust swapped the lines in slots a and b (clothes stay on their lines). */
+  | { type: 'windGust'; a: number; b: number; movesLeft: number };
 
 /** The name of one kind of event. */
 export type GameEventType = GameEvent['type'];

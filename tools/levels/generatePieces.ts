@@ -21,6 +21,8 @@ export interface Phase7Preset {
   knots?: Range | undefined;
   /** Items moved from the top of the pile onto the clothes rack (2 to 6) (FEATURES 5.2). */
   rack?: Range | undefined;
+  /** Wind gusts swap two lines every few moves (FEATURES 5.2). */
+  wind?: boolean | undefined;
 }
 
 /** A candidate level as plain data, before loadLevel checks it. */
@@ -85,6 +87,7 @@ function addRack(rng: Random, raw: RawCandidate, count: Range): void {
 /** Adds every Phase 7 piece the preset asks for. Changes the candidate. */
 export function addPhase7Pieces(rng: Random, raw: RawCandidate, preset: Phase7Preset): void {
   if (preset.rack !== undefined) addRack(rng, raw, preset.rack);
+  if (preset.wind === true) raw.wind = true;
   if (preset.knots !== undefined) addKnots(rng, raw, preset.knots);
   if (preset.cats !== undefined) addCats(rng, raw, preset.cats);
 }

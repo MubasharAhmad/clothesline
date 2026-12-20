@@ -41,6 +41,13 @@ describe('level generator, Phase 7 pieces', () => {
     expect(knotted.length).toBeGreaterThan(0);
   });
 
+  it('makes windy levels', { timeout: 120_000 }, () => {
+    for (const g of make('wind', { wind: true })) {
+      expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems).toEqual([]);
+      expect(g.level.wind).toBe(true);
+    }
+  });
+
   it('puts items on the clothes rack', { timeout: 120_000 }, () => {
     const made = make('rack', { rack: [2, 4] });
     for (const g of made) {

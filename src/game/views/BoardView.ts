@@ -12,6 +12,7 @@ import { LinesView } from './LinesView';
 import { PileView } from './PileView';
 import { CatView } from './pieces/CatView';
 import { RackView } from './pieces/RackView';
+import { WindView } from './pieces/WindView';
 import { TubView } from './pieces/TubView';
 
 // Everything on the board (PLAN steps 3.3 to 3.5): one ItemView per item, and
@@ -26,6 +27,9 @@ export class BoardView {
   readonly tub: TubView;
   readonly cats: CatView;
   readonly rack: RackView;
+  readonly wind: WindView;
+  /** True in a windy level (the meter takes the bottom of the preview strip). */
+  private readonly windy: boolean;
   /** True when the level has a wash tub (a muddy item somewhere). */
   private readonly hasTub: boolean;
   /** Places on the clothes rack (0 without one). */
@@ -52,6 +56,8 @@ export class BoardView {
     this.cats = new CatView(scene, art);
     this.rack = new RackView(scene, art);
     this.rackCells = rackCells(this.current);
+    this.wind = new WindView(scene, art, state.rules.windMoves);
+    this.windy = this.current.wind !== null;
     for (const info of this.current.items.values())
       this.items.set(info.id, new ItemView(scene, info, art));
   }
@@ -107,6 +113,7 @@ export class BoardView {
       this.art.pieces,
       this.hasTub,
       this.rackCells,
+      this.windy,
     );
     this.geometry = geom;
     this.pile.draw(this.current, geom, this.items, spec.regions.pile ?? geom.fit.rect);
@@ -115,6 +122,7 @@ export class BoardView {
     this.tub.draw(this.current, geom);
     this.cats.draw(this.current, geom);
     this.rack.draw(geom);
+    this.wind.draw(this.current, geom);
     for (const [id, view] of this.items) {
       view.setLook({ ...view.currentLook, muddy: this.current.muddy.has(id) });
     }

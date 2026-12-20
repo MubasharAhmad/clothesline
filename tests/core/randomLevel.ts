@@ -24,6 +24,8 @@ export interface RandomLevelOptions {
   knots?: number;
   /** Plain items moved from the pile onto the clothes rack (2 to 6, Phase 7). */
   rack?: number;
+  /** Wind gusts swap lines every few moves (Phase 7). */
+  wind?: boolean;
 }
 
 /** A valid level built from a seed. */
@@ -123,6 +125,7 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     lines: withBirds,
     items,
     ...(cats.length > 0 ? { cats } : {}),
+    ...(options.wind === true ? { wind: true } : {}),
   };
   // Cats and knots can leave nothing to tap at the start: take cats away, then knots, until a tap is left.
   for (;;) {

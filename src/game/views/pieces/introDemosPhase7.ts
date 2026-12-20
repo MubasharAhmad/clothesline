@@ -16,6 +16,13 @@ import type { IntroDemoName } from './introDemoNames';
 // First-time intro demos for the Phase 7 pieces (FEATURES 5.2, PLAN 7.1 to 7.7). Each loops
 // until the popup closes; under reduced motion it shows the change with fades.
 
+type Movable = GameObjects.GameObject & GameObjects.Components.Transform;
+
+/** True for a game object that has a position (images, graphics and containers do). */
+function movable(object: GameObjects.GameObject): object is Movable {
+  return 'setY' in object && 'y' in object;
+}
+
 /** Share of a loop that has passed, held between two marks (0 before `from`, 1 after `to`). */
 function phase(t: number, from: number, to: number): number {
   return Math.min(1, Math.max(0, (t - from) / (to - from)));
@@ -209,7 +216,70 @@ function rackDemo(ctx: DemoContext): IntroDemo {
   return { objects: [...line.objects, pole, ...items], tweens: [tween] };
 }
 
+/** Two lines with their clothes; the meter fills, a gust blows and the lines swap places. */
+function windDemo(ctx: DemoContext): IntroDemo {
+  const meterW = Math.min(ctx.box.w * 0.18, ctx.box.h * 0.3);
+  const area = { ...ctx.box, w: ctx.box.w - meterW * 1.2 };
+  const rowH = area.h / 2;
+  const rows = (['teal', 'orange'] as const).map((colour, i) => {
+    const line = demoLine(ctx, { ...area, y: area.y + i * rowH, h: rowH }, colour, 2);
+    const size = Math.min(line.pegGap * 0.8, rowH * 0.55);
+    const items = line.pegX.map((x) =>
+      demoItem(ctx, i === 0 ? 'shirt' : 'shorts', colour, {
+        x: x - size / 2,
+        y: line.ropeY,
+        w: size,
+        h: size,
+      }),
+    );
+    const parts = [...line.objects, ...items].filter(movable);
+    return { parts, homes: parts.map((part) => part.y) };
+  });
+  const pips = ctx.scene.add.graphics().setDepth(ctx.depth);
+  const pipX = ctx.box.x + ctx.box.w - meterW / 2;
+  const icon = demoPart(
+    ctx,
+    partFrames.wind,
+    { x: pipX - meterW / 2, y: ctx.box.y, w: meterW, h: meterW },
+    hex(ctx.art.pieces.windColour),
+  );
+  const count = 4;
+  const draw = (t: number, smooth: boolean): void => {
+    const filled = Math.min(count, Math.floor(phase(t, 0.05, 0.45) * count + 0.001));
+    pips.clear();
+    for (let i = 0; i < count; i++) {
+      pips
+        .fillStyle(hex(ctx.art.pieces.windColour), i < filled ? 1 : 0.3)
+        .fillCircle(pipX, ctx.box.y + meterW * 1.3 + i * meterW * 0.45, meterW * 0.15);
+    }
+    const swap = smooth ? phase(t, 0.5, 0.7) : t < 0.6 ? 0 : 1;
+    rows.forEach((row, i) => {
+      const shift = (i === 0 ? 1 : -1) * rowH * swap;
+      row.parts.forEach((part, k) => {
+        part.setY((row.homes[k] ?? 0) + shift);
+      });
+    });
+  };
+  const loop = (smooth: boolean): Tweens.BaseTween =>
+    ctx.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: demoLoopMs * 1.25,
+      repeat: -1,
+      onUpdate: (counter) => {
+        draw(counter.getValue() ?? 0, smooth);
+      },
+    });
+  const tween = ctx.motion.pick(
+    'intro.wind',
+    () => loop(true),
+    () => loop(false),
+  );
+  return { objects: [...rows.flatMap((row) => row.parts), pips, icon], tweens: [tween] };
+}
+
 export const phase7Demos = {
+  wind: windDemo,
   rack: rackDemo,
   cat: catDemo,
   knotted: knottedDemo,

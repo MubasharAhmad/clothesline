@@ -71,6 +71,8 @@ export interface BoardGeometry {
   /** The clothes rack's region, and how many places it has (PLAN 7.3); undefined without a rack. */
   rack: Rect | undefined;
   rackCells: number;
+  /** The wind meter, under the next-lines preview in a windy level (PLAN 7.4). */
+  windBox: Rect | undefined;
 }
 
 const empty = rect(0, 0, 0, 0);
@@ -102,11 +104,15 @@ export function boardGeometry(
   bag: BagLook = { bagTopScale: 1, bagTopDrop: 0 },
   tub = false,
   rackCells = 0,
+  wind = false,
 ): BoardGeometry {
   const pile = spec.regions.pile ?? empty;
   const lines = spec.regions.lines ?? empty;
   const basket = spec.regions.basket ?? empty;
-  const preview = layoutLineArea(lines, slotCount, 1, settings, spec.leftHanded).preview;
+  const strip = layoutLineArea(lines, slotCount, 1, settings, spec.leftHanded).preview;
+  // In a windy level the wind meter takes the bottom of the preview strip.
+  const meterH = wind ? strip.h * windMeterShare : 0;
+  const preview = rect(strip.x, strip.y, strip.w, strip.h - meterH);
   // The tub takes one cell at the end of the basket strip (the left end when left-handed).
   const cellW = tub ? basket.w / (basketSlots + 1) : 0;
   const tubCell = spec.leftHanded
@@ -130,8 +136,12 @@ export function boardGeometry(
     bag,
     rack: rackCells > 0 ? spec.regions.rack : undefined,
     rackCells,
+    windBox: wind ? rect(strip.x, strip.y + strip.h - meterH, strip.w, meterH) : undefined,
   };
 }
+
+/** Share of the next-lines strip the wind meter takes in a windy level. */
+const windMeterShare = 0.36;
 
 /** Share of a rack place an item fills. */
 const rackItemShare = 0.86;

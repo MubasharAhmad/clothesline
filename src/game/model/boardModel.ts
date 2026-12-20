@@ -74,6 +74,8 @@ export interface BoardModel {
   cats: (Rect | null)[];
   /** Item ids on the clothes rack, bottom first (FEATURES 5.2). */
   rack: string[];
+  /** Moves left until the next wind gust, or null in a level without wind (FEATURES 5.2). */
+  wind: number | null;
 }
 
 /** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
@@ -167,6 +169,7 @@ export function modelFromState(state: GameState): BoardModel {
     muddy,
     cats: state.pieces.cats.map((cat) => ({ ...cat })),
     rack: state.pieces.rack.map((item) => item.id),
+    wind: state.pieces.wind?.movesLeft ?? null,
   };
 }
 
@@ -176,6 +179,17 @@ function leaveTub(model: BoardModel, itemId: string): void {
   if (!model.rack.includes(itemId)) return;
   model.rack = model.rack.filter((id) => id !== itemId);
   model.rack.forEach((id, index) => model.places.set(id, { at: 'rack', index }));
+}
+
+/** A wind gust: the lines in two slots trade places, and their clothes go with them. */
+export function swapSlots(model: BoardModel, a: number, b: number): void {
+  const line = model.lines[a] ?? null;
+  model.lines[a] = model.lines[b] ?? null;
+  model.lines[b] = line;
+  for (const [id, place] of model.places) {
+    if (place.at !== 'line' || (place.slot !== a && place.slot !== b)) continue;
+    model.places.set(id, { at: 'line', slot: place.slot === a ? b : a });
+  }
 }
 
 /** Places on the clothes rack: every item that started on it, wherever it is now. */
@@ -264,6 +278,13 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
     case 'catWoke':
       model.cats[event.cat] = null;
       break;
+    case 'windTick':
+      model.wind = event.movesLeft;
+      break;
+    case 'windGust':
+      swapSlots(model, event.a, event.b);
+      model.wind = event.movesLeft;
+      break;
     case 'itemBlocked':
     case 'basketWarning':
     case 'moveUndone':
@@ -327,6 +348,7 @@ export function diffModels(a: BoardModel, b: BoardModel): string[] {
     'warning',
     'tub',
     'rack',
+    'wind',
   ] as const;
   for (const field of fields) {
     if (JSON.stringify(a[field]) !== JSON.stringify(b[field])) out.push(`${field} differs`);

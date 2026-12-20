@@ -133,6 +133,8 @@
     "catWakeMs": 650,
     "knotColour": "#8d6e4c",
     "knotWidth": 0.06,
-    "rackColour": "#a0703c"
+    "rackColour": "#a0703c",
+    "windColour": "#5b8fb9",
+    "gustMs": 700
   }
 }

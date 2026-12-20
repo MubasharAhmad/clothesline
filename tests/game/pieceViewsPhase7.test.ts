@@ -77,6 +77,45 @@ describe('sleeping cat in the screen model (PLAN 7.1)', () => {
   });
 });
 
+describe('wind meter placement (PLAN 7.4)', () => {
+  for (const device of deviceMatrix) {
+    it(`puts the meter under the next-lines preview, inside the line area, on ${device.name}`, () => {
+      const [top, right, bottom, left] = device.insets;
+      const layout = computeLayout(
+        {
+          width: device.width,
+          height: device.height,
+          insets: { top, right, bottom, left },
+          leftHanded: false,
+          largeText: false,
+          screen: 'gameplay',
+        },
+        config.layout,
+      );
+      const board = { width: 1000, height: 1000 };
+      const geom = boardGeometry(
+        board,
+        3,
+        5,
+        layout,
+        config.layout,
+        config.art.pieces,
+        false,
+        0,
+        true,
+      );
+      const calm = boardGeometry(board, 3, 5, layout, config.layout, config.art.pieces);
+      const lines = layout.regions.lines;
+      const box = geom.windBox;
+      if (lines === undefined || box === undefined) throw new Error('no meter');
+      expect(contains(lines, box)).toBe(true);
+      expect(geom.preview.y + geom.preview.h).toBeCloseTo(box.y, 6);
+      expect(geom.preview.h + box.h).toBeCloseTo(calm.preview.h, 6);
+      expect(calm.windBox).toBeUndefined();
+    });
+  }
+});
+
 describe('clothes rack placement (PLAN 7.3)', () => {
   const level = loadLevel(rackJson);
   for (const device of deviceMatrix) {

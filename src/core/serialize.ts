@@ -81,6 +81,7 @@ const stateCheck: Check<GameState> = obj({
       obj({ x: num({ min: 0 }), y: num({ min: 0 }), w: num({ above: 0 }), h: num({ above: 0 }) }),
     ),
     rack: list(itemCheck),
+    wind: nullable(obj({ movesLeft: count, gusts: count })),
   }),
   stats: obj({
     moves: count,
@@ -130,7 +131,7 @@ const upgrades: Record<number, StateUpgrade> = {
   2: (s) => ({
     ...s,
     rules: { ...s.rules, ...phase7Rules },
-    pieces: { ...s.pieces, cats: [], rack: [] },
+    pieces: { ...s.pieces, cats: [], rack: [], wind: null },
   }),
 };
 

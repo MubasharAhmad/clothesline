@@ -208,3 +208,9 @@ Choice: Rack items are ordinary items in the level file with `special: { piece: 
 Why: FEATURES 5.2 calls the rack a side column; keeping its items in their own state and region keeps the pile's cover rules unchanged.
 Revisit if: playtests want rack items visible but greyed on the pile, or a rack on both sides.
 
+## D33: Wind gusts swap neighbouring slots in turn, with no random numbers
+Date: 2026-12-20 · Status: decided (step 7.4)
+Choice: A level file sets `wind: true`. The `wind` level piece keeps `{ movesLeft, gusts }` in `GameState.pieces.wind`; every move counts down (event `windTick`), and when the count reaches 0 the lines in slots g and g + 1 swap, where g is the number of gusts so far modulo (slots - 1) (event `windGust`), then the count restarts at `windMoves` (8, balance.json). Empty slots swap like any other. A gust runs after the move has settled, after the wash tub. The compact rules swap their slot arrays the same way and add the count and the turn to the state key. On screen the wind meter (a wind sign over one pip per move) takes the bottom of the next-lines preview strip; a gust blows a wind sign across the lines while the two lines slide into each other's rows with their clothes.
+Why: FEATURES 5.2 calls the wind a visual challenge and asks for a meter; taking the pairs in turn needs no random numbers, so the solver plays gusts exactly and every play of a level is the same.
+Revisit if: playtests find the pattern too easy to read and want pairs chosen with the level seed.
+

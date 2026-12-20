@@ -381,6 +381,15 @@ export class AnimationQueue {
         board.pile.refreshLooks(this.model, board.items);
         return this.ms(this.anim.staggerMs);
       }
+      case 'windTick':
+        applyEvent(this.model, event, catalog);
+        this.redrawWind();
+        return 0;
+      case 'windGust':
+        this.blowSwap(event.a, event.b, () => {
+          applyEvent(this.model, event, catalog);
+        });
+        return this.ms(this.options.art.pieces.gustMs);
       case 'moveUndone':
       case 'continued':
         board.setModel(modelFromState(entry.after));
@@ -471,6 +480,52 @@ export class AnimationQueue {
       const to = board.targetOf(id);
       if (view === undefined || to === undefined) continue;
       this.track(flyTo(scene, view, to, this.ms(this.anim.shiftMs)), () => {
+        board.placeItem(id);
+      });
+    }
+  }
+
+  private redrawWind(): void {
+    const geom = this.options.board.geom;
+    if (geom !== undefined) this.options.board.wind.draw(this.model, geom);
+  }
+
+  /**
+   * A wind gust: the lines in two slots trade places. `swap` changes the model; each slot is
+   * redrawn in its new place and slides there from the old one, with its clothes.
+   */
+  private blowSwap(a: number, b: number, swap: () => void): void {
+    const { board, scene, motion } = this.options;
+    const geom = board.geom;
+    swap();
+    this.redrawWind();
+    if (geom === undefined) return;
+    const duration = this.ms(this.options.art.pieces.gustMs);
+    const gust = board.wind.gust(geom.lines, duration, motion);
+    this.track(gust.tween, gust.finish);
+    const rowY = (slot: number): number => lineSlot(geom, slot, 1).row.y;
+    for (const [slot, from] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      board.lines.drawSlot(this.model, geom, slot);
+      board.lines.setOffsetY(slot, rowY(from) - rowY(slot));
+      const tween = scene.tweens.add({
+        targets: board.lines.layers(slot),
+        y: 0,
+        duration,
+        ease: 'Cubic.easeInOut',
+      });
+      this.track(tween, () => {
+        board.lines.setOffsetY(slot, 0);
+      });
+    }
+    for (const [id, place] of this.model.places) {
+      if (place.at !== 'line' || (place.slot !== a && place.slot !== b)) continue;
+      const view = board.items.get(id);
+      const to = board.targetOf(id);
+      if (view === undefined || to === undefined) continue;
+      this.track(flyTo(scene, view, to, duration), () => {
         board.placeItem(id);
       });
     }

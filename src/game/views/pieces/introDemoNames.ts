@@ -11,6 +11,7 @@ export const introDemoNames = [
   'cat',
   'knotted',
   'rack',
+  'wind',
 ] as const;
 
 export type IntroDemoName = (typeof introDemoNames)[number];

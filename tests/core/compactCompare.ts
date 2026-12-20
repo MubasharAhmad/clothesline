@@ -33,6 +33,8 @@ function fromCore(state: GameState): unknown {
         : [state.pieces.washTub.item.id, state.pieces.washTub.movesLeft],
     status: state.status,
     peak: state.stats.basketPeak,
+    wind:
+      state.pieces.wind === null ? null : [state.pieces.wind.movesLeft, state.pieces.wind.gusts],
   };
 }
 
@@ -54,6 +56,7 @@ function fromCompact(game: ReturnType<typeof toCompact>): unknown {
     tub: state.tubItem === -1 ? null : [level.ids[state.tubItem], state.tubLeft],
     status: statusName[state.status],
     peak: state.basketPeak,
+    wind: level.wind ? [state.windLeft, state.windGusts] : null,
   };
 }
 

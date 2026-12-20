@@ -87,6 +87,7 @@ export class LinesView {
     const parts = this.slots[slot];
     if (parts === undefined) return;
     this.setOffset(slot, 0);
+    this.setOffsetY(slot, 0);
     const line = model.lines[slot];
     parts.back.setVisible(line !== null && line !== undefined);
     parts.front.setVisible(line !== null && line !== undefined);
@@ -197,6 +198,13 @@ export class LinesView {
     parts?.front.setX(x);
   }
 
+  /** Moves a slot up or down (0 = at rest), for a wind gust's swap. */
+  setOffsetY(slot: number, y: number): void {
+    const parts = this.slots[slot];
+    parts?.back.setY(y);
+    parts?.front.setY(y);
+  }
+
   /** The two layers of a slot, for slide tweens. */
   layers(slot: number): GameObjects.Container[] {
     const parts = this.slots[slot];
@@ -206,7 +214,9 @@ export class LinesView {
   /** Slots that are not at rest (none once animations have settled). */
   offsetSlots(): number[] {
     return this.slots.flatMap((parts, slot) =>
-      parts.back.x !== 0 || parts.front.x !== 0 ? [slot] : [],
+      parts.back.x !== 0 || parts.front.x !== 0 || parts.back.y !== 0 || parts.front.y !== 0
+        ? [slot]
+        : [],
     );
   }
 

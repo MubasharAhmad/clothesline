@@ -156,6 +156,8 @@ export interface LevelData {
   intro?: string;
   /** Sleeping cats lying on the pile, in board units (FEATURES 5.2). */
   cats?: Rect[];
+  /** Wind gusts swap two lines on screen every few moves (FEATURES 5.2). */
+  wind?: boolean;
   theme?: string;
   background?: string;
   soundtrack?: string;
@@ -229,6 +231,8 @@ export interface PieceStates {
   cats: Rect[];
   /** Items on the clothes rack, bottom first; only the bottom one can be taken (FEATURES 5.2). */
   rack: Item[];
+  /** The wind: moves left until the next gust, and gusts so far (FEATURES 5.2); null without wind. */
+  wind: { movesLeft: number; gusts: number } | null;
 }
 
 /** Everything needed to show, continue or save a level in play. */

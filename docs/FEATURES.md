@@ -175,7 +175,7 @@ A new special piece arrives every 10 to 20 levels so the game keeps changing. Ea
 | **Sleeping cat** | Level 95 | A cat naps on part of the pile; items under it (any item its patch overlaps) can't be tapped. It wakes and leaves after 2 lines dry, counted from the start of the level. [Launch] |
 | **Knotted items** | Level 110 | Two items of different colours tied by a knot. Tapping one moves both (the tapped one first); each goes to its own line or to the basket. The pair can be tapped only when both items are free. If the basket fills with the first, the second stays and the level is lost. [Launch] |
 | **Clothes rack** | Level 130 | A side rack holding 2 to 6 items in a column; only the bottom item can be taken (tap the rack), and the rest slide down. On a short sideways screen the rack lies as a row under the pile and its items are taken from the left. [Launch] |
-| **Wind gust** | Level 150 | Every 8 moves, two active lines swap places, shown by a wind meter. Clothes stay on their lines. Visual challenge only. [Launch] |
+| **Wind gust** | Level 150 | Every 8 moves, two active lines swap places, shown by a wind meter. The gusts take neighbouring slots in turn (the first two, then the next two, and back). Clothes stay on their lines. Visual challenge only. [Launch] |
 | **Frozen line** (winter world) | Level 170 | A line covered in frost; it accepts items only after 3 items have been hung on other lines. [Launch] |
 | **Delicates line** | Level 190 | A line with clothes hangers instead of pegs, which only accepts dresses and shirts of its colour. [Launch] |
 | **Mystery hamper** | Level 210 | A hamper that drops a random item from the level's colour set each time a line dries, until it is empty. [Launch] |

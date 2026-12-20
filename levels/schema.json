@@ -179,7 +179,7 @@
     "intro": {
       "type": "string",
       "minLength": 1,
-      "description": "The special piece this level introduces (faceDown, sockPair, bigTowel, laundryBag, muddy, twoTone, bird, cat, knotted, rack): the game shows its short animated introduction the first time. The level must have that piece."
+      "description": "The special piece this level introduces (faceDown, sockPair, bigTowel, laundryBag, muddy, twoTone, bird, cat, knotted, rack, wind): the game shows its short animated introduction the first time. The level must have that piece."
     },
     "cats": {
       "type": "array",
@@ -188,6 +188,10 @@
       "items": {
         "$ref": "#/$defs/rect"
       }
+    },
+    "wind": {
+      "type": "boolean",
+      "description": "Wind gusts (FEATURES 5.2): every windMoves moves (8 at launch) two lines on screen swap places, slots 0 and 1 first, then 1 and 2, and so on in turn. Clothes stay on their lines."
     },
     "theme": {
       "type": "string",

@@ -225,7 +225,7 @@ For **every** piece, the step covers: core rule in `src/core/pieces/<piece>.ts`,
 - [x] **7.1 Sleeping cat** (level 95): blocks items under it until 2 lines dry.
 - [x] **7.2 Knotted items** (level 110): tapping one moves both.
 - [x] **7.3 Clothes rack** (level 130): side column, bottom item only. Needs a new layout region; update `computeLayout` and its tests for all three modes.
-- [ ] **7.4 Wind gust** (level 150): two lines swap every 8 moves, wind meter.
+- [x] **7.4 Wind gust** (level 150): two lines swap every 8 moves, wind meter.
 - [ ] **7.5 Frozen line** (level 170): opens after 3 items hung elsewhere.
 - [ ] **7.6 Delicates line** (level 190): hangers, dresses and shirts only.
 - [ ] **7.7 Mystery hamper** (level 210): drops a random item from the level's colour set when a line dries. The solver must use the level seed so results are fixed.

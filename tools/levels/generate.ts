@@ -16,7 +16,7 @@ import {
   Random,
   solveLevel,
 } from '@core/index';
-import { CheckError, list, num, obj, oneOf, opt, record } from '@core/check';
+import { bool, CheckError, list, num, obj, oneOf, opt, record } from '@core/check';
 import { difficulties } from '@core/types';
 import { minVisible, smallestItemPx } from './checkLevel.ts';
 import { addPhase7Pieces, type Phase7Preset, type RawCandidate } from './generatePieces.ts';
@@ -160,6 +160,7 @@ const checkPresets = record(
     cats: opt(range(0, 4)),
     knots: opt(range(0, 4)),
     rack: opt(range(0, 6)),
+    wind: opt(bool),
   }),
 );
 
