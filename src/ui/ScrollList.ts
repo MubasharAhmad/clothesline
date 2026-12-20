@@ -105,8 +105,11 @@ export class ScrollList {
       this.minColumnWidth === undefined
         ? 1
         : Math.floor((box.w + this.gap) / (this.minColumnWidth + this.gap));
-    this.columns = Math.max(1, Math.min(this.rows.length, fitColumns));
     const all = Math.floor((box.h + this.gap) / step);
+    // One column while the rows fit the height; side by side only when they would not.
+    const maxColumns = Math.max(1, Math.min(this.rows.length, fitColumns));
+    this.columns = 1;
+    while (this.columns < maxColumns && all < this.lines) this.columns += 1;
     const needArrows = all < this.lines;
     const arrowH = minRow;
     const space = needArrows ? box.h - arrowH - this.gap : box.h;
@@ -157,15 +160,17 @@ export class ScrollList {
   }
 
   private placeRows(rowH: number, step: number): void {
+    const cols = this.columns;
+    const cellW = (this.box.w - (cols - 1) * this.gap) / cols;
     this.rows.forEach((row, index) => {
-      const slot = index - this.first;
+      const slot = Math.floor(index / cols) - this.first;
       const shown = slot >= 0 && slot < this.visible;
-      if (shown)
-        row.layout(rect(this.box.x, this.box.y + slot * step, this.box.w, rowH), this.place);
+      const x = this.box.x + (index % cols) * (cellW + this.gap);
+      if (shown) row.layout(rect(x, this.box.y + slot * step, cellW, rowH), this.place);
       row.setVisible(shown);
     });
     this.up.setEnabled(this.first > 0);
-    this.down.setEnabled(this.first + this.visible < this.rows.length);
+    this.down.setEnabled(this.first + this.visible < this.lines);
   }
 
   private wrap(target: Focusable, index: number): Focusable {

@@ -204,8 +204,10 @@ export class UiGalleryScene extends BaseScene {
         44,
         Math.min(rowMax * place.textScale, (body.h - (count - 1) * gap) / count),
       );
+      // On short screens the gaps shrink so every row stays at least 44 px and inside the body.
+      const space = count > 1 ? Math.max(0, Math.min(gap, (body.h - count * h) / (count - 1))) : 0;
       return Array.from({ length: count }, (_, i) =>
-        rect(body.x, body.y + i * (h + gap), body.w, h),
+        rect(body.x, body.y + i * (h + space), body.w, h),
       );
     };
     if (this.page === 'buttons') {
