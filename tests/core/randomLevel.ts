@@ -28,6 +28,8 @@ export interface RandomLevelOptions {
   wind?: boolean;
   /** Share of lines that start frozen (Phase 7). */
   frozenShare?: number;
+  /** Share of lines that are delicates lines; their colour's items become dresses and shirts (Phase 7). */
+  delicatesShare?: number;
 }
 
 /** A valid level built from a seed. */
@@ -120,6 +122,22 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     .shuffle(items.filter((item) => item.special?.piece !== 'rack'))
     .slice(0, options.cats ?? 0)
     .map(({ x, y, w, h }) => ({ x, y, w, h }));
+  // Delicates lines: every item of their colour becomes a dress or a shirt, so they can fill.
+  const delicatesShare = options.delicatesShare;
+  const delicate = new Set<string>();
+  const finalLines =
+    delicatesShare === undefined
+      ? withBirds
+      : withBirds.map((line) => {
+          if (rng.next() >= delicatesShare) return line;
+          delicate.add(line.colour);
+          return { ...line, delicates: true };
+        });
+  for (const item of items) {
+    if (delicate.has(item.colour) && item.pegs === 1 && item.special?.piece !== 'twoTone') {
+      item.kind = rng.next() < 0.5 ? 'dress' : 'shirt';
+    }
+  }
   const raw = {
     version: 1,
     id: `random-${String(seed)}`,
@@ -128,7 +146,7 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     board: { width: 1000, height: 1000 },
     activeLines: Math.min(options.activeLines, lines.length),
     basketSlots: options.basketSlots ?? 5,
-    lines: withBirds,
+    lines: finalLines,
     items,
     ...(cats.length > 0 ? { cats } : {}),
     ...(options.wind === true ? { wind: true } : {}),

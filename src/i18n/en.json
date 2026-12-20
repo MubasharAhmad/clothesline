@@ -35,5 +35,7 @@
   "intro.wind.title": "Windy days",
   "intro.wind.text": "Every {gust} moves a gust swaps two lines. The meter shows when the next one comes.",
   "intro.frost.title": "Frozen lines",
-  "intro.frost.text": "A frozen line takes nothing until {items} items hang on other lines. Then it thaws."
+  "intro.frost.text": "A frozen line takes nothing until {items} items hang on other lines. Then it thaws.",
+  "intro.delicates.title": "Delicates lines",
+  "intro.delicates.text": "A line with hangers takes only dresses and shirts of its colour."
 }

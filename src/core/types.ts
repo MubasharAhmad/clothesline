@@ -99,6 +99,8 @@ export interface Line {
   bird?: boolean | undefined;
   /** A frozen line: items still to hang on other lines before it thaws (FEATURES 5.2). */
   frost?: number | undefined;
+  /** A delicates line with hangers: it takes only dresses and shirts (FEATURES 5.2). */
+  delicates?: boolean | undefined;
 }
 
 /** A line as a level file describes it, before the game gives it an id. */
@@ -109,6 +111,8 @@ export interface LineSpec {
   bird?: boolean | undefined;
   /** The line starts frozen (FEATURES 5.2). */
   frozen?: boolean | undefined;
+  /** A delicates line with hangers (FEATURES 5.2). */
+  delicates?: boolean | undefined;
 }
 
 /**

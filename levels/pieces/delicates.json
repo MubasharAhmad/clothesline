@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "id": "piece-delicates",
+  "difficulty": "normal",
+  "colours": ["pink", "green", "orange"],
+  "board": {
+    "width": 1000,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "pink",
+      "pegs": 2,
+      "delicates": true
+    },
+    {
+      "colour": "green",
+      "pegs": 4
+    },
+    {
+      "colour": "orange",
+      "pegs": 3
+    },
+    {
+      "colour": "pink",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "p1",
+      "kind": "dress",
+      "colour": "pink",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p2",
+      "kind": "shirt",
+      "colour": "pink",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g1",
+      "kind": "tshirt",
+      "colour": "green",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p3",
+      "kind": "cap",
+      "colour": "pink",
+      "x": 20,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g2",
+      "kind": "shorts",
+      "colour": "green",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "g3",
+      "kind": "shirt",
+      "colour": "green",
+      "x": 520,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "o1",
+      "kind": "hoodie",
+      "colour": "orange",
+      "x": 770,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "o2",
+      "kind": "skirt",
+      "colour": "orange",
+      "x": 520,
+      "y": 770,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "p4",
+      "kind": "scarf",
+      "colour": "pink",
+      "x": 770,
+      "y": 770,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "o3",
+      "kind": "dress",
+      "colour": "orange",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "p5",
+      "kind": "apron",
+      "colour": "pink",
+      "x": 395,
+      "y": 395,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "g4",
+      "kind": "jumper",
+      "colour": "green",
+      "x": 20,
+      "y": 520,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    }
+  ],
+  "intro": "delicates",
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0.175,
+      "greedyLossRate": 0.15
+    }
+  }
+}

@@ -9,6 +9,7 @@ import { washTub } from './washTub';
 import { birdPiece } from './bird';
 import { catPiece } from './cat';
 import { rackPiece } from './rack';
+import { delicatesPiece } from './delicates';
 import { frostPiece } from './frost';
 import { windPiece } from './wind';
 import { companionsOf } from './itemPieces';
@@ -28,6 +29,7 @@ export { knotted, partnerOf } from './knotted';
 export { rackItem, rackOrder, rackPiece, rackSize } from './rack';
 export { windPiece } from './wind';
 export { frostPiece } from './frost';
+export { delicatesPiece, hangerKinds, onHanger } from './delicates';
 export { birdPiece } from './bird';
 export { catPiece } from './cat';
 
@@ -40,6 +42,7 @@ export const levelPieces: readonly LevelPiece[] = [
   rackPiece,
   frostPiece,
   windPiece,
+  delicatesPiece,
 ];
 
 /**
@@ -59,6 +62,7 @@ export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>
   rack: (level) => level.items.some((item) => item.special?.piece === 'rack'),
   wind: (level) => level.wind === true,
   frost: (level) => level.lines.some((line) => line.frozen === true),
+  delicates: (level) => level.lines.some((line) => line.delicates === true),
   cat: (level) => (level.cats?.length ?? 0) > 0,
 };
 
@@ -146,6 +150,11 @@ export function lineDried(ctx: PieceContext, slot: number, recheck: (slot: numbe
 /** Runs every level piece's move hook. */
 export function afterMove(ctx: PieceContext, before: GameState, movedId: string): void {
   for (const piece of levelPieces) piece.onMove?.(ctx, before, movedId);
+}
+
+/** True when no level piece keeps the item off the line (a delicates line takes only some kinds). */
+export function lineAccepts(line: Line, item: Item): boolean {
+  return levelPieces.every((piece) => piece.accepts?.(line, item) !== false);
 }
 
 /** Pegs level pieces block on a line. */

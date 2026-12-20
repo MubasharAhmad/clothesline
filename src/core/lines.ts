@@ -1,7 +1,7 @@
 // Washing lines and the line queue (FEATURES 4.2). Functions that change the
 // lines say so; they change the LineState they are given.
 
-import { blockedPegs, takesColour } from './pieces/index';
+import { blockedPegs, lineAccepts, takesColour } from './pieces/index';
 import type { Colour, Item, Line, LineSpec, LineState } from './types';
 
 /** Builds the line state of a level: the first `activeCount` lines on screen, the rest queued. */
@@ -33,9 +33,9 @@ export function isFull(line: Line): boolean {
   return usedPegs(line) >= line.pegs;
 }
 
-/** True when the line's colour takes the item (its piece decides) and it fits on the free pegs. */
+/** True when the line's colour takes the item (its piece decides), it fits on the free pegs and no piece keeps it off. */
 export function canHang(line: Line, item: Item): boolean {
-  return takesColour(item, line.colour) && freePegs(line) >= item.pegs;
+  return takesColour(item, line.colour) && freePegs(line) >= item.pegs && lineAccepts(line, item);
 }
 
 /**

@@ -77,4 +77,6 @@ export interface LevelPiece {
   onMove?(ctx: PieceContext, before: GameState, movedId: string): void;
   /** Pegs the piece blocks on a line (they can't be used and the line can't dry). */
   blockedPegs?(line: Line): number;
+  /** False when the piece keeps an item off a line it would otherwise fit (a delicates line). */
+  accepts?(line: Line, item: Item): boolean;
 }

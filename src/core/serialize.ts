@@ -65,6 +65,7 @@ const lineCheck = obj({
   filled: list(itemCheck),
   bird: opt(bool),
   frost: opt(count),
+  delicates: opt(bool),
 });
 
 const stateCheck: Check<GameState> = obj({

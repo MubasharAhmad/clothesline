@@ -50,6 +50,8 @@ export interface LineModel {
   bird: boolean;
   /** Items still to hang on other lines before this frozen line thaws; 0 when not frozen. */
   frost: number;
+  /** A delicates line: hangers instead of pegs (FEATURES 5.2). */
+  delicates: boolean;
   /** Item ids on the line, oldest first. */
   items: string[];
 }
@@ -83,7 +85,7 @@ export interface BoardModel {
 /** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
 export type LineCatalog = ReadonlyMap<
   string,
-  { colour: Colour; pegs: number; bird: boolean; frost: number }
+  { colour: Colour; pegs: number; bird: boolean; frost: number; delicates: boolean }
 >;
 
 function info(item: Item): ItemInfo {
@@ -99,6 +101,7 @@ function lineModel(line: Line): LineModel {
     pegs: line.pegs,
     bird: line.bird === true,
     frost: line.frost ?? 0,
+    delicates: line.delicates === true,
     items: line.filled.map((i) => i.id),
   };
 }
@@ -113,7 +116,13 @@ export function lineCatalog(state: GameState): LineCatalog {
   return new Map(
     all.map((line) => [
       line.id,
-      { colour: line.colour, pegs: line.pegs, bird: line.bird === true, frost: line.frost ?? 0 },
+      {
+        colour: line.colour,
+        pegs: line.pegs,
+        bird: line.bird === true,
+        frost: line.frost ?? 0,
+        delicates: line.delicates === true,
+      },
     ]),
   );
 }
@@ -247,6 +256,7 @@ export function applyEvent(model: BoardModel, event: GameEvent, catalog: LineCat
           pegs: line.pegs,
           bird: line.bird,
           frost: line.frost,
+          delicates: line.delicates,
           items: [],
         };
       }

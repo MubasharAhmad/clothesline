@@ -227,7 +227,7 @@ For **every** piece, the step covers: core rule in `src/core/pieces/<piece>.ts`,
 - [x] **7.3 Clothes rack** (level 130): side column, bottom item only. Needs a new layout region; update `computeLayout` and its tests for all three modes.
 - [x] **7.4 Wind gust** (level 150): two lines swap every 8 moves, wind meter.
 - [x] **7.5 Frozen line** (level 170): opens after 3 items hung elsewhere.
-- [ ] **7.6 Delicates line** (level 190): hangers, dresses and shirts only.
+- [x] **7.6 Delicates line** (level 190): hangers, dresses and shirts only.
 - [ ] **7.7 Mystery hamper** (level 210): drops a random item from the level's colour set when a line dries. The solver must use the level seed so results are fixed.
 
 **Acceptance:** every [Launch] piece in FEATURES 5.2 is in the game, tested and playable; the rack region passes the responsive checks.

@@ -56,6 +56,14 @@ describe('level generator, Phase 7 pieces', () => {
     expect(made.some((g) => g.level.lines.some((line) => line.frozen === true))).toBe(true);
   });
 
+  it('makes delicates lines, with dresses and shirts to fill them', { timeout: 120_000 }, () => {
+    const made = make('delicates', { delicatesShare: 0.4 });
+    for (const g of made) {
+      expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems).toEqual([]);
+    }
+    expect(made.some((g) => g.level.lines.some((line) => line.delicates === true))).toBe(true);
+  });
+
   it('puts items on the clothes rack', { timeout: 120_000 }, () => {
     const made = make('rack', { rack: [2, 4] });
     for (const g of made) {

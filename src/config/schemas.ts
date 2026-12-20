@@ -242,6 +242,9 @@ export const artSchema = obj({
     frostColour: hexColour,
     frostAlpha: share,
     thawMs: ms,
+    /** The hangers on a delicates line: colour, and size against the peg gap. */
+    hangerColour: hexColour,
+    hangerSize: share,
   }),
 });
 

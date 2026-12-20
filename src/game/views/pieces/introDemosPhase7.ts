@@ -339,7 +339,70 @@ function frostDemo(ctx: DemoContext): IntroDemo {
   return { objects: [...upper.objects, ...lower.objects, ...items, ice, flake], tweens: [tween] };
 }
 
+/** A line with hangers: a dress and a shirt hang on it, but a cap of the same colour can't. */
+function delicatesDemo(ctx: DemoContext): IntroDemo {
+  const top = ctx.box.h * 0.5;
+  const line = demoLine(ctx, { ...ctx.box, h: top }, 'purple', 2);
+  // Hangers replace the pegs: keep only the rope.
+  for (const peg of line.objects.slice(1)) peg.destroy();
+  const rope = line.objects.slice(0, 1);
+  const size = Math.min(line.pegGap * 0.8, ctx.box.h * 0.35);
+  const hangers = line.pegX.map((x) =>
+    demoPart(
+      ctx,
+      partFrames.hanger,
+      { x: x - size * 0.3, y: line.ropeY - size * 0.15, w: size * 0.6, h: size * 0.6 },
+      hex(ctx.art.pieces.hangerColour),
+    ),
+  );
+  const groundY = ctx.box.y + ctx.box.h - size / 2;
+  const kinds = ['dress', 'shirt', 'cap'] as const;
+  const items = kinds.map((kind, i) =>
+    demoItem(ctx, kind, 'purple', {
+      x: ctx.box.x + ctx.box.w * (0.2 + i * 0.3) - size / 2,
+      y: groundY - size / 2,
+      w: size,
+      h: size,
+    }),
+  );
+  const homes = items.map((item) => ({ x: item.x, y: item.y }));
+  const draw = (t: number, smooth: boolean): void => {
+    items.forEach((item, i) => {
+      const home = homes[i] ?? { x: 0, y: 0 };
+      if (i < 2) {
+        const hang = smooth ? phase(t, 0.15 + i * 0.2, 0.3 + i * 0.2) : t < 0.25 + i * 0.2 ? 0 : 1;
+        const x = line.pegX[i] ?? home.x;
+        item.setPosition(
+          home.x + (x - home.x) * hang,
+          home.y + (line.ropeY + size / 2 - home.y) * hang,
+        );
+        return;
+      }
+      // The cap jumps up and falls back: a hanger line won't take it.
+      const hop = smooth ? Math.sin(phase(t, 0.65, 0.85) * Math.PI) : 0;
+      item.setPosition(home.x, home.y - hop * size * 0.8).setAlpha(t > 0.65 && !smooth ? 0.5 : 1);
+    });
+  };
+  const loop = (smooth: boolean): Tweens.BaseTween =>
+    ctx.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: demoLoopMs * 1.25,
+      repeat: -1,
+      onUpdate: (counter) => {
+        draw(counter.getValue() ?? 0, smooth);
+      },
+    });
+  const tween = ctx.motion.pick(
+    'intro.delicates',
+    () => loop(true),
+    () => loop(false),
+  );
+  return { objects: [...rope, ...hangers, ...items], tweens: [tween] };
+}
+
 export const phase7Demos = {
+  delicates: delicatesDemo,
   frost: frostDemo,
   wind: windDemo,
   rack: rackDemo,

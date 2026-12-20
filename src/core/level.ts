@@ -42,6 +42,7 @@ export const lineShape = {
   pegs: num({ min: 1, max: 8, integer: true }),
   bird: opt(bool),
   frozen: opt(bool),
+  delicates: opt(bool),
 };
 
 export const itemShape = {
@@ -269,6 +270,7 @@ export function loadLevel(json: unknown): LevelData {
         pegs: line.pegs,
         ...(line.bird === true ? { bird: true } : {}),
         ...(line.frozen === true ? { frozen: true } : {}),
+        ...(line.delicates === true ? { delicates: true } : {}),
       })),
       items: raw.items.map(toItem),
       faceDownColours: raw.faceDownColours ?? 'fixed',

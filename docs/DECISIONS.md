@@ -220,3 +220,9 @@ Choice: A level file marks a line with `frozen: true`; the `frost` level piece g
 Why: FEATURES 5.2 says "after 3 items have been hung on other lines" without saying when counting starts; counting from the moment the line is on screen is what the player can see.
 Revisit if: playtests want items that went to the basket to count as well.
 
+## D35: A delicates line takes the kinds dress and shirt only
+Date: 2026-12-20 · Status: decided (step 7.6)
+Choice: A level file marks a line with `delicates: true`. Level pieces gain an `accepts(line, item)` hook that `canHang` asks, so the `delicates` piece keeps every item whose kind is not `dress` or `shirt` off such a line (T-shirts, hoodies and the rest go to a plain line of the colour, or the basket); otherwise line choice is unchanged (fewest free pegs, then leftmost, D12). Two-tone shirts of kind shirt hang there for either of their colours. The loader checks that each colour's delicates pegs can be met by that colour's dresses and shirts (a quick count; the solver proves the rest). The compact rules keep a delicates flag per line and a hanger flag per item. On screen the line has clothes hangers instead of pegs. The generator can make delicates lines and turns enough plain items of their colour into dresses and shirts (preset field `delicatesShare`).
+Why: FEATURES 5.2 says "only accepts dresses and shirts of its colour"; T-shirts are their own kind in FEATURES 5.1, so they stay off.
+Revisit if: playtests read T-shirts as shirts.
+

@@ -3,7 +3,9 @@
 // random generator, so presets without Phase 7 pieces make exactly the levels they made before.
 import {
   type Colour,
+  hangerKinds,
   isCovered,
+  type ItemKind,
   type Item,
   overlaps,
   rackSize,
@@ -25,6 +27,8 @@ export interface Phase7Preset {
   wind?: boolean | undefined;
   /** Share of lines that start frozen (FEATURES 5.2). */
   frozenShare?: number | undefined;
+  /** Share of lines that are delicates lines; items of their colour become dresses and shirts (FEATURES 5.2). */
+  delicatesShare?: number | undefined;
 }
 
 /** A candidate level as plain data, before loadLevel checks it. */
@@ -86,10 +90,31 @@ function addRack(rng: Random, raw: RawCandidate, count: Range): void {
   });
 }
 
+/**
+ * Makes some lines delicates lines, and turns enough plain 1-peg items of each such line's
+ * colour into dresses and shirts to fill it; a line whose colour lacks them stays plain.
+ */
+function addDelicates(rng: Random, raw: RawCandidate, share: number): void {
+  for (const line of raw.lines) {
+    if (rng.next() >= share) continue;
+    const plain = raw.items.filter(
+      (item) =>
+        item.colour === line.colour &&
+        item.pegs === undefined &&
+        item.special === undefined &&
+        !hangerKinds.includes(item.kind as ItemKind),
+    );
+    if (plain.length < line.pegs) continue;
+    for (const item of rng.shuffle(plain).slice(0, line.pegs)) item.kind = rng.pick(hangerKinds);
+    line.delicates = true;
+  }
+}
+
 /** Adds every Phase 7 piece the preset asks for. Changes the candidate. */
 export function addPhase7Pieces(rng: Random, raw: RawCandidate, preset: Phase7Preset): void {
   if (preset.rack !== undefined) addRack(rng, raw, preset.rack);
   if (preset.wind === true) raw.wind = true;
+  if (preset.delicatesShare !== undefined) addDelicates(rng, raw, preset.delicatesShare);
   const frozenShare = preset.frozenShare;
   if (frozenShare !== undefined) {
     for (const line of raw.lines) if (rng.next() < frozenShare) line.frozen = true;

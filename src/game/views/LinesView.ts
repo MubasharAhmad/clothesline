@@ -130,7 +130,20 @@ export class LinesView {
         parts.front.add(peg);
         parts.pegs.push(peg);
       }
+      // A delicates line has clothes hangers instead of pegs (PLAN 7.6).
+      if (line.delicates) {
+        const side = Math.min(g.pegSpacing * this.art.pieces.hangerSize, g.row.h * 0.4);
+        peg
+          .setFrame(partFrames.hanger)
+          .setTint(hex(this.art.pieces.hangerColour))
+          .setVisible(true)
+          .setPosition(x, g.ropeY + side * 0.25)
+          .setDisplaySize(side, side);
+        return;
+      }
       peg
+        .setFrame(partFrames.peg)
+        .setTint(hex(this.art.pegColour))
         .setVisible(true)
         .setPosition(x, g.ropeY)
         .setDisplaySize(pegW, pegW * 2);

@@ -138,6 +138,8 @@
     "gustMs": 700,
     "frostColour": "#bfe3f5",
     "frostAlpha": 0.75,
-    "thawMs": 500
+    "thawMs": 500,
+    "hangerColour": "#8e9aaf",
+    "hangerSize": 0.6
   }
 }

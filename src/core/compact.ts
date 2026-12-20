@@ -4,7 +4,7 @@
 // in both and compare them move by move, and every solution is replayed through the core.
 
 import { isCovered, overlaps } from './board';
-import { isMuddy, partnerOf, secondColour } from './pieces/index';
+import { isMuddy, onHanger, partnerOf, secondColour } from './pieces/index';
 import type { Colour, GameState, Item, Line } from './types';
 
 /** The parts of a game that never change while it is played. */
@@ -45,6 +45,10 @@ export interface CompactLevel {
   lineFrost: Int16Array;
   /** True when some line is or was frozen. */
   frost: boolean;
+  /** 1 for a delicates line (queue order), which takes only items that go on a hanger. */
+  lineDelicate: Uint8Array;
+  /** 1 for an item that goes on a hanger (a dress or a shirt). */
+  hanger: Uint8Array;
 }
 
 /** Whether a compact game is still being played (plain numbers so states copy cheaply). */
@@ -148,6 +152,8 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     windMoves: state.rules.windMoves,
     lineFrost: new Int16Array(lines.length),
     frost: lines.some((line) => line.frost !== undefined),
+    lineDelicate: Uint8Array.from(lines, (line) => (line.delicates === true ? 1 : 0)),
+    hanger: Uint8Array.from(items, (item) => (onHanger(item) ? 1 : 0)),
   };
   lines.forEach((line, i) => {
     if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
@@ -246,9 +252,10 @@ export function copyCompact(s: CompactState): CompactState {
   };
 }
 
-/** True when a line's colour takes the item (its own colour, or a two-tone shirt's second). */
+/** True when a line takes the item: its colour (or a two-tone shirt's second), and a hanger on a delicates line. */
 function takes(level: CompactLevel, line: number, item: number): boolean {
   const colour = level.lineColour[line];
+  if (level.lineDelicate[line] === 1 && level.hanger[item] !== 1) return false;
   return colour === level.colour[item] || colour === level.colour2[item];
 }
 

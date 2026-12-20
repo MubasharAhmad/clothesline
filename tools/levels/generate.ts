@@ -162,6 +162,7 @@ const checkPresets = record(
     rack: opt(range(0, 6)),
     wind: opt(bool),
     frozenShare: opt(share),
+    delicatesShare: opt(share),
   }),
 );
 
