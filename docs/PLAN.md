@@ -48,7 +48,7 @@ These do not block the early phases. Each one is needed by the phase shown. Reco
 - [x] Phase 5: Level tools: solver, generator, preview
 - [x] Phase 6: Special pieces, part 1
 - [x] Phase 7: Special pieces, part 2
-- [ ] Phase 8: UI kit and screen flow
+- [x] Phase 8: UI kit and screen flow
 - [ ] Phase 9: Save system and settings
 - [ ] Phase 10: Economy, lives and boosters
 - [ ] Phase 11: First-time experience (levels 1 to 10)
@@ -240,17 +240,17 @@ For **every** piece, the step covers: core rule in `src/core/pieces/<piece>.ts`,
 **Depends on:** Phase 3.
 **FEATURES:** 16.
 
-- [ ] **8.1 UI components.** Button (primary, secondary, icon), Panel, Popup (scroll area, pinned buttons), Badge, Counter (coins, lives, stars), Toggle, Tabs, ProgressBar, Timer label. Each takes a rectangle and lays itself out; min touch size 44 px; focus ring for keyboard. Files: `src/ui/`. Done when: a UI gallery page (`tools/ui-gallery/`) shows every component and passes the layout report on the matrix.
-- [ ] **8.2 Screen manager and popup queue.** Scene transitions; popups never stack more than one deep; queued popups show one at a time on returning home. Files: `src/game/flow/ScreenManager.ts`, `src/game/flow/PopupQueue.ts`. Done when: unit tests cover queue order.
-- [ ] **8.3 Splash and loading.** Logo, loading bar, a short tip (from string table). Files: `src/game/scenes/PreloadScene.ts`. Done when: fits all matrix sizes.
-- [ ] **8.4 Home screen.** World scene background, big Play button with level number, side buttons (shop, daily reward, events, missions, settings), coins and lives counters. Layout for all three modes. Files: `src/game/scenes/HomeScene.ts`. Done when: Play is the biggest element and sits in the bottom 60% in portrait.
-- [ ] **8.5 Level start popup.** Level number, difficulty tag, pre-level booster slots (disabled until Phase 10), Play. Files: `src/game/popups/LevelStartPopup.ts`.
-- [ ] **8.6 Pause popup.** Sound, music, haptics toggles, retry, home with the life warning. Files: `src/game/popups/PausePopup.ts`.
-- [ ] **8.7 Win screen.** Stars, coins, double-coins button (disabled until ads), Next. Files: `src/game/popups/WinPopup.ts`.
-- [ ] **8.8 Continue popup and fail screen.** Continue offers (coins, ad, both placeholders), streak warning text, fail screen with retry, home and "You were X items away!". Files: `src/game/popups/ContinuePopup.ts`, `src/game/popups/FailPopup.ts`.
-- [ ] **8.9 Settings screen.** All settings from FEATURES 16.1 item 16 as controls (some wired later). Files: `src/game/scenes/SettingsScene.ts`.
-- [ ] **8.10 Main flow.** Wire FEATURES 16.2: first launch goes straight to level 1, then Home → start popup → level → win or fail → home or next. Files: `src/game/flow/`. Done when: a Playwright test walks the main flow on three matrix sizes.
-- [ ] **8.11 Desktop keyboard support.** Esc pause, Z undo, Enter main button, Tab focus. Files: `src/game/input/Keyboard.ts`. Done when: a Playwright keyboard-only test finishes a level.
+- [x] **8.1 UI components.** Button (primary, secondary, icon), Panel, Popup (scroll area, pinned buttons), Badge, Counter (coins, lives, stars), Toggle, Tabs, ProgressBar, Timer label. Each takes a rectangle and lays itself out; min touch size 44 px; focus ring for keyboard. Files: `src/ui/`. Done when: a UI gallery page (`tools/ui-gallery/`) shows every component and passes the layout report on the matrix.
+- [x] **8.2 Screen manager and popup queue.** Scene transitions; popups never stack more than one deep; queued popups show one at a time on returning home. Files: `src/game/flow/ScreenManager.ts`, `src/game/flow/PopupQueue.ts`. Done when: unit tests cover queue order.
+- [x] **8.3 Splash and loading.** Logo, loading bar, a short tip (from string table). Files: `src/game/scenes/PreloadScene.ts`. Done when: fits all matrix sizes.
+- [x] **8.4 Home screen.** World scene background, big Play button with level number, side buttons (shop, daily reward, events, missions, settings), coins and lives counters. Layout for all three modes. Files: `src/game/scenes/HomeScene.ts`. Done when: Play is the biggest element and sits in the bottom 60% in portrait.
+- [x] **8.5 Level start popup.** Level number, difficulty tag, pre-level booster slots (disabled until Phase 10), Play. Files: `src/game/popups/LevelStartPopup.ts`.
+- [x] **8.6 Pause popup.** Sound, music, haptics toggles, retry, home with the life warning. Files: `src/game/popups/PausePopup.ts`.
+- [x] **8.7 Win screen.** Stars, coins, double-coins button (disabled until ads), Next. Files: `src/game/popups/WinPopup.ts`.
+- [x] **8.8 Continue popup and fail screen.** Continue offers (coins, ad, both placeholders), streak warning text, fail screen with retry, home and "You were X items away!". Files: `src/game/popups/ContinuePopup.ts`, `src/game/popups/FailPopup.ts`.
+- [x] **8.9 Settings screen.** All settings from FEATURES 16.1 item 16 as controls (some wired later). Files: `src/game/scenes/SettingsScene.ts`.
+- [x] **8.10 Main flow.** Wire FEATURES 16.2: first launch goes straight to level 1, then Home → start popup → level → win or fail → home or next. Files: `src/game/flow/`. Done when: a Playwright test walks the main flow on three matrix sizes.
+- [x] **8.11 Desktop keyboard support.** Esc pause, Z undo, Enter main button, Tab focus. Files: `src/game/input/Keyboard.ts`. Done when: a Playwright keyboard-only test finishes a level.
 
 **Acceptance:** the main flow works end to end; every screen and popup passes the RESPONSIVE.md definition of done.
 
