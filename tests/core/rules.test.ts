@@ -1,4 +1,4 @@
-import { Game, levelResult, settleEnd, starsFor } from '@core/index';
+import { Game, itemsLeft, levelResult, settleEnd, starsFor } from '@core/index';
 import type { GameStats } from '@core/types';
 import { describe, expect, it } from 'vitest';
 import { level, rules } from './fixtures';
@@ -92,5 +92,18 @@ describe('level results from played games', () => {
     );
     game.tap('g1');
     expect(settleEnd(game.state)).toEqual([]);
+  });
+});
+
+describe('itemsLeft', () => {
+  it('counts the pile and the basket, and goes down as items are hung', () => {
+    const game = Game.start(level('basic'), 1, rules);
+    const total = game.state.pile.length;
+    expect(itemsLeft(game.state)).toBe(total);
+    const [first] = game.tappableIds();
+    if (first === undefined) throw new Error('nothing to tap');
+    game.tap(first);
+    const hung = game.state.basket.items.length === 0 ? 1 : 0;
+    expect(itemsLeft(game.state)).toBe(total - hung);
   });
 });

@@ -109,7 +109,8 @@ The shares are starting values in `layout.json`. The engine first gives each fix
 
 ### 4.3 Menus and popups
 
-- Popups are a panel sized `min(safeWidth − 2 × margin, 560)` wide and up to 85% of the safe height. Content that does not fit scrolls inside the panel; buttons stay pinned at the bottom.
+- Popups are a panel sized `min(safeWidth − 2 × margin, 560)` wide and up to 85% of the safe height. Content that does not fit scrolls inside the panel; buttons stay pinned at the bottom (1 to 3 in a row, the main one on the right, mirrored when left-handed). Input is tap only, so lists scroll a whole row at a time with up and down buttons under them; rows that are not fully in view are hidden (D37).
+- Home keeps its side buttons (shop, daily reward, events, missions) in a strip at the play column's right edge (left when left-handed) and the Play button, the biggest button, centred low in the column. Settings is a top bar with Back and a list no wider than a popup.
 - The home screen uses the same three modes. In landscape modes the world scene fills the screen and the Play button stays in the play column.
 - UI components (`src/ui/`) take a rectangle from the layout spec and lay themselves out inside it. They never read the window size directly.
 

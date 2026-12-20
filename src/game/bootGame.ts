@@ -8,8 +8,17 @@ import { layoutReport } from '@game/debug/layoutReport';
 import { enableTestHooks, setTestHook } from '@game/debug/testHooks';
 import { watchFrameTimes } from '@game/frameWatch';
 import { Motion, motionSettingFrom } from '@game/fx/motion';
-import { setMotion, urlFlagsKey } from '@game/gameRegistry';
-import { BootScene, HomeScene, LevelScene, PreloadScene } from '@game/scenes/index';
+import {
+  getSettings,
+  setMotion,
+  setSettings,
+  settingsChangedEvent,
+  settingsDataEvent,
+  urlFlagsKey,
+} from '@game/gameRegistry';
+import { initialSettings, type Settings } from '@meta/settings';
+import { UiGalleryScene } from '@game/debug/UiGalleryScene';
+import { BootScene, HomeScene, LevelScene, PreloadScene, SettingsScene } from '@game/scenes/index';
 import { browserTimers, browserViewportSource } from '@platform/browserViewport';
 import { applyDisplay, backingSize, getDisplay } from '@platform/display';
 import { createCssInsetProbe } from '@platform/safeArea';
@@ -84,6 +93,8 @@ export function bootGame(options: BootOptions): BootedGame {
       PreloadScene,
       HomeScene,
       LevelScene,
+      SettingsScene,
+      UiGalleryScene,
       GridTestScene,
       LayoutDemoScene,
       LayoutOverlayScene,
@@ -95,10 +106,19 @@ export function bootGame(options: BootOptions): BootedGame {
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const motion = new Motion(motionSettingFrom(flags.motion, reducedQuery.matches));
   setMotion(game, motion);
+  setSettings(
+    game,
+    initialSettings({
+      reducedMotion: motion.setting === 'reduced',
+      leftHanded: flags.leftHanded === true,
+      largeText: flags.largeText === true,
+    }),
+  );
   // Without a page flag, a change of the system setting applies at once (running sway and shakes stop).
   if (flags.motion === undefined) {
     reducedQuery.addEventListener('change', () => {
-      motion.set(motionSettingFrom(undefined, reducedQuery.matches));
+      const reduced = motionSettingFrom(undefined, reducedQuery.matches) === 'reduced';
+      setSettings(game, { ...getSettings(game), reducedMotion: reduced });
     });
   }
 
@@ -114,6 +134,16 @@ export function bootGame(options: BootOptions): BootedGame {
   );
   audio.start();
   setServices({ audio });
+  // Settings changed on the settings screen or the pause popup apply at once (PLAN 8.9).
+  game.registry.events.on(settingsDataEvent, (_parent: unknown, value: Settings) => {
+    audio.setVolumes({
+      music: value.music ? audioConfig.musicVolume : 0,
+      sfx: value.sound ? audioConfig.sfxVolume : 0,
+    });
+    motion.set(value.reducedMotion ? 'reduced' : 'full');
+    game.events.emit(settingsChangedEvent);
+  });
+  setTestHook('settings', () => ({ ...getSettings(game) }));
   // A sprite that fails to load leaves the game silent; every sound has a visual cue.
   let audioError = '';
   audio.load(audioConfig.spriteUrl, audioConfig.mapUrl).catch((error: unknown) => {

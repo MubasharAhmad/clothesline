@@ -7,7 +7,7 @@ export type { Rect } from './rect';
 export type LayoutMode = 'portrait' | 'landscape-frame' | 'landscape-compact';
 
 /** The kind of screen being laid out. */
-export type ScreenKind = 'gameplay' | 'home' | 'popup';
+export type ScreenKind = 'gameplay' | 'home' | 'popup' | 'settings' | 'splash' | 'gallery';
 
 export interface LayoutInsets {
   top: number;
@@ -26,12 +26,17 @@ export interface LayoutInput {
   screen: ScreenKind;
   /** Gameplay only: the level has a clothes rack, so the pile row gives it a side column (PLAN 7.3). */
   rack?: boolean;
+  /** Popup only: how many buttons sit in its pinned row (1 to 3, default 1; PLAN 8.1). */
+  popupButtons?: number;
+  /** Popup only: a close button in the panel's top corner. */
+  popupClose?: boolean;
 }
 
 export type GameplayRegion = 'topBar' | 'lines' | 'basket' | 'pile' | 'rack' | 'boosterBar';
-export type HomeRegion = 'topBar' | 'title' | 'play';
+export type HomeRegion = 'topBar' | 'title' | 'play' | 'side';
 export type PopupRegion = 'panel' | 'body' | 'buttons';
-export type RegionName = GameplayRegion | HomeRegion | PopupRegion;
+export type MenuRegion = 'list' | 'logo' | 'bar' | 'tip' | 'tabs';
+export type RegionName = GameplayRegion | HomeRegion | PopupRegion | MenuRegion;
 
 export interface LayoutButton {
   id: string;

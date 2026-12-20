@@ -36,6 +36,10 @@ export interface UrlFlags {
   motion?: 'full' | 'reduced';
   /** `?nointro`: skips first-time piece intros (screenshot tests that don't test the intro). */
   noIntro?: true;
+  /** `?home`: opens Home even on a first launch, which otherwise goes straight to level 1 (PLAN 8.10). */
+  home?: true;
+  /** `?splash`: keeps the splash on screen after loading, honoured only with `?test` (its screenshot test). */
+  holdSplash?: true;
 }
 
 const minForcedScale = 0.5;
@@ -69,6 +73,8 @@ export function parseUrlFlags(search: string): UrlFlags {
   if (params.has('lefthanded')) flags.leftHanded = true;
   if (params.has('largetext')) flags.largeText = true;
   if (params.has('nointro')) flags.noIntro = true;
+  if (params.has('home')) flags.home = true;
+  if (flags.test && params.has('splash')) flags.holdSplash = true;
   const animSpeed = Number(params.get('animspeed') ?? Number.NaN);
   if (flags.test && Number.isFinite(animSpeed) && animSpeed >= 1 && animSpeed <= maxAnimSpeed)
     flags.animSpeed = animSpeed;

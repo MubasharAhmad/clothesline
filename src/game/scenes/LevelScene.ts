@@ -1,5 +1,7 @@
 import { cloneState, Game, type GameEvent, type GameState, type LevelData } from '@core/index';
 import { t } from '@i18n/index';
+import { levelStarted } from '@meta/progress';
+import { type Focusable, focusTarget } from '@ui/focus';
 import { boardRectToCss, type LayoutInput, type LayoutSpec } from '@layout/index';
 import { hex } from '../assets/palette';
 import { blocked } from '../fx/itemFx';
@@ -16,15 +18,18 @@ import { depth } from '../views/depths';
 import {
   getGameConfig,
   getMotion,
+  getProgress,
+  getScreens,
   getSessionCoins,
   getUrlFlags,
   introSeen,
   markIntroSeen,
+  setProgress,
   setSessionCoins,
 } from '../gameRegistry';
+import { LevelFlow } from '../flow/LevelFlow';
 import { PieceIntroPopup } from '../popups/PieceIntroPopup';
-import { firstLevelId, getLevel, levelNumber, nextLevelId } from '../levels';
-import { ResultPanel } from '../popups/ResultPanel';
+import { firstLevelId, getLevel, levelIdForNumber, levelNumber, nextLevelId } from '../levels';
 import { BackgroundView } from '../views/BackgroundView';
 import { BoardView } from '../views/BoardView';
 import { BoosterBarView } from '../views/BoosterBarView';
@@ -52,6 +57,8 @@ export interface LevelSceneData {
   reveal?: boolean;
   /** False to skip the level's first-time piece intro (the preview never shows it). */
   intro?: boolean;
+  /** The level's number in play order, when the flow chose it (it can run past the bundled levels). */
+  number?: number;
 }
 
 export class LevelScene extends BaseScene {
@@ -68,8 +75,12 @@ export class LevelScene extends BaseScene {
   private rackTaps?: TapInput;
   private queue?: AnimationQueue;
   private result: GameEvent | undefined;
-  private panel?: ResultPanel;
+  private flow?: LevelFlow;
   private intro?: PieceIntroPopup;
+  /** Play-order number shown in the title; 0 for test and piece levels. */
+  private number = 0;
+  /** Focus targets for tappable pile items, kept by id so the focus ring can follow one. */
+  private readonly itemTargets = new Map<string, Focusable>();
   private win?: WinFx;
   private levelId = '';
   private level?: LevelData;
@@ -91,6 +102,9 @@ export class LevelScene extends BaseScene {
     this.startData = data;
     this.level = level;
     this.levelId = level.id;
+    this.number = data.level === undefined ? (data.number ?? levelNumber(level.id)) : 0;
+    this.itemTargets.clear();
+    if (this.number > 0) setProgress(this, levelStarted(getProgress(this)));
     this.moveLog = [];
     this.result = undefined;
     this.tapFrames = [];
@@ -108,7 +122,7 @@ export class LevelScene extends BaseScene {
     }
     this.core = game;
     this.background = new BackgroundView(this, config.display.background);
-    const number = levelNumber(level.id);
+    const number = this.number;
     const label =
       number > 0 ? t('level.title').replace('{number}', String(number)) : t('level.testTitle');
     this.topBar = new TopBarView(
@@ -118,6 +132,10 @@ export class LevelScene extends BaseScene {
       config.layout.text,
       getSessionCoins(this),
       hex(config.art.fx.coinColour),
+      () => {
+        // The piece intro is a popup too, and popups never stack.
+        if (this.intro?.visible !== true) this.flow?.openPause();
+      },
     );
     this.boosters = new BoosterBarView(this, hex(config.art.slotColour));
     const board = new BoardView(this, game.state, config.art, motion);
@@ -160,15 +178,28 @@ export class LevelScene extends BaseScene {
       onWin: (ms) => this.celebrate(ms),
       ...(flags.animSpeed === undefined ? {} : { speedFactor: flags.animSpeed }),
     });
-    this.panel = new ResultPanel(
-      this,
-      config.art,
-      config.layout.text,
-      config.display.ui.textColour,
-      () => {
-        this.onResultButton();
+    this.flow = new LevelFlow({
+      scene: this,
+      theme: this.theme,
+      core: () => this.core,
+      number: this.number,
+      setPlaying: (on, paused) => {
+        this.setPlaying(on, paused);
       },
-    );
+      restart: () => {
+        this.scene.restart({ ...this.startData, replay: [], number: this.number });
+      },
+      next: () => {
+        this.nextLevel();
+      },
+      home: () => {
+        this.goHome();
+      },
+      showEvents: (events) => {
+        this.show(events);
+      },
+      coinsWon: () => config.balance.coinsPerWin[level.difficulty],
+    });
     this.taps = new TapInput(this, (x, y) => {
       this.tapAt(x, y);
     });
@@ -246,10 +277,10 @@ export class LevelScene extends BaseScene {
               demo: this.intro.demoInfo,
             }
           : null,
-      panel: () =>
-        this.panel?.visible === true
-          ? { ...this.panel.shown, button: this.panel.buttonCentre }
-          : null,
+      panel: () => this.flow?.result ?? null,
+      popup: () => this.flow?.open ?? null,
+      focused: () => this.focus?.focusedId ?? null,
+      number: () => this.number,
       pointOf: (id: string) => this.pointOf(id),
       restart: () => {
         this.scene.restart({ ...this.startData, replay: [] });
@@ -280,12 +311,25 @@ export class LevelScene extends BaseScene {
       this.queue?.destroy();
       this.board?.destroy();
       this.intro?.destroy();
+      this.flow?.destroy();
     });
     this.startLayout();
+    this.startKeys(
+      () => this.focusTargets(),
+      () => {
+        this.mainAction();
+      },
+      (action) => {
+        if (action === 'pause' && this.intro?.visible !== true) this.flow?.togglePause();
+        if (action === 'undo') this.undo();
+      },
+    );
     document.body.dataset.scene = SceneKey.Level;
   }
 
   override update(time: number, delta: number): void {
+    // The pause popup stops the level clock and the animations.
+    if (this.flow?.paused === true) return;
     this.core?.addTime(delta);
     this.queue?.update(time);
   }
@@ -301,7 +345,7 @@ export class LevelScene extends BaseScene {
     if (pile !== undefined) this.taps?.layout(pile);
     this.tubTaps?.layout(this.board?.geom?.tubSlot ?? { x: 0, y: 0, w: 0, h: 0 });
     this.rackTaps?.layout(this.board?.geom?.rack ?? { x: 0, y: 0, w: 0, h: 0 });
-    if (this.panel?.visible === true) this.panel.layout(this.layoutFor('popup'), this.renderScale);
+    this.flow?.host.relayout();
     if (this.intro?.visible === true) this.intro.layout(this.layoutFor('popup'), this.renderScale);
   }
 
@@ -442,30 +486,85 @@ export class LevelScene extends BaseScene {
     return [confetti, coins];
   }
 
-  /** The level is won or lost: a simple panel with stars and Next, or the reason and Retry (step 3.8). */
+  /** The level is won or lost: the win screen, the continue offer or the fail screen (Phase 8). */
   private showResult(event: GameEvent): void {
     this.result = event;
-    const panel = this.panel;
-    if (panel === undefined) return;
-    if (event.type === 'levelWon') {
-      panel.show({ title: t('result.won'), stars: event.stars, button: t('result.next') });
-    } else if (event.type === 'levelLost') {
-      const title = event.reason === 'basketFull' ? t('result.basketFull') : t('result.stuck');
-      panel.show({ title, stars: 0, button: t('result.retry') });
-    } else return;
-    panel.layout(this.layoutFor('popup'), this.renderScale);
+    this.flow?.showResult(event);
   }
 
-  /** Next after a win, Retry after a loss. */
-  private onResultButton(): void {
-    const won = this.result?.type === 'levelWon';
-    // A level from outside the game (the preview) has no next level: play it again.
+  /** Taps and pause work only while no popup is open; the pause popup also stops the animations. */
+  private setPlaying(on: boolean, paused: boolean): void {
+    const playing = on && this.core?.state.status === 'playing';
+    if (this.taps !== undefined) this.taps.enabled = playing && this.intro?.visible !== true;
+    this.topBar?.setPauseEnabled(on);
+    if (paused) this.tweens.pauseAll();
+    else this.tweens.resumeAll();
+  }
+
+  /** Next after a win: the next number in play order (a level from outside the game plays again). */
+  private nextLevel(): void {
     if (this.startData.level !== undefined) {
       this.scene.restart({ ...this.startData, replay: [] });
       return;
     }
-    const levelId = won ? nextLevelId(this.levelId) : this.levelId;
-    this.scene.restart({ levelId });
+    if (this.number > 0) {
+      const number = this.number + 1;
+      this.scene.restart({ levelId: levelIdForNumber(number), number });
+      return;
+    }
+    this.scene.restart({ levelId: nextLevelId(this.levelId) });
+  }
+
+  private goHome(): void {
+    // The preview page has no home screen: play the level again.
+    if (this.startData.level !== undefined) {
+      this.scene.restart({ ...this.startData, replay: [] });
+      return;
+    }
+    getScreens(this).goTo(this, SceneKey.Home);
+  }
+
+  /** Z: takes back the last move, as long as no popup is open (FEATURES 10.1; free until boosters). */
+  private undo(): void {
+    const core = this.core;
+    if (core === undefined || this.flow?.blocking === true || this.intro?.visible === true) return;
+    if (!core.canUndo()) return;
+    const events = core.undo();
+    this.moveLog.pop();
+    this.show(events);
+  }
+
+  /** Enter with nothing in focus: the open popup's main button, or "Got it" on a piece intro. */
+  private mainAction(): void {
+    const popup = this.flow?.host.current;
+    if (popup !== undefined) popup.mainAction();
+    else if (this.intro?.visible === true) this.intro.close();
+  }
+
+  /** What Tab moves through: the open popup's buttons, or the pause button and the tappable items. */
+  private focusTargets(): Focusable[] {
+    const flow = this.flow;
+    if (flow?.blocking === true) return flow.host.focusables();
+    if (this.intro?.visible === true || this.topBar === undefined) return [];
+    const core = this.core;
+    const ids = core?.state.status === 'playing' ? core.tappableIds() : [];
+    return [this.topBar.pauseTarget, ...ids.map((id) => this.itemTarget(id))];
+  }
+
+  private itemTarget(id: string): Focusable {
+    let target = this.itemTargets.get(id);
+    if (target === undefined) {
+      target = focusTarget(
+        id,
+        () => this.board?.targetOf(id),
+        () => this.core?.state.status === 'playing' && this.core.tappableIds().includes(id),
+        () => {
+          this.tapItem(id);
+        },
+      );
+      this.itemTargets.set(id, target);
+    }
+    return target;
   }
 
   /** Middle of a pile item (or the item in the wash tub) in CSS px, for tests that tap it like a finger. */

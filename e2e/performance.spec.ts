@@ -21,7 +21,7 @@ async function display(page: Page): Promise<Display> {
 test('slow frames lower the render scale once and then it stays', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== project, 'needs a 2× screen');
   test.setTimeout(90_000);
-  await page.goto('/?test');
+  await page.goto('/?test&home');
   await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
   expect((await display(page)).renderScale).toBe(2);
   expect(await callHook<number | undefined>(page, 'performance', 'choice')).toBeUndefined();

@@ -2,13 +2,13 @@ import type { LayoutConfig } from '@config/index';
 import type { LayoutSpec, Rect } from '@layout/index';
 import { rect } from '@layout/index';
 import { FittedText } from '@ui/text';
+import { type Focusable, focusTarget } from '@ui/focus';
 import type { GameObjects, Scene, Tweens } from 'phaser';
 import { partFrames, placeholderAtlas } from '../assets/frames';
 
 // The gameplay top bar (FEATURES 4.1): the level name, the coin counter and
-// the pause button. Pause opens nothing yet; the pause popup comes with the
-// screen flow (Phase 8). The counter sits next to the pause button and ticks
-// up as win coins land (step 4.6).
+// the pause button, which opens the pause popup (PLAN 8.6). The counter sits
+// next to the pause button and ticks up as win coins land (step 4.6).
 
 const titleSize = 22;
 const coinTextSize = 20;
@@ -31,6 +31,11 @@ export class TopBarView {
   private shownCoins: number;
   private bump: Tweens.Tween | undefined;
   private iconSize = 0;
+  private readonly pauseZone: GameObjects.Zone;
+  private pauseRect: Rect = rect(0, 0, 0, 0);
+  private pauseUsable = true;
+  /** The pause button for the keyboard focus ring. */
+  readonly pauseTarget: Focusable;
 
   constructor(
     scene: Scene,
@@ -39,8 +44,23 @@ export class TopBarView {
     text: LayoutConfig['text'],
     coins: number,
     coinTint: number,
+    onPause: () => void = () => undefined,
   ) {
     this.scene = scene;
+    this.pauseZone = scene.add
+      .zone(0, 0, 1, 1)
+      .setOrigin(0)
+      .setName('button:pause')
+      .setInteractive();
+    this.pauseZone.on('pointerup', () => {
+      if (this.pauseUsable) onPause();
+    });
+    this.pauseTarget = focusTarget(
+      'pause',
+      () => this.pauseRect,
+      () => this.pauseUsable,
+      onPause,
+    );
     this.title = new FittedText(
       scene,
       label,
@@ -71,6 +91,13 @@ export class TopBarView {
   /** Where coins fly to: the middle of the coin icon, and its size. */
   get coinTarget(): { x: number; y: number; size: number } {
     return { x: this.coinIcon.x, y: this.coinIcon.y, size: this.iconSize };
+  }
+
+  /** Taps on pause work only while the level is being played. */
+  setPauseEnabled(enabled: boolean): void {
+    this.pauseUsable = enabled;
+    if (enabled) this.pauseZone.setInteractive();
+    else this.pauseZone.disableInteractive();
   }
 
   /** Shows a new coin count, with a small bump when it goes up. */
@@ -104,6 +131,8 @@ export class TopBarView {
     if (button !== undefined) {
       this.pause.setPosition(button.x + button.w / 2, button.y + button.h / 2);
       this.pause.setDisplaySize(button.w, button.h);
+      this.pauseRect = button;
+      this.pauseZone.setPosition(button.x, button.y).setSize(button.w, button.h);
     }
     // The pause button sits on one side (left when left-handed); the counter
     // goes next to it, and the title takes the rest of the bar.

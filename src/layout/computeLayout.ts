@@ -1,6 +1,16 @@
 // The pure layout engine (RESPONSIVE.md section 4). Takes the viewport, safe area
 // insets and settings; returns rectangles in CSS px for every region.
 
+import {
+  type Arranged,
+  cornerButton,
+  gallery,
+  home,
+  popup,
+  settingsScreen,
+  splash,
+  topBarHeight,
+} from './menuLayouts';
 import { bottom, centred, clamp, inset, mirror, type Rect, rect, right } from './rect';
 import type {
   LayoutButton,
@@ -12,12 +22,6 @@ import type {
 } from './types';
 
 type Regions = Partial<Record<RegionName, Rect>>;
-
-interface Arranged {
-  column: Rect;
-  regions: Regions;
-  buttons: LayoutButton[];
-}
 
 /** Picks the mode from the safe area's size (thresholds in layout.json). */
 export function chooseMode(
@@ -46,11 +50,6 @@ function playColumn(content: Rect, mode: LayoutMode, settings: LayoutSettings): 
   return rect(content.x + (content.w - width) / 2, content.y, width, content.h);
 }
 
-function topBarHeight(available: number, settings: LayoutSettings, textScale: number): number {
-  const bar = settings.regions.topBar;
-  return clamp(bar.share * available, bar.min * textScale, bar.max * textScale);
-}
-
 /** A square button of at least the minimum size, centred in a slot. */
 function slotButton(
   id: string,
@@ -75,8 +74,7 @@ function boosterButtons(bar: Rect, vertical: boolean, settings: LayoutSettings):
 }
 
 function pauseButton(topBar: Rect, settings: LayoutSettings): LayoutButton {
-  const side = Math.max(settings.minButtonSize, topBar.h);
-  return { id: 'pause', rect: rect(right(topBar) - side, topBar.y, side, topBar.h), reach: 'side' };
+  return cornerButton('pause', topBar, settings);
 }
 
 /** Stacks lines, basket and pile in the given box, sharing its height by their shares. */
@@ -158,46 +156,6 @@ function gameplayCompact(content: Rect, settings: LayoutSettings, textScale: num
   };
 }
 
-function home(column: Rect, settings: LayoutSettings, textScale: number): Arranged {
-  const topBar = rect(column.x, column.y, column.w, topBarHeight(column.h, settings, textScale));
-  const { playWidthFactor, playMaxWidth, playHeight, playCentre } = settings.home;
-  const playH = clamp(playHeight.share * column.h, playHeight.min, playHeight.max);
-  const playW = Math.max(
-    settings.minButtonSize,
-    Math.min(column.w * playWidthFactor, playMaxWidth),
-  );
-  const centreY = column.y + column.h * playCentre;
-  const playY = clamp(centreY - playH / 2, bottom(topBar), bottom(column) - playH);
-  const play = rect(column.x + (column.w - playW) / 2, playY, playW, playH);
-  const title = rect(column.x, bottom(topBar), column.w, play.y - bottom(topBar));
-  return {
-    column,
-    regions: { topBar, title, play },
-    buttons: [
-      { id: 'settings', rect: pauseButton(topBar, settings).rect, reach: 'side' },
-      { id: 'play', rect: play, reach: 'main' },
-    ],
-  };
-}
-
-function popup(safe: Rect, margin: number, settings: LayoutSettings): Arranged {
-  const p = settings.popup;
-  const width = Math.min(safe.w - 2 * margin, p.maxWidth);
-  const height = Math.min(p.preferredHeight, p.maxHeightShare * safe.h, safe.h - 2 * margin);
-  const panel = centred(safe, width, height);
-  const inner = inset(panel, p.padding);
-  const buttonH = Math.max(settings.minButtonSize, p.buttonHeight);
-  const buttons = rect(inner.x, bottom(inner) - buttonH, inner.w, buttonH);
-  const body = rect(inner.x, inner.y, inner.w, buttons.y - inner.y - p.padding);
-  const buttonW = Math.max(settings.minButtonSize, Math.min(inner.w, p.buttonMaxWidth));
-  return {
-    column: panel,
-    // The panel holds the body and the button row, so only those two are listed.
-    regions: { body, buttons },
-    buttons: [{ id: 'primary', rect: centred(buttons, buttonW, buttonH), reach: 'main' }],
-  };
-}
-
 function mirrorAll(arranged: Arranged, axis: number): Arranged {
   const regions: Regions = {};
   for (const [name, value] of Object.entries(arranged.regions) as [RegionName, Rect][]) {
@@ -227,8 +185,15 @@ export function computeLayout(input: LayoutInput, settings: LayoutSettings): Lay
   const column = playColumn(content, mode, settings);
 
   let arranged: Arranged;
-  if (input.screen === 'popup') arranged = popup(safe, margin, settings);
+  if (input.screen === 'popup')
+    arranged = popup(safe, margin, settings, {
+      buttons: input.popupButtons ?? 1,
+      close: input.popupClose === true,
+    });
   else if (input.screen === 'home') arranged = home(column, settings, textScale);
+  else if (input.screen === 'settings') arranged = settingsScreen(column, settings, textScale);
+  else if (input.screen === 'splash') arranged = splash(column, settings);
+  else if (input.screen === 'gallery') arranged = gallery(column, settings, textScale);
   else if (mode === 'landscape-compact') arranged = gameplayCompact(content, settings, textScale);
   else arranged = gameplayColumn(column, settings, textScale);
   if (input.screen === 'gameplay' && input.rack === true) {

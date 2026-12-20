@@ -1,6 +1,9 @@
 import type { GameConfig } from '@config/index';
+import { newProgress, type Progress } from '@meta/progress';
+import { initialSettings, type Settings } from '@meta/settings';
 import type { UrlFlags } from '@platform/urlFlags';
 import type { Scene } from 'phaser';
+import { ScreenManager } from './flow/ScreenManager';
 import { Motion } from './fx/motion';
 
 const configKey = 'config';
@@ -79,4 +82,53 @@ export function markIntroSeen(scene: Scene, piece: string): void {
   const seen: unknown = scene.registry.get(introsKey);
   const list = Array.isArray(seen) ? (seen as unknown[]).filter((x) => typeof x === 'string') : [];
   if (!list.includes(piece)) scene.registry.set(introsKey, [...list, piece]);
+}
+
+interface HasRegistry {
+  registry: Scene['registry'];
+}
+
+const progressKey = 'progress';
+
+/** The player's progress this session; the save keeps it from Phase 9 on. */
+export function getProgress(scene: HasRegistry): Progress {
+  const stored: unknown = scene.registry.get(progressKey);
+  // Safe: only setProgress writes this key.
+  return stored === undefined ? newProgress() : (stored as Progress);
+}
+
+export function setProgress(scene: HasRegistry, progress: Progress): void {
+  scene.registry.set(progressKey, progress);
+}
+
+const settingsKey = 'settings';
+/** Game event sent after the settings change; screens lay themselves out again. */
+export const settingsChangedEvent = 'settingsChanged';
+
+/** The player's settings; bootGame stores the first ones from the page flags. */
+export function getSettings(scene: HasRegistry): Settings {
+  const stored: unknown = scene.registry.get(settingsKey);
+  // Safe: only setSettings writes this key. Before bootGame sets them (unit tests), the defaults.
+  return stored === undefined
+    ? initialSettings({ reducedMotion: false, leftHanded: false, largeText: false })
+    : (stored as Settings);
+}
+
+/** Stores new settings; bootGame listens and applies them (sound, motion, layout). */
+export function setSettings(scene: HasRegistry, settings: Settings): void {
+  scene.registry.set(settingsKey, settings);
+}
+
+/** Registry change event for the settings, for the code that applies them. */
+export const settingsDataEvent = `changedata-${settingsKey}`;
+
+const screensKey = 'screens';
+
+/** The screen manager (PLAN 8.2), made the first time it is asked for. */
+export function getScreens(scene: HasRegistry): ScreenManager {
+  const stored: unknown = scene.registry.get(screensKey);
+  if (stored instanceof ScreenManager) return stored;
+  const screens = new ScreenManager();
+  scene.registry.set(screensKey, screens);
+  return screens;
 }

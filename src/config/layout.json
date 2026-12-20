@@ -44,7 +44,10 @@
       "min": 56,
       "max": 88
     },
-    "playCentre": 0.72
+    "playCentre": 0.72,
+    "sideButtons": ["shop", "daily", "events", "missions"],
+    "sideButtonSize": 56,
+    "sideGap": 8
   },
   "popup": {
     "maxWidth": 560,
@@ -52,7 +55,9 @@
     "preferredHeight": 520,
     "padding": 16,
     "buttonHeight": 56,
-    "buttonMaxWidth": 280
+    "buttonMaxWidth": 280,
+    "buttonGap": 8,
+    "closeSize": 44
   },
   "lineArea": {
     "previewShare": 0.15,
@@ -63,5 +68,24 @@
     "bodySize": 16,
     "minSize": 14,
     "maxSize": 48
+  },
+  "settings": {
+    "listMaxWidth": 560,
+    "rowHeight": 56,
+    "rowGap": 4
+  },
+  "splash": {
+    "logoTop": 0.1,
+    "logoBottom": 0.48,
+    "barCentre": 0.58,
+    "barMaxWidth": 240,
+    "barHeight": 12,
+    "tipTop": 0.64,
+    "tipBottom": 0.84
+  },
+  "gallery": {
+    "tabsHeight": 48,
+    "gap": 8,
+    "minTabWidth": 100
   }
 }

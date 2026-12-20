@@ -65,3 +65,11 @@ export function nextLevelId(id: string): string {
 export function levelNumber(id: string): number {
   return playOrder.findIndex((level) => level.id === id) + 1;
 }
+
+/** The level for a play-order number; after the last bundled level the order starts again. */
+export function levelIdForNumber(number: number): string {
+  const count = playOrder.length;
+  if (count === 0) return firstLevelId();
+  const index = (((Math.max(1, Math.floor(number)) - 1) % count) + count) % count;
+  return playOrder[index]?.id ?? firstLevelId();
+}

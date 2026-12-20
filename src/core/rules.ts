@@ -17,6 +17,14 @@ export function isWon(state: GameState): boolean {
 }
 
 /**
+ * Items not yet on a line: on the pile, in the basket and held by pieces (wash tub, rack,
+ * hamper). The fail screen says "You were X items away!" with it (FEATURES 16.1 item 8).
+ */
+export function itemsLeft(state: GameState): number {
+  return state.pile.length + state.basket.items.length + heldItems(state).length;
+}
+
+/**
  * Why the level is lost, or null. The basket filling up ends the level: only an item that no
  * line could take goes in, so a full basket means the item just added can't move (FEATURES 4.4, 4.6).
  * "stuck" covers a level that is not won with nothing left to tap: an empty pile, which 2-peg

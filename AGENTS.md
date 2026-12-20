@@ -71,7 +71,7 @@ These exist from Phase 0 on:
 | `npm run levels:gen -- --preset hard --count 10` | Generate levels into `generated/` for review (presets in `tools/difficulty-presets.json`) |
 | `npm run ci` | Typecheck, lint, unit tests, levels check, build |
 
-Useful URL flags in dev: `?level=<id>`, `?debug=layout`, `?insets=t,r,b,l`, `?scale=2` (see RESPONSIVE.md section 8), `?motion=reduced` (D16).
+Useful URL flags in dev: `?level=<id>`, `?home` (skip the first-launch level 1, D38), `?debug=layout`, `?insets=t,r,b,l`, `?scale=2` (see RESPONSIVE.md section 8), `?motion=reduced` (D16), `?largetext`, `?lefthanded`. Tool pages: `/tools/preview/` (level preview, D22) and `/tools/ui-gallery/` (every UI component, D37).
 
 ## 6. Folder structure
 

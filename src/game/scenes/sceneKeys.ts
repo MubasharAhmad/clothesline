@@ -3,6 +3,8 @@ export const SceneKey = {
   Preload: 'Preload',
   Home: 'Home',
   Level: 'Level',
+  Settings: 'Settings',
+  UiGallery: 'UiGallery',
   GridTest: 'GridTest',
   LayoutDemo: 'LayoutDemo',
   LayoutOverlay: 'LayoutOverlay',
@@ -16,4 +18,5 @@ export const demoScenes: Readonly<Record<string, SceneKey>> = {
   grid: SceneKey.GridTest,
   layout: SceneKey.LayoutDemo,
   art: SceneKey.ArtGallery,
+  ui: SceneKey.UiGallery,
 };

@@ -13,7 +13,7 @@ interface Box {
 const shotProjects = new Set(['ultrawide', 'foldable-folded', 'phone-sideways']);
 
 test('the background covers the whole viewport', async ({ page }, testInfo) => {
-  await page.goto('/?test');
+  await page.goto('/?test&home');
   await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
   const viewport = page.viewportSize();
   expect(viewport).not.toBeNull();

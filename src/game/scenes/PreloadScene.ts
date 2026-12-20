@@ -1,35 +1,71 @@
-import { Display, Scene } from 'phaser';
-import { fitCamera, getDisplay } from '@platform/display';
+import { type StringKey, t } from '@i18n/index';
+import type { LayoutSpec } from '@layout/index';
+import { rect } from '@layout/index';
+import { ProgressBar } from '@ui/ProgressBar';
+import { FittedText } from '@ui/text';
+import { colour } from '@ui/theme';
 import { placeholderAtlas } from '../assets/frames';
-import { getGameConfig, getUrlFlags } from '../gameRegistry';
+import { firstScreen } from '../flow/mainFlow';
+import { getGameConfig, getProgress, getScreens, getUrlFlags } from '../gameRegistry';
+import { levelIdForNumber } from '../levels';
+import { LogoView } from '../views/LogoView';
+import { BaseScene } from './BaseScene';
 import { demoScenes, SceneKey } from './sceneKeys';
 
-/** Shows a loading bar while the first assets load, then opens Home. */
-export class PreloadScene extends Scene {
+// The splash and loading screen (FEATURES 16.1 item 1, PLAN 8.3): the logo, a loading bar and a
+// short tip, laid out for every screen size. When loading ends, the main flow picks the first
+// screen (FEATURES 16.2): level 1 on a first launch, otherwise Home.
+
+const tips: readonly StringKey[] = ['splash.tip1', 'splash.tip2', 'splash.tip3'];
+const tipSize = 18;
+const titleSize = 40;
+/** The title takes this share of the logo area, under the drawing. */
+const titleShare = 0.32;
+const dayMs = 86_400_000;
+
+export class PreloadScene extends BaseScene {
+  protected readonly screen = 'splash';
+  private logo?: LogoView;
+  private title?: FittedText;
+  private bar?: ProgressBar;
+  private tip?: FittedText;
+
   constructor() {
     super(SceneKey.Preload);
   }
 
   preload(): void {
-    const bar = getGameConfig(this).display.ui.loadingBar;
-    const display = getDisplay(this.game);
-    fitCamera(this.cameras.main, display);
-    const { cssWidth: width, cssHeight: height } = display;
-    const x = Math.round((width - bar.width) / 2);
-    const y = Math.round((height - bar.height) / 2);
-
-    const track = this.add.graphics();
-    track.fillStyle(Display.Color.HexStringToColor(bar.trackColour).color);
-    track.fillRect(x, y, bar.width, bar.height);
-    const fill = this.add.graphics();
-    const fillColour = Display.Color.HexStringToColor(bar.colour).color;
+    const config = getGameConfig(this);
+    const theme = this.theme;
+    const flags = getUrlFlags(this);
+    const loading = config.display.ui.loadingBar;
+    this.logo = new LogoView(this, config.art);
+    this.title = new FittedText(
+      this,
+      t('game.title'),
+      { size: titleSize, colour: theme.text, bold: true },
+      theme.sizes,
+    );
+    this.title.object.setName('splashTitle');
+    this.bar = new ProgressBar(
+      this,
+      { ...theme, progress: colour(loading.colour), progressTrack: colour(loading.trackColour) },
+      { id: 'loadingBar' },
+    );
+    // The same tip in tests; a different one each day for players.
+    const index = flags.test ? 0 : Math.floor(Date.now() / dayMs) % tips.length;
+    this.tip = new FittedText(
+      this,
+      t(tips[index] ?? 'splash.tip1'),
+      { size: tipSize, colour: theme.text },
+      theme.sizes,
+    );
+    this.tip.object.setName('tip');
+    this.startLayout();
 
     this.load.on('progress', (progress: number) => {
-      fill.clear();
-      fill.fillStyle(fillColour);
-      fill.fillRect(x, y, bar.width * progress, bar.height);
+      this.bar?.setValue(progress);
     });
-
     // Relative path so the build works from any folder (vite.config.ts base: './').
     this.load.atlas(
       placeholderAtlas,
@@ -40,13 +76,44 @@ export class PreloadScene extends Scene {
 
   create(): void {
     const flags = getUrlFlags(this);
+    this.bar?.setValue(1);
     if (flags.debug === 'layout') this.scene.launch(SceneKey.LayoutOverlay);
-    if (flags.level !== undefined) {
-      this.scene.start(SceneKey.Level, { levelId: flags.level });
+    // Its browser test keeps the splash on screen to check its layout.
+    if (flags.holdSplash === true) {
+      document.body.dataset.scene = SceneKey.Preload;
       return;
     }
-    const demo = flags.demo;
-    const demoScene = demo === undefined ? undefined : demoScenes[demo];
-    this.scene.start(demoScene ?? SceneKey.Home);
+    const screens = getScreens(this);
+    switch (firstScreen(flags, getProgress(this))) {
+      case 'level':
+        screens.goTo(this, SceneKey.Level, { levelId: flags.level });
+        break;
+      case 'demo':
+        screens.goTo(
+          this,
+          (flags.demo === undefined ? undefined : demoScenes[flags.demo]) ?? SceneKey.Home,
+        );
+        break;
+      case 'firstLevel':
+        screens.goTo(this, SceneKey.Level, { levelId: levelIdForNumber(1), number: 1 });
+        break;
+      case 'home':
+        screens.goTo(this, SceneKey.Home);
+        break;
+    }
+  }
+
+  protected onLayout(spec: LayoutSpec): void {
+    const place = this.place;
+    const logo = spec.regions.logo;
+    if (logo !== undefined) {
+      const titleH = logo.h * titleShare;
+      this.logo?.layout(rect(logo.x, logo.y, logo.w, logo.h - titleH));
+      this.title?.layout({ box: rect(logo.x, logo.y + logo.h - titleH, logo.w, titleH), ...place });
+    }
+    const bar = spec.regions.bar;
+    if (bar !== undefined) this.bar?.layout(bar, place);
+    const tip = spec.regions.tip;
+    if (tip !== undefined) this.tip?.layout({ box: tip, ...place });
   }
 }

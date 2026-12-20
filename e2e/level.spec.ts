@@ -190,17 +190,37 @@ interface PanelShown {
   button: Point;
 }
 
+interface PopupShown {
+  id: string;
+  title: string;
+  buttons: Record<string, Point>;
+  text: Record<string, string>;
+}
+
 async function levelReport(page: Page): Promise<LayoutReport> {
   const [report] = await callHook<LayoutReport[]>(page, 'layoutReport');
   if (report === undefined) throw new Error('No layout report');
   return report;
 }
 
-test('step 3.8: the win and lose panels show and work', async ({ page }, testInfo) => {
+async function popupShown(page: Page): Promise<PopupShown | null> {
+  return callHook<PopupShown | null>(page, 'level', 'popup');
+}
+
+function buttonOf(popup: PopupShown | null, id: string): Point {
+  const point = popup?.buttons[id];
+  if (point === undefined) throw new Error(`popup ${popup?.id ?? 'none'} has no ${id} button`);
+  return point;
+}
+
+test('steps 3.8 and 8.7, 8.8: the win, continue and fail popups show and work', async ({
+  page,
+}, testInfo) => {
   // Plays a level with animations; slow on CI's software renderer.
   test.slow();
   const device = deviceFor(testInfo.project.name);
-  // This test is about the panels, not the animations before them.
+  const shot = ['standard-phone', 'laptop'].includes(testInfo.project.name);
+  // This test is about the popups, not the animations before them.
   await openLevel(page, device, 'test-basic', panelTestSpeed);
   for (const id of solutions['test-basic'] ?? []) await tapItem(page, id, device.touch);
   await settled(page);
@@ -209,7 +229,7 @@ test('step 3.8: the win and lose panels show and work', async ({ page }, testInf
   expect(won?.stars).toBe(3);
   const report = await levelReport(page);
   expect(checkLayoutReport(report)).toEqual([]);
-  expect(report.texts.map((text) => text.name)).toContain('Level/resultTitle');
+  expect(report.texts.map((text) => text.name)).toContain('Level/winTitle');
   await expect(page).toHaveScreenshot('win-panel.png', { timeout: screenshotTimeout });
   if (won === null) return;
   const before = await callHook<string>(page, 'level', 'id');
@@ -227,13 +247,31 @@ test('step 3.8: the win and lose panels show and work', async ({ page }, testInf
   expect(await callHook<number>(page, 'level', 'warningSlot')).toBe(4);
   for (const id of taps.slice(-1)) await tapItem(page, id, device.touch);
   await settled(page);
-  const lost = await callHook<PanelShown | null>(page, 'level', 'panel');
-  expect(lost?.title).toBe('The basket is full');
-  expect(lost?.stars).toBe(0);
+  // A full basket offers a continue first (FEATURES 6.2).
+  const offer = await popupShown(page);
+  expect(offer?.id).toBe('continue');
+  expect(offer?.title).toBe('Out of space!');
+  expect(Object.keys(offer?.buttons ?? {}).sort()).toEqual(['primary', 'secondary', 'tertiary']);
   expect(checkLayoutReport(await levelReport(page))).toEqual([]);
-  if (lost === null) return;
-  await press(page, lost.button, device.touch);
-  await expect.poll(async () => callHook<PanelShown | null>(page, 'level', 'panel')).toBeNull();
+  if (shot)
+    await page.screenshot({
+      path: `e2e-screenshots/popup-continue-${testInfo.project.name}.png`,
+      scale: 'css',
+    });
+  await press(page, buttonOf(offer, 'tertiary'), device.touch);
+  await expect.poll(async () => (await popupShown(page))?.id).toBe('fail');
+  const fail = await popupShown(page);
+  expect(fail?.title).toBe('Level failed');
+  expect(fail?.text.reason).toBe('The basket is full');
+  expect(fail?.text.away).toMatch(/^You were \d+ items? away!$/);
+  expect(checkLayoutReport(await levelReport(page))).toEqual([]);
+  if (shot)
+    await page.screenshot({
+      path: `e2e-screenshots/popup-fail-${testInfo.project.name}.png`,
+      scale: 'css',
+    });
+  await press(page, buttonOf(fail, 'primary'), device.touch);
+  await expect.poll(async () => popupShown(page)).toBeNull();
   expect(await callHook<string>(page, 'level', 'id')).toBe('test-lose');
   const state = await callHook<{ stats: { moves: number }; status: string }>(
     page,
@@ -242,6 +280,28 @@ test('step 3.8: the win and lose panels show and work', async ({ page }, testInf
   );
   expect(state.stats.moves).toBe(0);
   expect(state.status).toBe('playing');
+});
+
+test('step 8.8: accepting the continue adds basket slots and play goes on', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  test.skip(!twoSizes.includes(testInfo.project.name), 'runs on two sizes');
+  const device = deviceFor(testInfo.project.name);
+  await openLevel(page, device, 'test-lose', panelTestSpeed);
+  for (const id of losses['test-lose'] ?? []) await tapItem(page, id, device.touch);
+  await settled(page);
+  const offer = await popupShown(page);
+  expect(offer?.id).toBe('continue');
+  await press(page, buttonOf(offer, 'primary'), device.touch);
+  await expect.poll(async () => popupShown(page)).toBeNull();
+  const state = await callHook<{ status: string; basket: { slots: number } }>(
+    page,
+    'level',
+    'state',
+  );
+  expect(state.status).toBe('playing');
+  expect(state.basket.slots).toBe(7);
 });
 
 const resizeSteps = [

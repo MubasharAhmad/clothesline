@@ -50,7 +50,23 @@ export const displaySchema = obj({
     messageFontSize: num({ min: 8, integer: true }),
     messagePadding: px,
     panelColour: hexColour,
-    loadingBar: obj({ width: px, height: px, colour: hexColour, trackColour: hexColour }),
+    loadingBar: obj({ colour: hexColour, trackColour: hexColour }),
+    // UI kit colours (PLAN 8.1).
+    kit: obj({
+      secondaryColour: hexColour,
+      secondaryTextColour: hexColour,
+      disabledAlpha: share,
+      focusColour: hexColour,
+      focusWidth: num({ min: 1, max: 8 }),
+      toggleOnColour: hexColour,
+      toggleOffColour: hexColour,
+      badgeColour: hexColour,
+      badgeTextColour: hexColour,
+      iconColour: hexColour,
+      progressColour: hexColour,
+      progressTrackColour: hexColour,
+      tagColours: obj({ normal: hexColour, hard: hexColour, superHard: hexColour }),
+    }),
   }),
   // Placeholder "cover" background art in art units (RESPONSIVE.md section 4).
   background: obj({
@@ -97,6 +113,10 @@ export const layoutSchema = obj({
     playMaxWidth: px,
     playHeight: sizedRegion,
     playCentre: share,
+    /** Side buttons, top to bottom, in a strip at the column's right edge (left when left-handed). */
+    sideButtons: list(str(/^[a-z]+$/, 'a button id'), 1),
+    sideButtonSize: px,
+    sideGap: px,
   }),
   popup: obj({
     maxWidth: px,
@@ -105,7 +125,20 @@ export const layoutSchema = obj({
     padding: px,
     buttonHeight: px,
     buttonMaxWidth: px,
+    buttonGap: px,
+    closeSize: px,
   }),
+  settings: obj({ listMaxWidth: px, rowHeight: px, rowGap: px }),
+  splash: obj({
+    logoTop: share,
+    logoBottom: share,
+    barCentre: share,
+    barMaxWidth: px,
+    barHeight: px,
+    tipTop: share,
+    tipBottom: share,
+  }),
+  gallery: obj({ tabsHeight: px, gap: px, minTabWidth: px }),
   // RESPONSIVE.md section 5.
   text: obj({
     bodySize: num({ min: 8, integer: true }),

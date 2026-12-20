@@ -17,3 +17,10 @@ export function hasString(key: string): key is StringKey {
 export function tOr(key: string, fallback: string): string {
   return hasString(key) ? t(key) : fallback;
 }
+
+/** Text for a key with `{name}` placeholders filled in. */
+export function tf(key: StringKey, values: Readonly<Record<string, string | number>>): string {
+  return t(key).replace(/\{(\w+)\}/g, (whole, name: string) =>
+    Object.hasOwn(values, name) ? String(values[name]) : whole,
+  );
+}

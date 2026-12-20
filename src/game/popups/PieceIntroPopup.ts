@@ -36,6 +36,7 @@ export class PieceIntroPopup {
   private piece: string | undefined;
   private buttonRect: Rect = rect(0, 0, 0, 0);
   private demoBox: Rect = rect(0, 0, 0, 0);
+  private readonly onClose: () => void;
 
   constructor(
     scene: Scene,
@@ -73,9 +74,9 @@ export class PieceIntroPopup {
       .setName('introButton')
       .setDepth(depth.overlay)
       .setInteractive();
+    this.onClose = onClose;
     this.zone.on('pointerup', () => {
-      this.hide();
-      onClose();
+      this.close();
     });
     this.setVisible(false);
   }
@@ -83,6 +84,13 @@ export class PieceIntroPopup {
   /** The piece being introduced, or undefined when closed. */
   get shown(): string | undefined {
     return this.piece;
+  }
+
+  /** "Got it": closes the intro and lets the level start (a tap, or Enter on the keyboard). */
+  close(): void {
+    if (!this.visible) return;
+    this.hide();
+    this.onClose();
   }
 
   get visible(): boolean {

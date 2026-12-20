@@ -7,7 +7,7 @@ test('boots to Home and the canvas fills the viewport', async ({ page }, testInf
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
+  await page.goto('/?home');
   const canvas = page.locator('#game canvas');
   await expect(canvas).toBeVisible();
   // Boot, Preload and Home have run (step 0.9).

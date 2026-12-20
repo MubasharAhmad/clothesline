@@ -19,7 +19,7 @@ test('the canvas ignores scroll, pinch and double-tap on a touch screen', async 
   const device = deviceMatrix.find((entry) => entry.id === testInfo.project.name);
   test.skip(device?.touch !== true, 'Touch gestures are for phones and tablets');
 
-  await page.goto('/');
+  await page.goto('/?home');
   await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
   const canvas = page.locator('#game canvas');
 
@@ -70,11 +70,11 @@ test('the canvas ignores scroll, pinch and double-tap on a touch screen', async 
 });
 
 test('the ?insets= override sets the safe area', async ({ page }) => {
-  await page.goto('/?test');
+  await page.goto('/?test&home');
   await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
   // Desktop Chromium reports no safe area of its own.
   expect(await callHook(page, 'safeArea')).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
-  await page.goto('/?test&insets=47,0,34,0');
+  await page.goto('/?test&home&insets=47,0,34,0');
   await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
   expect(await callHook(page, 'safeArea')).toEqual({ top: 47, right: 0, bottom: 34, left: 0 });
 });

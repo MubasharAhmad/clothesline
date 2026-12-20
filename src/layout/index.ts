@@ -2,6 +2,7 @@
 export * from './rect';
 export * from './types';
 export * from './computeLayout';
+export type { Arranged } from './menuLayouts';
 export * from './checkLayout';
 export * from './boardFit';
 export * from './cover';

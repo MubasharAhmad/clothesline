@@ -11,7 +11,13 @@ import { describe, expect, it } from 'vitest';
 import { deviceMatrix } from '../../e2e/devices.ts';
 
 const settings = loadConfig().layout;
-const screens: ScreenKind[] = ['gameplay', 'home', 'popup'];
+const screens: ScreenKind[] = ['gameplay', 'home', 'popup', 'settings', 'splash', 'gallery'];
+/** Popup shapes used by the Phase 8 popups: button count and close button. */
+const popupShapes = [
+  { popupButtons: 2, popupClose: false },
+  { popupButtons: 3, popupClose: false },
+  { popupButtons: 1, popupClose: true },
+];
 
 function inputFor(
   device: (typeof deviceMatrix)[number],
@@ -35,6 +41,42 @@ describe('computeLayout on every matrix device', () => {
       it('picks the expected mode', () => {
         const spec = computeLayout(inputFor(device), settings);
         expect(device.modes).toContain(spec.mode);
+      });
+
+      for (const shape of popupShapes) {
+        it(`popup with ${String(shape.popupButtons)} buttons${shape.popupClose ? ' and close' : ''}: passes the layout rules`, () => {
+          for (const leftHanded of [false, true]) {
+            for (const largeText of [false, true]) {
+              const spec = computeLayout(
+                inputFor(device, { screen: 'popup', leftHanded, largeText, ...shape }),
+                settings,
+              );
+              expect(checkLayout(spec, settings)).toEqual([]);
+            }
+          }
+        });
+      }
+
+      it('home: Play is the biggest button and the side buttons sit in their strip', () => {
+        for (const leftHanded of [false, true]) {
+          for (const largeText of [false, true]) {
+            const spec = computeLayout(
+              inputFor(device, { screen: 'home', leftHanded, largeText }),
+              settings,
+            );
+            const play = spec.buttons.find((button) => button.id === 'play');
+            const side = spec.regions.side;
+            if (play === undefined || side === undefined) throw new Error('missing play or side');
+            const area = play.rect.w * play.rect.h;
+            for (const button of spec.buttons.filter((entry) => entry.id !== 'play')) {
+              expect(button.rect.w * button.rect.h, button.id).toBeLessThan(area);
+            }
+            for (const id of settings.home.sideButtons) {
+              const button = spec.buttons.find((entry) => entry.id === id);
+              expect(button && contains(side, button.rect), id).toBe(true);
+            }
+          }
+        }
       });
 
       for (const screen of screens) {
@@ -203,6 +245,53 @@ describe('popups and home', () => {
     );
     const play = spec.buttons.find((button) => button.id === 'play');
     expect(play?.rect.y).toBeGreaterThan(852 * 0.4);
+  });
+});
+
+describe('menu screens', () => {
+  const phone = { width: 320, height: 480, insets: { top: 0, right: 0, bottom: 0, left: 0 } };
+  const base = { ...phone, leftHanded: false, largeText: false };
+
+  it('lays popup buttons out left to right with the main one on the right, mirrored when left-handed', () => {
+    const spec = computeLayout({ ...base, screen: 'popup', popupButtons: 3 }, settings);
+    const ids = [...spec.buttons].sort((a, b) => a.rect.x - b.rect.x).map((button) => button.id);
+    expect(ids).toEqual(['tertiary', 'secondary', 'primary']);
+    const mirrored = computeLayout(
+      { ...base, screen: 'popup', popupButtons: 3, leftHanded: true },
+      settings,
+    );
+    const left = [...mirrored.buttons]
+      .sort((a, b) => a.rect.x - b.rect.x)
+      .map((button) => button.id);
+    expect(left).toEqual(['primary', 'secondary', 'tertiary']);
+  });
+
+  it('keeps the popup body clear of the close button', () => {
+    const spec = computeLayout({ ...base, screen: 'popup', popupClose: true }, settings);
+    const close = spec.buttons.find((button) => button.id === 'close');
+    const body = spec.regions.body;
+    if (close === undefined || body === undefined) throw new Error('missing close or body');
+    expect(body.y).toBeGreaterThanOrEqual(close.rect.y + close.rect.h - 1e-6);
+    expect(contains(spec.column, close.rect)).toBe(true);
+  });
+
+  it('caps the settings list at the popup width and puts back on the left', () => {
+    const spec = computeLayout(
+      { ...base, width: 1920, height: 1080, screen: 'settings' },
+      settings,
+    );
+    expect(spec.regions.list?.w).toBe(settings.settings.listMaxWidth);
+    const back = spec.buttons.find((button) => button.id === 'back');
+    expect(back?.rect.x).toBe(spec.column.x);
+  });
+
+  it('stacks logo, loading bar and tip on the splash without overlaps', () => {
+    const spec = computeLayout({ ...base, screen: 'splash' }, settings);
+    const { logo, bar, tip } = spec.regions;
+    if (!logo || !bar || !tip) throw new Error('missing splash region');
+    expect(logo.y + logo.h).toBeLessThanOrEqual(bar.y);
+    expect(bar.y + bar.h).toBeLessThanOrEqual(tip.y);
+    expect(spec.buttons).toEqual([]);
   });
 });
 

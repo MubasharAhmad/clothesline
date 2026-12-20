@@ -8,7 +8,7 @@ import { callHook } from './hooks.ts';
 // must match its stored baseline. Plus the resize test (check 4).
 
 const scenes = [
-  { name: 'home', scene: 'Home', query: '' },
+  { name: 'home', scene: 'Home', query: '&home' },
   { name: 'gameplay-demo', scene: 'LayoutDemo', query: '&demo=layout' },
 ] as const;
 const screenshotTimeout = 90_000;

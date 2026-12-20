@@ -17,14 +17,31 @@
     "titleFontSize": 48,
     "titleGap": 24,
     "loadingBar": {
-      "width": 240,
-      "height": 12,
       "colour": "#ffffff",
       "trackColour": "#219ebc"
     },
     "messageFontSize": 20,
     "messagePadding": 24,
-    "panelColour": "#ffffff"
+    "panelColour": "#ffffff",
+    "kit": {
+      "secondaryColour": "#e9f5f2",
+      "secondaryTextColour": "#1d6f66",
+      "disabledAlpha": 0.45,
+      "focusColour": "#ffb703",
+      "focusWidth": 3,
+      "toggleOnColour": "#2a9d8f",
+      "toggleOffColour": "#b8c4c9",
+      "badgeColour": "#e63946",
+      "badgeTextColour": "#ffffff",
+      "iconColour": "#023047",
+      "progressColour": "#2a9d8f",
+      "progressTrackColour": "#d9e7ea",
+      "tagColours": {
+        "normal": "#8ac926",
+        "hard": "#ff924c",
+        "superHard": "#d62828"
+      }
+    }
   },
   "background": {
     "width": 1600,

@@ -11,7 +11,7 @@ async function panelVisible(page: Page): Promise<boolean> {
 }
 
 test('a too-small window shows the panel and pauses, then recovers', async ({ page }, testInfo) => {
-  await page.goto('/?test');
+  await page.goto('/?test&home');
   await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
   await page.setViewportSize({ width: 800, height: 600 });
   await expect.poll(async () => panelVisible(page)).toBe(false);

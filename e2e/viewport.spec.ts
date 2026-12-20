@@ -19,7 +19,7 @@ async function events(page: Page): Promise<ViewportEvent[]> {
 }
 
 test('a resize sends one viewportChanged with the new size', async ({ page }) => {
-  await page.goto(`/?test&insets=10,0,20,0&debounce=${String(testDebounceMs)}`);
+  await page.goto(`/?test&home&insets=10,0,20,0&debounce=${String(testDebounceMs)}`);
   await expect(page.locator('body[data-scene="Home"]')).toBeAttached();
   const start = (await events(page)).length;
   const scale = await page.evaluate(() => window.devicePixelRatio);
