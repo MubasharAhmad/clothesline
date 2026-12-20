@@ -9,6 +9,7 @@ import type { Motion } from '../fx/motion';
 import { type BoardModel, pileItems, underCat } from '../model/boardModel';
 import { type BoardGeometry, itemRect } from '../model/placement';
 import type { ItemView } from './ItemView';
+import { KnotView } from './pieces/KnotView';
 
 // The pile (PLAN step 3.3, FEATURES 4.3): items in their board positions, in
 // layer order, covered ones darker and face-down ones crumpled. Laundry bags
@@ -27,6 +28,8 @@ export class PileView {
   private readonly motion: Motion;
   private geom?: BoardGeometry;
   private readonly bags = new Map<string, GameObjects.Image>();
+  /** Ropes between knotted items (PLAN 7.2). */
+  readonly knots: KnotView;
   /** Bag items shown last time, so a newly shown one can pop up. */
   private shownInBags = new Set<string>();
 
@@ -34,6 +37,7 @@ export class PileView {
     this.scene = scene;
     this.art = art;
     this.motion = motion;
+    this.knots = new KnotView(scene, art);
   }
 
   /** The pile's region, where taps are taken. */
@@ -88,6 +92,9 @@ export class PileView {
       views.get(item.id)?.setLook({ faceDown: item.faceDown, covered });
     }
     this.refreshBags(model, views, pop);
+    if (this.geom !== undefined) {
+      this.knots.draw(model, this.geom, (id) => pileDepth + (model.items.get(id)?.layer ?? 0));
+    }
   }
 
   private refreshBags(model: BoardModel, views: ReadonlyMap<string, ItemView>, pop: boolean): void {

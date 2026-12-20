@@ -13,6 +13,7 @@ export const solutions: Readonly<Record<string, readonly string[]>> = {
   'test-queue': ['b3', 'r3', 'g3', 'r4', 'r5', 'r6', 'g1', 'r1', 'r2', 'g2', 'b1', 'b2'],
   // Piece levels (Phase 6), from the solver.
   'piece-face-down': ['y3', 'b3', 'r3', 'r1', 'r2', 'g3', 'b1', 'y1', 'g1', 'b2', 'g2', 'y2'],
+  'piece-knotted': ['g3', 'r1', 'r3', 'b2', 'g2', 'b3'],
   'piece-cat': ['r3', 'r1', 'r2', 'b1', 'y3', 'b2', 'y1', 'b3', 'y2'],
   'piece-bird': ['t4', 'p3', 'p4', 'g4', 'g1', 't1', 't2', 'p1', 'g2', 'p2', 'g3', 't3'],
   'piece-big-towel': ['t4', 'y4', 'y1', 'p3', 't2', 'p1', 'p4', 't1', 'y2', 't3', 'p2', 'y3'],

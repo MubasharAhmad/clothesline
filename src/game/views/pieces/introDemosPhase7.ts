@@ -6,6 +6,7 @@ import {
   type DemoBuilder,
   type DemoContext,
   demoItem,
+  demoLine,
   demoLoopMs,
   demoPart,
   type IntroDemo,
@@ -92,6 +93,63 @@ function catDemo(ctx: DemoContext): IntroDemo {
   return { objects: [...items, cat, ...suns], tweens: [tween] };
 }
 
+/** Two knotted items: one tap and both fly, each to its own line. */
+function knottedDemo(ctx: DemoContext): IntroDemo {
+  const half = ctx.box.w / 2;
+  const top = ctx.box.h * 0.45;
+  const left = demoLine(ctx, { ...ctx.box, w: half * 0.9, h: top }, 'red', 1);
+  const right = demoLine(
+    ctx,
+    { ...ctx.box, x: ctx.box.x + half * 1.1, w: half * 0.9, h: top },
+    'blue',
+    1,
+  );
+  const size = Math.min(half * 0.5, ctx.box.h * 0.35);
+  const groundY = ctx.box.y + ctx.box.h - size;
+  const startA = { x: ctx.box.x + half - size * 1.3, y: groundY };
+  const startB = { x: ctx.box.x + half + size * 0.3, y: groundY };
+  const a = demoItem(ctx, 'tshirt', 'red', { ...startA, w: size, h: size });
+  const b = demoItem(ctx, 'shorts', 'blue', { ...startB, w: size, h: size });
+  const rope = ctx.scene.add.graphics().setDepth(ctx.depth + 1);
+  const endA = { x: (left.pegX[0] ?? 0) - size / 2, y: left.ropeY };
+  const endB = { x: (right.pegX[0] ?? 0) - size / 2, y: right.ropeY };
+  const colour = hex(ctx.art.pieces.knotColour);
+  const draw = (t: number): void => {
+    const fly = phase(t, 0.35, 0.6);
+    a.setPosition(
+      startA.x + (endA.x - startA.x) * fly + size / 2,
+      startA.y + (endA.y - startA.y) * fly + size / 2,
+    );
+    b.setPosition(
+      startB.x + (endB.x - startB.x) * fly + size / 2,
+      startB.y + (endB.y - startB.y) * fly + size / 2,
+    );
+    rope.clear();
+    if (fly > 0) return;
+    const width = Math.max(2, size * ctx.art.pieces.knotWidth);
+    rope.lineStyle(width, colour, 1).lineBetween(a.x, a.y, b.x, b.y);
+    rope.fillStyle(colour, 1).fillCircle((a.x + b.x) / 2, (a.y + b.y) / 2, width * 1.6);
+  };
+  const loop = (smooth: boolean): Tweens.BaseTween =>
+    ctx.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: demoLoopMs,
+      repeat: -1,
+      onUpdate: (counter) => {
+        const t = counter.getValue() ?? 0;
+        draw(smooth ? t : t < 0.5 ? 0 : 1);
+      },
+    });
+  const tween = ctx.motion.pick(
+    'intro.knotted',
+    () => loop(true),
+    () => loop(false),
+  );
+  return { objects: [...left.objects, ...right.objects, a, b, rope], tweens: [tween] };
+}
+
 export const phase7Demos = {
   cat: catDemo,
+  knotted: knottedDemo,
 } satisfies Partial<Record<IntroDemoName, DemoBuilder>>;

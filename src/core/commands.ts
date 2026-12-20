@@ -8,6 +8,7 @@ import type { GameEvent } from './events';
 import { dryLine, findLineFor, hangItem, isFull } from './lines';
 import {
   afterMove,
+  companionsOf,
   holdItem,
   lineDried,
   pieceOf,
@@ -73,6 +74,27 @@ function routeOf(item: Item, state: GameState): TapRoute {
   return slot === -1 ? { to: 'basket' } : { to: 'line', slot };
 }
 
+/**
+ * Puts a taken item where its route says (a line, the basket or a level piece), then reacts:
+ * face-down items it uncovered turn over, and full lines dry. Returns true for the basket.
+ */
+function place(ctx: PieceContext, item: Item, route: TapRoute, fromPile: boolean): boolean {
+  const { state } = ctx;
+  if (route.to === 'line') {
+    const line = hangItem(state.lines, route.slot, item);
+    ctx.events.push({ type: 'itemMoved', itemId: item.id, lineId: line.id, slot: route.slot });
+  } else if (route.to === 'basket') {
+    const basketSlot = addToBasket(state.basket, item);
+    ctx.events.push({ type: 'itemToBasket', itemId: item.id, basketSlot });
+    state.stats.basketPeak = Math.max(state.stats.basketPeak, state.basket.items.length);
+  } else {
+    holdItem(ctx, route.piece, item);
+  }
+  if (fromPile) pileChanged(ctx);
+  if (route.to === 'line') settleLines(ctx, route.slot);
+  return route.to === 'basket';
+}
+
 /** Tapping an item (FEATURES 4.4): to a line of its colour if one has room, else to the basket. */
 export class TapItemCommand {
   readonly kind = 'tapItem';
@@ -119,26 +141,26 @@ export class TapItemCommand {
     ctx.settle = (slot) => {
       settleLines(ctx, slot);
     };
+    const companions = onPile === undefined ? [] : companionsOf(onPile, current);
     const item =
       onPile !== undefined ? takeFromPile(state.pile, this.itemId) : takeHeld(state, this.itemId);
     /* v8 ignore next -- the item was found in this state a moment ago */
     if (item === undefined) return unchanged();
     state.stats.moves += 1;
-    if (route.to === 'line') {
-      const line = hangItem(state.lines, route.slot, item);
-      ctx.events.push({ type: 'itemMoved', itemId: item.id, lineId: line.id, slot: route.slot });
-    } else if (route.to === 'basket') {
-      const basketSlot = addToBasket(state.basket, item);
-      ctx.events.push({ type: 'itemToBasket', itemId: item.id, basketSlot });
-      state.stats.basketPeak = Math.max(state.stats.basketPeak, state.basket.items.length);
-    } else {
-      holdItem(ctx, route.piece, item);
+    let toBasket = place(ctx, item, route, onPile !== undefined);
+    // Items tied to it (a knot partner) follow, each by its own route. With the basket full the
+    // partner stays behind, and the full basket ends the level.
+    for (const { id } of companions) {
+      const partner = state.pile.find((entry) => entry.id === id);
+      if (partner === undefined) continue;
+      const next = routeOf(partner, state);
+      if (next.to === 'basket' && isBasketFull(state.basket)) continue;
+      takeFromPile(state.pile, id);
+      toBasket = place(ctx, partner, next, true) || toBasket;
     }
-    if (onPile !== undefined) pileChanged(ctx);
-    if (route.to === 'line') settleLines(ctx, route.slot);
     afterMove(ctx, current, item.id);
     this.driedLine = ctx.dried === true;
-    if (route.to === 'basket' && isBasketWarning(state.basket)) {
+    if (toBasket && isBasketWarning(state.basket)) {
       ctx.events.push({
         type: 'basketWarning',
         used: state.basket.items.length,

@@ -173,7 +173,7 @@ A new special piece arrives every 10 to 20 levels so the game keeps changing. Ea
 | **Two-tone shirt** | Level 65 | Striped in two colours. It can go on either colour's line. [Launch] |
 | **Bird on the line** | Level 80 | A bird sits on one peg (the last) so that peg can't be used and the line can't dry. It flies away when a line in the next slot on screen dries; then waiting basket items can jump onto the freed peg. [Launch] |
 | **Sleeping cat** | Level 95 | A cat naps on part of the pile; items under it (any item its patch overlaps) can't be tapped. It wakes and leaves after 2 lines dry, counted from the start of the level. [Launch] |
-| **Knotted items** | Level 110 | Two items of different colours tied by a knot. Tapping one moves both; each goes to its own line or to the basket. [Launch] |
+| **Knotted items** | Level 110 | Two items of different colours tied by a knot. Tapping one moves both (the tapped one first); each goes to its own line or to the basket. The pair can be tapped only when both items are free. If the basket fills with the first, the second stays and the level is lost. [Launch] |
 | **Clothes rack** | Level 130 | A side rack holding items in a column; only the bottom item can be taken. [Launch] |
 | **Wind gust** | Level 150 | Every 8 moves, two active lines swap places, shown by a wind meter. Clothes stay on their lines. Visual challenge only. [Launch] |
 | **Frozen line** (winter world) | Level 170 | A line covered in frost; it accepts items only after 3 items have been hung on other lines. [Launch] |

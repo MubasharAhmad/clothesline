@@ -130,6 +130,8 @@
     "birdColour": "#e07a5f",
     "catSize": 0.95,
     "catColour": "#f2a65a",
-    "catWakeMs": 650
+    "catWakeMs": 650,
+    "knotColour": "#8d6e4c",
+    "knotWidth": 0.06
   }
 }

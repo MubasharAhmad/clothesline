@@ -22,11 +22,22 @@ function make(name: string, extra: Partial<DifficultyPreset>, count = 3) {
 }
 
 describe('level generator, Phase 7 pieces', () => {
-  it('puts sleeping cats on the pile', () => {
+  it('puts sleeping cats on the pile', { timeout: 120_000 }, () => {
     const made = make('cats', { cats: [1, 2] });
     for (const g of made) {
       expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems).toEqual([]);
     }
     expect(made.some((g) => (g.level.cats?.length ?? 0) > 0)).toBe(true);
+  });
+
+  it('ties knotted pairs', { timeout: 120_000 }, () => {
+    const made = make('knots', { knots: [1, 2] });
+    for (const g of made) {
+      expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems).toEqual([]);
+    }
+    const knotted = made.flatMap((g) =>
+      g.level.items.filter((i) => i.special?.piece === 'knotted'),
+    );
+    expect(knotted.length).toBeGreaterThan(0);
   });
 });

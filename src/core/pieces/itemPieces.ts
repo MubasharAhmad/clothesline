@@ -1,10 +1,11 @@
 // Item pieces by name. Kept apart from the level pieces so lines.ts and basket.ts can ask an
 // item's rules without importing modules that import them back.
 
-import type { Colour, Item } from '../types';
+import type { Colour, GameState, Item } from '../types';
 import { basicItem } from './basic';
 import { bigTowel } from './bigTowel';
 import { laundryBag } from './laundryBag';
+import { knotted } from './knotted';
 import { muddyItem } from './muddy';
 import { twoTone } from './twoTone';
 import { sockPair } from './sockPair';
@@ -18,6 +19,7 @@ export const itemPieces: readonly ItemPiece[] = [
   laundryBag,
   muddyItem,
   twoTone,
+  knotted,
 ];
 
 const byName = new Map(itemPieces.map((piece) => [piece.name, piece]));
@@ -35,6 +37,11 @@ export function itemPieceNamed(name: string): ItemPiece | undefined {
 /** The rules an item follows: its special piece, or the basic item. */
 export function pieceOf(item: Item): ItemPiece {
   return item.special === null ? basicItem : (byName.get(item.special.piece) ?? basicItem);
+}
+
+/** Pile items that move with this one when it is tapped (its knot partner), if any. */
+export function companionsOf(item: Item, state: GameState): Item[] {
+  return pieceOf(item).companions?.(item, state) ?? [];
 }
 
 /** True when a line of this colour takes the item. */

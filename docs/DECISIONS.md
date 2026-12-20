@@ -196,3 +196,9 @@ Choice: A level file lists its cats in a top-level `cats` field, as rectangles i
 Why: FEATURES 5.2 gives "items under it" and "after 2 lines dry" without a shape or a starting point; a rectangle is what a designer draws, and counting from the start keeps the rule readable.
 Revisit if: playtests want each cat to count its own lines, or the cat to wake per cat at different times.
 
+## D31: A knotted pair moves only when both items are free, the tapped one first
+Date: 2026-12-20 · Status: decided (step 7.2)
+Choice: Each item of a pair is an item piece `knotted` (1 peg) naming the other in `special.params.partner`; the loader checks that the partner exists, is knotted back, has another colour, and that neither item lies over the other on the pile (directly or through other items), which would make the pair impossible to free. Item pieces gain a `companions` hook: a pile item can be tapped only when it and its companions are free (uncovered and not blocked by a cat), and a tap moves the tapped item first, then each companion by its own route (a line of its colour, else the basket). It is one move. If the first item fills the basket, the second stays on the pile and the full basket ends the level as usual; a continue takes the whole move back. Knotted items keep their colours in a face-down shuffle. The loader now also rejects a level where nothing can be tapped at the start (cats and knots can cause it). The compact rules keep each item's partner; the generator can tie plain 1-peg items of different colours on the same layer (preset field `knots`). On screen a rope with a knot joins the pair while both lie on the pile.
+Why: FEATURES 5.2 says a tap moves both, so a pair half under another item can't be taken; waiting for both to be free keeps the knot readable and the pair together.
+Revisit if: playtests want a tap on the free item to drag a covered partner out from under the pile.
+

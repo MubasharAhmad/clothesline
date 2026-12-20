@@ -3,7 +3,15 @@
 // levels/schema.json describes the same format for editors; a test keeps the two in step.
 
 import { metricsShape } from './metrics';
-import { checkLevelPieces, itemPieceNamed, pieceOf, specialPieceNames } from './pieces/index';
+import {
+  checkLevelPieces,
+  itemPieceNamed,
+  pieceOf,
+  pileTappable,
+  specialPieceNames,
+  tappableHeld,
+} from './pieces/index';
+import { createGameState } from './state';
 import { bool, CheckError, fail, list, num, obj, oneOf, opt, record, scalar, str } from './check';
 import {
   colours,
@@ -215,6 +223,24 @@ function checkFlexibleBalance(
   }
 }
 
+/** Rule numbers for the start check; the pieces' first state does not depend on them. */
+const startRules = {
+  continueExtraSlots: 0,
+  threeStarBasketMax: 0,
+  washMoves: 1,
+  catLines: 1,
+  windMoves: 1,
+  frostItems: 1,
+};
+
+/** Something must be tappable at the start: pieces (cats, knots) can block every free item. */
+function checkStart(level: LevelData): void {
+  const state = createGameState(level, 1, startRules);
+  const canTap =
+    state.pile.some((item) => pileTappable(item, state)) || tappableHeld(state).length > 0;
+  if (!canTap) throw new CheckError('nothing can be tapped at the start of the level');
+}
+
 /** The checked metrics block without the keys the file left out (they come back as undefined). */
 function metricsFrom(value: unknown): LevelMetricsData {
   return JSON.parse(JSON.stringify(value)) as LevelMetricsData;
@@ -252,6 +278,7 @@ export function loadLevel(json: unknown): LevelData {
     if (raw.soundtrack !== undefined) level.soundtrack = raw.soundtrack;
     checkRules(level);
     checkLevelPieces(level);
+    checkStart(level);
     return level;
   } catch (error) {
     if (error instanceof CheckError) throw new LevelError(error.message);

@@ -1,15 +1,6 @@
 // Random but valid levels for tests that compare the compact rules, the solver and the bots
 // with the core. Items sit in a grid per layer; each layer is offset so it covers the one below.
-import {
-  colours,
-  type Colour,
-  isCovered,
-  type Item,
-  type LevelData,
-  loadLevel,
-  overlaps,
-  Random,
-} from '@core/index';
+import { colours, type Colour, type LevelData, LevelError, loadLevel, Random } from '@core/index';
 
 export interface RandomLevelOptions {
   colours: number;
@@ -29,6 +20,8 @@ export interface RandomLevelOptions {
   birdShare?: number;
   /** Sleeping cats, each lying on a random item's rectangle (Phase 7). */
   cats?: number;
+  /** Knotted pairs made from plain 1-peg items of different colours on the same layer (Phase 7). */
+  knots?: number;
 }
 
 /** A valid level built from a seed. */
@@ -93,16 +86,23 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
       : lines.map((line) =>
           line.pegs >= 2 && rng.next() < birdShare ? { ...line, bird: true } : line,
         );
-  // Cats lie on random items, but leave at least one free item to tap at the start.
+  // Knots tie plain 1-peg items of different colours on one layer (neither lies over the other).
+  const plainOnes = rng.shuffle(items.filter((item) => item.pegs === 1 && !('special' in item)));
+  for (let k = 0; k < (options.knots ?? 0); k++) {
+    const a = plainOnes.shift();
+    const bIndex = plainOnes.findIndex(
+      (other) => other.colour !== a?.colour && other.layer === a?.layer,
+    );
+    const b = bIndex === -1 ? undefined : plainOnes.splice(bIndex, 1)[0];
+    if (a === undefined || b === undefined) break;
+    Object.assign(a, { faceDown: false, special: { piece: 'knotted', params: { partner: b.id } } });
+    Object.assign(b, { faceDown: false, special: { piece: 'knotted', params: { partner: a.id } } });
+  }
   const cats = rng
     .shuffle(items)
     .slice(0, options.cats ?? 0)
     .map(({ x, y, w, h }) => ({ x, y, w, h }));
-  const pile = items as unknown as Item[]; // the cover check reads only ids, layers and rectangles
-  const free = (): boolean =>
-    pile.some((item) => !isCovered(item, pile) && !cats.some((cat) => overlaps(cat, item)));
-  while (cats.length > 0 && !free()) cats.pop();
-  return loadLevel({
+  const raw = {
     version: 1,
     id: `random-${String(seed)}`,
     difficulty: 'normal',
@@ -113,5 +113,28 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     lines: withBirds,
     items,
     ...(cats.length > 0 ? { cats } : {}),
-  });
+  };
+  // Cats and knots can leave nothing to tap at the start: take cats away, then knots, until a tap is left.
+  for (;;) {
+    try {
+      return loadLevel(raw);
+    } catch (error) {
+      if (!(error instanceof LevelError) || !error.message.includes('nothing can be tapped'))
+        throw error;
+      if (cats.length > 0) {
+        cats.pop();
+        if (cats.length === 0) delete (raw as { cats?: unknown }).cats;
+        continue;
+      }
+      const knot = items.find(
+        (item) => (item as { special?: { piece: string } }).special?.piece === 'knotted',
+      );
+      if (knot === undefined) throw error;
+      const partner = (knot as { special?: { params?: { partner?: string } } }).special?.params
+        ?.partner;
+      for (const item of items) {
+        if (item === knot || item.id === partner) delete (item as { special?: unknown }).special;
+      }
+    }
+  }
 }

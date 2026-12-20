@@ -8,6 +8,7 @@ import { faceDownPiece } from './faceDown';
 import { washTub } from './washTub';
 import { birdPiece } from './bird';
 import { catPiece } from './cat';
+import { companionsOf } from './itemPieces';
 import type { LevelPiece, PieceContext } from './types';
 
 export * from './types';
@@ -20,6 +21,7 @@ export { bagOf, bagSize, hiddenInBag, laundryBag } from './laundryBag';
 export { isMuddy, muddyItem } from './muddy';
 export { washTub } from './washTub';
 export { secondColour, twoTone } from './twoTone';
+export { knotted, partnerOf } from './knotted';
 export { birdPiece } from './bird';
 export { catPiece } from './cat';
 
@@ -39,6 +41,7 @@ export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>
   muddy: (level) => level.items.some((item) => item.special?.piece === 'muddy'),
   twoTone: (level) => level.items.some((item) => item.special?.piece === 'twoTone'),
   bird: (level) => level.lines.some((line) => line.bird === true),
+  knotted: (level) => level.items.some((item) => item.special?.piece === 'knotted'),
   cat: (level) => (level.cats?.length ?? 0) > 0,
 };
 
@@ -83,9 +86,13 @@ export function heldItems(state: GameState): Item[] {
   return levelPieces.flatMap((piece) => piece.held?.(state) ?? []);
 }
 
-/** True when a pile item can be tapped now: nothing covers it and no level piece blocks it. */
+/**
+ * True when a pile item can be tapped now: nothing covers it and no level piece blocks it, and
+ * the same holds for the items that move with it (a knot partner).
+ */
 export function pileTappable(item: Item, state: GameState): boolean {
-  return !isCovered(item, state.pile) && !tapBlocked(item, state);
+  const free = (it: Item): boolean => !isCovered(it, state.pile) && !tapBlocked(it, state);
+  return free(item) && companionsOf(item, state).every(free);
 }
 
 /** Held items that can be tapped now. */

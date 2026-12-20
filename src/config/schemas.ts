@@ -228,6 +228,9 @@ export const artSchema = obj({
     catSize: share,
     catColour: hexColour,
     catWakeMs: ms,
+    /** The rope between knotted items: its colour and width against the smaller item. */
+    knotColour: hexColour,
+    knotWidth: share,
   }),
 });
 

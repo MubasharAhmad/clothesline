@@ -4,7 +4,7 @@
 // in both and compare them move by move, and every solution is replayed through the core.
 
 import { isCovered, overlaps } from './board';
-import { isMuddy, secondColour } from './pieces/index';
+import { isMuddy, partnerOf, secondColour } from './pieces/index';
 import type { Colour, GameState, Item, Line } from './types';
 
 /** The parts of a game that never change while it is played. */
@@ -36,6 +36,8 @@ export interface CompactLevel {
   catLines: number;
   /** True when a piece can leave the pile with nothing to tap (so the end check must look). */
   needsScan: boolean;
+  /** Each item's knot partner, or -1 (FEATURES 5.2). */
+  partner: Int16Array;
 }
 
 /** Whether a compact game is still being played (plain numbers so states copy cheaply). */
@@ -125,7 +127,8 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       state.pieces.cats.some((cat) => overlaps(cat, item)) ? 1 : 0,
     ),
     catLines: state.rules.catLines,
-    needsScan: state.pieces.cats.length > 0,
+    needsScan: state.pieces.cats.length > 0 || items.some((item) => partnerOf(item) !== undefined),
+    partner: Int16Array.from(items, (item) => index.get(partnerOf(item) ?? '') ?? -1),
   };
   lines.forEach((line, i) => {
     if (lineIndex(line) !== i) throw new Error(`line ids are not line-0 to line-${String(i)}`);
@@ -233,12 +236,18 @@ function pileFree(level: CompactLevel, s: CompactState, item: number): boolean {
   return s.coveredBy[item] === 0 && onPile(s, item) && !catBlocked(level, s, item);
 }
 
+/** True when a pile item can be tapped: it is free, and so is its knot partner. */
+function canTap(level: CompactLevel, s: CompactState, item: number): boolean {
+  const partner = level.partner[item] ?? -1;
+  return pileFree(level, s, item) && (partner === -1 || pileFree(level, s, partner));
+}
+
 /** Items that can be tapped now, in index order, then a clean item in the wash tub. */
 export function compactTappable(level: CompactLevel, s: CompactState): number[] {
   const result: number[] = [];
   if (s.status !== CompactStatus.Playing) return result;
   for (let i = 0; i < level.ids.length; i++) {
-    if (pileFree(level, s, i)) result.push(i);
+    if (canTap(level, s, i)) result.push(i);
   }
   if (s.tubItem !== -1 && s.tubLeft === 0) result.push(s.tubItem);
   return result;
@@ -334,7 +343,7 @@ function settleEnd(level: CompactLevel, s: CompactState): void {
 /** True when some item can be tapped (the stuck check for levels whose pieces block taps). */
 function anyTappable(level: CompactLevel, s: CompactState): boolean {
   if (s.tubItem !== -1 && s.tubLeft === 0) return true;
-  for (let i = 0; i < level.ids.length; i++) if (pileFree(level, s, i)) return true;
+  for (let i = 0; i < level.ids.length; i++) if (canTap(level, s, i)) return true;
   return false;
 }
 
@@ -356,6 +365,24 @@ function settleTub(level: CompactLevel, s: CompactState, tubBefore: number): voi
   }
 }
 
+/** Takes an item off the pile: the items under it lose one cover. */
+function takeOff(level: CompactLevel, s: CompactState, item: number): void {
+  s.removed[item >> 4] = (s.removed[item >> 4] ?? 0) | (1 << (item & 15));
+  s.removedCount += 1;
+  for (const under of level.covers[item] ?? []) s.coveredBy[under] = (s.coveredBy[under] ?? 0) - 1;
+}
+
+/** Hangs an item on the line in a slot (and settles the lines), or puts it in the basket (slot -1). */
+function put(level: CompactLevel, s: CompactState, item: number, slot: number): void {
+  if (slot !== -1) {
+    s.slotUsed[slot] = (s.slotUsed[slot] ?? 0) + (level.pegs[item] ?? 1);
+    settleFrom(level, s, slot);
+  } else {
+    s.basket.push(item);
+    s.basketPeak = Math.max(s.basketPeak, s.basket.length);
+  }
+}
+
 /**
  * Taps an item: to a line of its colour if one has room, else to the basket (FEATURES 4.4).
  * Changes the state; returns false (and changes nothing) when the tap has no effect.
@@ -363,28 +390,27 @@ function settleTub(level: CompactLevel, s: CompactState, tubBefore: number): voi
 export function compactTap(level: CompactLevel, s: CompactState, item: number): boolean {
   if (s.status !== CompactStatus.Playing) return false;
   const fromTub = item === s.tubItem && s.tubLeft === 0;
-  if (!fromTub && !pileFree(level, s, item)) return false;
+  if (!fromTub && !canTap(level, s, item)) return false;
   const toTub = !fromTub && compactMuddy(level, s, item) && s.tubItem === -1;
   const slot = toTub ? -1 : compactLineFor(level, s, item);
   if (!toTub && slot === -1 && s.basket.length >= s.basketSlots) return false;
   const tubBefore = s.tubItem;
-  if (fromTub) {
-    s.tubItem = -1;
-  } else {
-    s.removed[item >> 4] = (s.removed[item >> 4] ?? 0) | (1 << (item & 15));
-    s.removedCount += 1;
-    for (const under of level.covers[item] ?? [])
-      s.coveredBy[under] = (s.coveredBy[under] ?? 0) - 1;
-  }
+  if (fromTub) s.tubItem = -1;
+  else takeOff(level, s, item);
   if (toTub) {
     s.tubItem = item;
     s.tubLeft = level.washMoves;
-  } else if (slot !== -1) {
-    s.slotUsed[slot] = (s.slotUsed[slot] ?? 0) + (level.pegs[item] ?? 1);
-    settleFrom(level, s, slot);
   } else {
-    s.basket.push(item);
-    s.basketPeak = Math.max(s.basketPeak, s.basket.length);
+    put(level, s, item, slot);
+  }
+  // A knot partner follows by its own route; with the basket full it stays (and the level is lost).
+  const partner = fromTub ? -1 : (level.partner[item] ?? -1);
+  if (partner !== -1 && onPile(s, partner)) {
+    const next = compactLineFor(level, s, partner);
+    if (next !== -1 || s.basket.length < s.basketSlots) {
+      takeOff(level, s, partner);
+      put(level, s, partner, next);
+    }
   }
   settleTub(level, s, tubBefore);
   settleEnd(level, s);

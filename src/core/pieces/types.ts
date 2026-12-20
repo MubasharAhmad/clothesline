@@ -40,6 +40,11 @@ export interface ItemPiece {
   autoMoves(item: Item): boolean;
   /** Where a tap sends the item, or undefined for the usual rule: a line, else the basket. */
   route?(item: Item, state: GameState): TapRoute | undefined;
+  /**
+   * Pile items that move with this one when it is tapped (a knot partner). They must be free
+   * too for the tap to work, and they move right after it, each by its own route.
+   */
+  companions?(item: Item, state: GameState): Item[];
 }
 
 /** Rules that act on the whole level. Every hook is optional. */

@@ -27,5 +27,7 @@
   "intro.bird.title": "Birds on the line",
   "intro.bird.text": "A bird blocks one peg. It flies off when a line beside it dries.",
   "intro.cat.title": "Sleeping cats",
-  "intro.cat.text": "Clothes under a sleeping cat can't be taken. It wakes up and leaves after {lines} lines dry."
+  "intro.cat.text": "Clothes under a sleeping cat can't be taken. It wakes up and leaves after {lines} lines dry.",
+  "intro.knotted.title": "Knotted clothes",
+  "intro.knotted.text": "Two clothes tied together move as one. Tap either, and each goes to its own line or the basket."
 }

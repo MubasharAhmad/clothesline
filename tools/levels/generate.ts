@@ -158,6 +158,7 @@ const checkPresets = record(
     twoToneShare: opt(share),
     birdShare: opt(share),
     cats: opt(range(0, 4)),
+    knots: opt(range(0, 4)),
   }),
 );
 

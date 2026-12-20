@@ -9,6 +9,8 @@ type Range = [number, number];
 export interface Phase7Preset {
   /** Sleeping cats, each lying on a pile item of the lowest layer (FEATURES 5.2). */
   cats?: Range | undefined;
+  /** Knotted pairs of plain 1-peg items of different colours on the same layer (FEATURES 5.2). */
+  knots?: Range | undefined;
 }
 
 /** A candidate level as plain data, before loadLevel checks it. */
@@ -33,7 +35,29 @@ function addCats(rng: Random, raw: RawCandidate, count: Range): void {
   if (cats.length > 0) raw.cats = cats;
 }
 
+/** Ties plain 1-peg items in pairs; items on one layer never lie over each other. */
+function addKnots(rng: Random, raw: RawCandidate, count: Range): void {
+  const free = rng.shuffle(
+    raw.items.filter((item) => item.special === undefined && item.pegs === undefined),
+  );
+  const pairs = rng.int(count[0], count[1]);
+  for (let k = 0; k < pairs; k++) {
+    const a = free.shift();
+    const at = free.findIndex((b) => b.layer === a?.layer && b.colour !== a.colour);
+    const b = at === -1 ? undefined : free.splice(at, 1)[0];
+    if (a === undefined || b === undefined) return;
+    for (const [item, partner] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      delete item.faceDown;
+      item.special = { piece: 'knotted', params: { partner: partner.id } };
+    }
+  }
+}
+
 /** Adds every Phase 7 piece the preset asks for. Changes the candidate. */
 export function addPhase7Pieces(rng: Random, raw: RawCandidate, preset: Phase7Preset): void {
+  if (preset.knots !== undefined) addKnots(rng, raw, preset.knots);
   if (preset.cats !== undefined) addCats(rng, raw, preset.cats);
 }

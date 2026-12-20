@@ -129,7 +129,7 @@ describe('sleeping cat', () => {
     }, 'level.cats[0] lies on no item');
     bad((r) => {
       r.cats = [{ x: 0, y: 0, w: 30, h: 3 }];
-    }, 'nothing can be tapped at the start');
+    }, 'nothing can be tapped at the start of the level');
     bad((r) => {
       r.cats = [];
     }, 'level.cats');

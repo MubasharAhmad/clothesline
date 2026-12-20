@@ -3,7 +3,7 @@
 // lines have dried (2 at launch). A level file lists its cats in `cats`, as rectangles in board
 // units; the state keeps them in `pieces.cats` until they wake.
 
-import { isCovered, overlaps } from '../board';
+import { overlaps } from '../board';
 import { CheckError } from '../check';
 import type { LevelPiece } from './types';
 
@@ -22,15 +22,6 @@ export const catPiece: LevelPiece = {
         throw new CheckError(`${path} lies on no item`);
       }
     });
-    const cats = level.cats ?? [];
-    const free = level.items.some(
-      (item) => !isCovered(item, level.items) && !cats.some((cat) => overlaps(cat, item)),
-    );
-    if (cats.length > 0 && !free) {
-      throw new CheckError(
-        'level.cats lie on every free item, so nothing can be tapped at the start',
-      );
-    }
   },
   blocksTap: (item, state) => state.pieces.cats.some((cat) => overlaps(cat, item)),
   onLineDried(ctx) {
