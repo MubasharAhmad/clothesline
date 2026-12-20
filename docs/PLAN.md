@@ -47,7 +47,7 @@ These do not block the early phases. Each one is needed by the phase shown. Reco
 - [ ] Phase 4: Game feel and sound basics
 - [x] Phase 5: Level tools: solver, generator, preview
 - [x] Phase 6: Special pieces, part 1
-- [ ] Phase 7: Special pieces, part 2
+- [x] Phase 7: Special pieces, part 2
 - [ ] Phase 8: UI kit and screen flow
 - [ ] Phase 9: Save system and settings
 - [ ] Phase 10: Economy, lives and boosters
