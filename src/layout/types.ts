@@ -24,9 +24,11 @@ export interface LayoutInput {
   leftHanded: boolean;
   largeText: boolean;
   screen: ScreenKind;
+  /** Gameplay only: the level has a clothes rack, so the pile row gives it a side column (PLAN 7.3). */
+  rack?: boolean;
 }
 
-export type GameplayRegion = 'topBar' | 'lines' | 'basket' | 'pile' | 'boosterBar';
+export type GameplayRegion = 'topBar' | 'lines' | 'basket' | 'pile' | 'rack' | 'boosterBar';
 export type HomeRegion = 'topBar' | 'title' | 'play';
 export type PopupRegion = 'panel' | 'body' | 'buttons';
 export type RegionName = GameplayRegion | HomeRegion | PopupRegion;

@@ -1,6 +1,6 @@
 import { cloneState, Game, type GameEvent, type GameState, type LevelData } from '@core/index';
 import { t } from '@i18n/index';
-import { boardRectToCss, type LayoutSpec } from '@layout/index';
+import { boardRectToCss, type LayoutInput, type LayoutSpec } from '@layout/index';
 import { hex } from '../assets/palette';
 import { blocked } from '../fx/itemFx';
 import { TapInput } from '../input/TapInput';
@@ -64,6 +64,8 @@ export class LevelScene extends BaseScene {
   private taps?: TapInput;
   /** Taps on the wash tub, to take a clean item out (PLAN 6.6). */
   private tubTaps?: TapInput;
+  /** Taps on the clothes rack, to take its bottom item (PLAN 7.3). */
+  private rackTaps?: TapInput;
   private queue?: AnimationQueue;
   private result: GameEvent | undefined;
   private panel?: ResultPanel;
@@ -178,6 +180,14 @@ export class LevelScene extends BaseScene {
       'tubTaps',
     );
     this.tubTaps.layout({ x: 0, y: 0, w: 0, h: 0 });
+    this.rackTaps = new TapInput(
+      this,
+      () => {
+        this.tapRack();
+      },
+      'rackTaps',
+    );
+    this.rackTaps.layout({ x: 0, y: 0, w: 0, h: 0 });
     this.intro = new PieceIntroPopup(
       this,
       config.art,
@@ -290,6 +300,7 @@ export class LevelScene extends BaseScene {
     const pile = spec.regions.pile;
     if (pile !== undefined) this.taps?.layout(pile);
     this.tubTaps?.layout(this.board?.geom?.tubSlot ?? { x: 0, y: 0, w: 0, h: 0 });
+    this.rackTaps?.layout(this.board?.geom?.rack ?? { x: 0, y: 0, w: 0, h: 0 });
     if (this.panel?.visible === true) this.panel.layout(this.layoutFor('popup'), this.renderScale);
     if (this.intro?.visible === true) this.intro.layout(this.layoutFor('popup'), this.renderScale);
   }
@@ -325,6 +336,17 @@ export class LevelScene extends BaseScene {
       return;
     }
     this.show([{ type: 'itemBlocked', itemId: tub.item.id }]);
+  }
+
+  /** A tap on the clothes rack takes its bottom item, the only one that can be taken. */
+  private tapRack(): void {
+    const bottom = this.core?.state.pieces.rack[0];
+    if (bottom !== undefined) this.tapItem(bottom.id);
+  }
+
+  /** The level has a clothes rack, so the layout gives it a column beside the pile. */
+  protected override layoutExtras(): Partial<LayoutInput> {
+    return { rack: (this.board?.rackCells ?? 0) > 0 };
   }
 
   /** The game as it stands (level preview). */
@@ -437,6 +459,10 @@ export class LevelScene extends BaseScene {
     const state = this.core?.state;
     const onPile = state?.pile.some((entry) => entry.id === id) === true;
     const inTub = state?.pieces.washTub?.item.id === id;
+    if (state?.pieces.rack.some((entry) => entry.id === id) === true) {
+      const r = board?.targetOf(id);
+      return r === undefined ? undefined : { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    }
     if (inTub) {
       const tub = board?.geom?.tubSlot;
       return tub === undefined ? undefined : { x: tub.x + tub.w / 2, y: tub.y + tub.h / 2 };

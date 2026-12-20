@@ -53,7 +53,8 @@ export const knotted: ItemPiece = {
     if (partner.colour === item.colour) {
       throw new CheckError(`${path} and its partner "${partner.id}" must have different colours`);
     }
-    if (liesOver(item, partner, level.items)) {
+    const pile = level.items.filter((other) => other.special?.piece !== 'rack');
+    if (liesOver(item, partner, pile)) {
       throw new CheckError(
         `${path} lies over its partner "${partner.id}", so the pair could never be tapped`,
       );

@@ -12,6 +12,7 @@ import {
   computeMetrics,
   loadLevel,
   metricsDiff,
+  pileStart,
   solveLevel,
 } from '@core/index';
 import { boardRectToCss, computeLayout } from '@layout/index';
@@ -56,9 +57,12 @@ export function balanceRules(): GameRules {
   };
 }
 
-/** Smallest item side, in CSS px, on the smallest portrait and sideways viewports. */
+/** Smallest pile item side, in CSS px, on the smallest portrait and sideways viewports. */
 export function smallestItemPx(level: LevelData): number {
   const settings = loadConfig().layout;
+  const onPile = pileStart(level.items);
+  // With a rack, the pile's row is narrower (PLAN 7.3).
+  const rack = onPile.length < level.items.length;
   let smallest = Infinity;
   for (const [width, height] of minVisible.viewports) {
     const spec = computeLayout(
@@ -69,11 +73,12 @@ export function smallestItemPx(level: LevelData): number {
         leftHanded: false,
         largeText: false,
         screen: 'gameplay',
+        rack,
       },
       settings,
     );
     const geom = boardGeometry(level.board, level.activeLines, level.basketSlots, spec, settings);
-    for (const item of level.items) {
+    for (const item of onPile) {
       const r = boardRectToCss(geom.fit, item);
       smallest = Math.min(smallest, r.w, r.h);
     }

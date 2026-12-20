@@ -55,7 +55,11 @@ export const laundryBag: ItemPiece = {
     const high = Math.max(...inBag.map((other) => other.layer));
     const between = level.items.find(
       (other) =>
-        bagOf(other) !== bag && other.layer > low && other.layer < high && overlaps(other, item),
+        bagOf(other) !== bag &&
+        other.special?.piece !== 'rack' &&
+        other.layer > low &&
+        other.layer < high &&
+        overlaps(other, item),
     );
     if (between !== undefined) {
       throw new CheckError(`item "${between.id}" lies between the layers of bag "${bag}"`);

@@ -38,7 +38,6 @@ export function createGameState(level: LevelData, seed: number, rules: GameRules
   const pile = JSON.parse(JSON.stringify(level.items)) as Item[];
   const rng = new Random(seed);
   if (level.faceDownColours === 'shuffled') shuffleFaceDown(pile, rng);
-  revealUncovered(pile);
   const state: GameState = {
     levelId: level.id,
     seed,
@@ -48,11 +47,13 @@ export function createGameState(level: LevelData, seed: number, rules: GameRules
     pile,
     lines: createLines(level.lines, level.activeLines),
     basket: createBasket(level.basketSlots),
-    pieces: { washTub: null, cats: [] },
+    pieces: { washTub: null, cats: [], rack: [] },
     stats: { moves: 0, basketPeak: 0, continuesUsed: 0, undosUsed: 0, elapsedMs: 0 },
     status: 'playing',
     lossReason: null,
   };
+  // Pieces set up first: a rack takes its items off the pile before anything is uncovered.
   startLevelPieces(state, level);
+  revealUncovered(state.pile);
   return state;
 }

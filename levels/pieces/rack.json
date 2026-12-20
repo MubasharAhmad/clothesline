@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "id": "piece-rack",
+  "difficulty": "normal",
+  "colours": ["red", "blue", "yellow"],
+  "board": {
+    "width": 760,
+    "height": 1000
+  },
+  "activeLines": 3,
+  "basketSlots": 5,
+  "lines": [
+    {
+      "colour": "red",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    },
+    {
+      "colour": "yellow",
+      "pegs": 3
+    },
+    {
+      "colour": "blue",
+      "pegs": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "r1",
+      "kind": "tshirt",
+      "colour": "red",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b1",
+      "kind": "shorts",
+      "colour": "blue",
+      "x": 270,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y1",
+      "kind": "cap",
+      "colour": "yellow",
+      "x": 520,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b2",
+      "kind": "skirt",
+      "colour": "blue",
+      "x": 20,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "y2",
+      "kind": "jumper",
+      "colour": "yellow",
+      "x": 270,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "b3",
+      "kind": "apron",
+      "colour": "blue",
+      "x": 520,
+      "y": 270,
+      "w": 210,
+      "h": 210,
+      "layer": 0
+    },
+    {
+      "id": "r2",
+      "kind": "scarf",
+      "colour": "red",
+      "x": 145,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "b5",
+      "kind": "hoodie",
+      "colour": "blue",
+      "x": 395,
+      "y": 145,
+      "w": 210,
+      "h": 210,
+      "layer": 1
+    },
+    {
+      "id": "b4",
+      "kind": "shirt",
+      "colour": "blue",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "rack",
+        "params": {
+          "order": 0
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "kind": "dress",
+      "colour": "red",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "rack",
+        "params": {
+          "order": 1
+        }
+      }
+    },
+    {
+      "id": "y3",
+      "kind": "pillowcase",
+      "colour": "yellow",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "rack",
+        "params": {
+          "order": 2
+        }
+      }
+    },
+    {
+      "id": "b6",
+      "kind": "onesie",
+      "colour": "blue",
+      "x": 20,
+      "y": 20,
+      "w": 210,
+      "h": 210,
+      "layer": 0,
+      "special": {
+        "piece": "rack",
+        "params": {
+          "order": 3
+        }
+      }
+    }
+  ],
+  "intro": "rack",
+  "metrics": {
+    "version": 1,
+    "solver": {
+      "solvable": true,
+      "minBasketPeak": 0,
+      "winningPaths": 1000,
+      "winningPathsCapped": true
+    },
+    "sims": {
+      "runs": 200,
+      "seed": 1,
+      "randomLossRate": 0,
+      "greedyLossRate": 0
+    }
+  }
+}

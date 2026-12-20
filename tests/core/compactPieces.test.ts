@@ -42,4 +42,13 @@ describe('compact rules, Phase 7 pieces', () => {
       for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
     }
   });
+
+  it('play exactly like the core on random levels with a clothes rack', () => {
+    for (const level of levels(121, { rack: 4, knots: 1, cats: 1, muddyShare: 0.1 })) {
+      expect(level.items.filter((item) => item.special?.piece === 'rack').length).toBeGreaterThan(
+        1,
+      );
+      for (let seed = 1; seed <= 60; seed++) playBoth(level, seed);
+    }
+  });
 });

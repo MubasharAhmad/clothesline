@@ -17,7 +17,7 @@ import { rules } from './fixtures';
 /** What both rule sets must agree on, by item id rather than index. */
 function fromCore(state: GameState): unknown {
   return {
-    pile: state.pile.map((item) => item.id).sort(),
+    pile: [...state.pile, ...state.pieces.rack].map((item) => item.id).sort(),
     slots: state.lines.active.map((line) =>
       line === null
         ? null

@@ -3,7 +3,7 @@ import type { GameState } from '@core/index';
 import { contains, type LayoutSettings, type LayoutSpec, type Rect } from '@layout/index';
 import type { Scene } from 'phaser';
 import type { Motion } from '../fx/motion';
-import { type BoardModel, lineCatalog, modelFromState } from '../model/boardModel';
+import { type BoardModel, lineCatalog, modelFromState, rackCells } from '../model/boardModel';
 import { type BoardGeometry, boardGeometry, itemRect } from '../model/placement';
 import { BasketView } from './BasketView';
 import { depth } from './depths';
@@ -11,6 +11,7 @@ import { ItemView } from './ItemView';
 import { LinesView } from './LinesView';
 import { PileView } from './PileView';
 import { CatView } from './pieces/CatView';
+import { RackView } from './pieces/RackView';
 import { TubView } from './pieces/TubView';
 
 // Everything on the board (PLAN steps 3.3 to 3.5): one ItemView per item, and
@@ -24,8 +25,11 @@ export class BoardView {
   readonly basket: BasketView;
   readonly tub: TubView;
   readonly cats: CatView;
+  readonly rack: RackView;
   /** True when the level has a wash tub (a muddy item somewhere). */
   private readonly hasTub: boolean;
+  /** Places on the clothes rack (0 without one). */
+  readonly rackCells: number;
   private current: BoardModel;
   private spec?: LayoutSpec;
   private settings?: LayoutSettings;
@@ -46,6 +50,8 @@ export class BoardView {
     this.hasTub = this.current.muddy.size > 0 || this.current.tub !== null;
     this.tub = new TubView(scene, art, state.rules.washMoves);
     this.cats = new CatView(scene, art);
+    this.rack = new RackView(scene, art);
+    this.rackCells = rackCells(this.current);
     for (const info of this.current.items.values())
       this.items.set(info.id, new ItemView(scene, info, art));
   }
@@ -100,6 +106,7 @@ export class BoardView {
       settings,
       this.art.pieces,
       this.hasTub,
+      this.rackCells,
     );
     this.geometry = geom;
     this.pile.draw(this.current, geom, this.items, spec.regions.pile ?? geom.fit.rect);
@@ -107,6 +114,7 @@ export class BoardView {
     this.basket.draw(this.current, geom);
     this.tub.draw(this.current, geom);
     this.cats.draw(this.current, geom);
+    this.rack.draw(geom);
     for (const [id, view] of this.items) {
       view.setLook({ ...view.currentLook, muddy: this.current.muddy.has(id) });
     }
@@ -163,7 +171,9 @@ export class BoardView {
           ? spec.regions.lines
           : where === 'basket' || where === 'tub'
             ? spec.regions.basket
-            : spec.regions.pile;
+            : where === 'rack'
+              ? spec.regions.rack
+              : spec.regions.pile;
       if (region === undefined || !contains(region, target))
         out.push(`${id} is outside its region`);
     }

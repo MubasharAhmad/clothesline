@@ -149,7 +149,68 @@ function knottedDemo(ctx: DemoContext): IntroDemo {
   return { objects: [...left.objects, ...right.objects, a, b, rope], tweens: [tween] };
 }
 
+/** A rack of three items: the bottom one flies to its line, and the others slide down. */
+function rackDemo(ctx: DemoContext): IntroDemo {
+  const rackW = Math.min(ctx.box.w * 0.25, ctx.box.h * 0.4);
+  const rack = { x: ctx.box.x + ctx.box.w - rackW, y: ctx.box.y, w: rackW, h: ctx.box.h };
+  const line = demoLine(
+    ctx,
+    { ...ctx.box, w: ctx.box.w - rackW * 1.3, h: ctx.box.h * 0.5 },
+    'green',
+    1,
+  );
+  const cellH = rack.h / 3;
+  const side = Math.min(rack.w, cellH) * 0.86;
+  const at = (index: number): { x: number; y: number } => ({
+    x: rack.x + rack.w / 2,
+    y: rack.y + rack.h - (index + 0.5) * cellH,
+  });
+  const pole = ctx.scene.add
+    .graphics()
+    .setDepth(ctx.depth - 1)
+    .fillStyle(hex(ctx.art.pieces.rackColour), 1)
+    .fillRect(rack.x + rack.w / 2 - 2, rack.y, 4, rack.h);
+  const items = [
+    demoItem(ctx, 'tshirt', 'green', { x: 0, y: 0, w: side, h: side }),
+    demoItem(ctx, 'dress', 'pink', { x: 0, y: 0, w: side, h: side }),
+    demoItem(ctx, 'hoodie', 'orange', { x: 0, y: 0, w: side, h: side }),
+  ];
+  const peg = { x: line.pegX[0] ?? ctx.box.x, y: line.ropeY + side / 2 };
+  const draw = (t: number): void => {
+    const fly = phase(t, 0.3, 0.55);
+    const slide = phase(t, 0.55, 0.7);
+    items.forEach((item, i) => {
+      if (i === 0) {
+        const from = at(0);
+        item.setPosition(from.x + (peg.x - from.x) * fly, from.y + (peg.y - from.y) * fly);
+        return;
+      }
+      const from = at(i);
+      const to = at(i - 1);
+      item.setPosition(from.x, from.y + (to.y - from.y) * slide);
+    });
+  };
+  const loop = (smooth: boolean): Tweens.BaseTween =>
+    ctx.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: demoLoopMs,
+      repeat: -1,
+      onUpdate: (counter) => {
+        const t = counter.getValue() ?? 0;
+        draw(smooth ? t : t < 0.5 ? 0 : 1);
+      },
+    });
+  const tween = ctx.motion.pick(
+    'intro.rack',
+    () => loop(true),
+    () => loop(false),
+  );
+  return { objects: [...line.objects, pole, ...items], tweens: [tween] };
+}
+
 export const phase7Demos = {
+  rack: rackDemo,
   cat: catDemo,
   knotted: knottedDemo,
 } satisfies Partial<Record<IntroDemoName, DemoBuilder>>;

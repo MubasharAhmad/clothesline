@@ -5,6 +5,7 @@
 
 import { overlaps } from '../board';
 import { CheckError } from '../check';
+import { pileStart } from './itemPieces';
 import type { LevelPiece } from './types';
 
 export const catPiece: LevelPiece = {
@@ -18,7 +19,7 @@ export const catPiece: LevelPiece = {
       if (cat.x + cat.w > level.board.width || cat.y + cat.h > level.board.height) {
         throw new CheckError(`${path} does not fit inside the board`);
       }
-      if (!level.items.some((item) => overlaps(cat, item))) {
+      if (!pileStart(level.items).some((item) => overlaps(cat, item))) {
         throw new CheckError(`${path} lies on no item`);
       }
     });

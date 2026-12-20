@@ -98,6 +98,8 @@ Rules for every mode:
 
 The shares are starting values in `layout.json`. The engine first gives each fixed region its min height, then shares the remainder.
 
+**Clothes rack (levels with a rack, PLAN 7.3):** the pile's region gives part of itself to a `rack` region. In portrait and landscape-frame it is a column at the pile's right edge (the left edge when left-handed), 20% of the pile's width (min 48 px, max 140 px). In landscape-compact the pile is narrow and short, so the rack lies along the bottom of the pile's region as a row (20% of its height, same limits), and its items line up from the left. The whole rack region takes taps (a tap takes the item that can be taken). The level validator measures pile items with the rack in place.
+
 ### 4.2 Fitting the pile and lines
 
 - Levels are designed in **board units**: the pile lives in a 1000 × 1000 unit box, and each item's position and size are given in these units in the level file.

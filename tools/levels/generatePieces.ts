@@ -1,7 +1,15 @@
 // Phase 7 pieces for the level generator (FEATURES 5.2): each preset field adds one piece to a
 // candidate level before it is loaded. A field that a preset leaves out draws nothing from the
 // random generator, so presets without Phase 7 pieces make exactly the levels they made before.
-import { type Colour, isCovered, type Item, overlaps, type Random, type Rect } from '@core/index';
+import {
+  type Colour,
+  isCovered,
+  type Item,
+  overlaps,
+  rackSize,
+  type Random,
+  type Rect,
+} from '@core/index';
 
 type Range = [number, number];
 
@@ -11,6 +19,8 @@ export interface Phase7Preset {
   cats?: Range | undefined;
   /** Knotted pairs of plain 1-peg items of different colours on the same layer (FEATURES 5.2). */
   knots?: Range | undefined;
+  /** Items moved from the top of the pile onto the clothes rack (2 to 6) (FEATURES 5.2). */
+  rack?: Range | undefined;
 }
 
 /** A candidate level as plain data, before loadLevel checks it. */
@@ -56,8 +66,25 @@ function addKnots(rng: Random, raw: RawCandidate, count: Range): void {
   }
 }
 
+/**
+ * Moves plain items from the top of the pile onto the rack, the topmost at the bottom of the
+ * rack (taken first): the colours the burial order wants late wait on the rack instead.
+ */
+function addRack(rng: Random, raw: RawCandidate, count: Range): void {
+  const plain = raw.items
+    .filter((item) => item.special === undefined)
+    .sort((a, b) => b.layer - a.layer);
+  const taken = plain.slice(0, Math.min(rng.int(count[0], count[1]), rackSize.max));
+  if (taken.length < rackSize.min) return;
+  taken.forEach((item, order) => {
+    delete item.faceDown;
+    item.special = { piece: 'rack', params: { order } };
+  });
+}
+
 /** Adds every Phase 7 piece the preset asks for. Changes the candidate. */
 export function addPhase7Pieces(rng: Random, raw: RawCandidate, preset: Phase7Preset): void {
+  if (preset.rack !== undefined) addRack(rng, raw, preset.rack);
   if (preset.knots !== undefined) addKnots(rng, raw, preset.knots);
   if (preset.cats !== undefined) addCats(rng, raw, preset.cats);
 }

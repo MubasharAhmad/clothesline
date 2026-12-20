@@ -80,6 +80,7 @@ const stateCheck: Check<GameState> = obj({
     cats: list(
       obj({ x: num({ min: 0 }), y: num({ min: 0 }), w: num({ above: 0 }), h: num({ above: 0 }) }),
     ),
+    rack: list(itemCheck),
   }),
   stats: obj({
     moves: count,
@@ -100,6 +101,7 @@ function checkUniqueItems(state: GameState, path: string): GameState {
     ...state.basket.items,
     ...lines.flatMap((line) => line?.filled ?? []),
     ...(state.pieces.washTub === null ? [] : [state.pieces.washTub.item]),
+    ...state.pieces.rack,
   ];
   const seen = new Set<string>();
   for (const item of all) {
@@ -125,7 +127,11 @@ type StateUpgrade = (state: { rules?: object; pieces?: object }) => object;
 /** Each step brings a save from one version to the next: version 2 added the wash tub, version 3 the Phase 7 pieces. */
 const upgrades: Record<number, StateUpgrade> = {
   1: (s) => ({ ...s, rules: { ...s.rules, washMoves: v1WashMoves }, pieces: { washTub: null } }),
-  2: (s) => ({ ...s, rules: { ...s.rules, ...phase7Rules }, pieces: { ...s.pieces, cats: [] } }),
+  2: (s) => ({
+    ...s,
+    rules: { ...s.rules, ...phase7Rules },
+    pieces: { ...s.pieces, cats: [], rack: [] },
+  }),
 };
 
 /** Brings an older save up to the current version, or returns it unchanged. */

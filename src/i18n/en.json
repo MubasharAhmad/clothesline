@@ -29,5 +29,7 @@
   "intro.cat.title": "Sleeping cats",
   "intro.cat.text": "Clothes under a sleeping cat can't be taken. It wakes up and leaves after {lines} lines dry.",
   "intro.knotted.title": "Knotted clothes",
-  "intro.knotted.text": "Two clothes tied together move as one. Tap either, and each goes to its own line or the basket."
+  "intro.knotted.text": "Two clothes tied together move as one. Tap either, and each goes to its own line or the basket.",
+  "intro.rack.title": "Clothes racks",
+  "intro.rack.text": "Only the bottom item on the rack can be taken. Tap the rack to take it."
 }

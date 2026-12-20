@@ -22,6 +22,7 @@ export type ItemPlace =
   | { at: 'line'; slot: number }
   | { at: 'basket'; index: number }
   | { at: 'tub' }
+  | { at: 'rack'; index: number }
   | { at: 'gone' };
 
 /** The parts of an item that never change during a level. */
@@ -71,6 +72,8 @@ export interface BoardModel {
   muddy: Set<string>;
   /** Sleeping cats on the pile, in board units; null once a cat has woken and left (FEATURES 5.2). */
   cats: (Rect | null)[];
+  /** Item ids on the clothes rack, bottom first (FEATURES 5.2). */
+  rack: string[];
 }
 
 /** Every line of a level by id, so arriving lines can be drawn before the core state is read. */
@@ -143,6 +146,10 @@ export function modelFromState(state: GameState): BoardModel {
     items.set(washTub.item.id, info(washTub.item));
     places.set(washTub.item.id, { at: 'tub' });
   }
+  state.pieces.rack.forEach((item, index) => {
+    items.set(item.id, info(item));
+    places.set(item.id, { at: 'rack', index });
+  });
   const muddy = new Set<string>();
   const all = [...state.pile, ...state.basket.items, ...(washTub === null ? [] : [washTub.item])];
   for (const item of all) if (isMuddy(item)) muddy.add(item.id);
@@ -159,12 +166,21 @@ export function modelFromState(state: GameState): BoardModel {
     tub: washTub === null ? null : { id: washTub.item.id, movesLeft: washTub.movesLeft },
     muddy,
     cats: state.pieces.cats.map((cat) => ({ ...cat })),
+    rack: state.pieces.rack.map((item) => item.id),
   };
 }
 
-/** Takes an item out of the wash tub in the model if it was there. */
+/** Takes an item out of the wash tub or off the rack in the model if it was there. */
 function leaveTub(model: BoardModel, itemId: string): void {
   if (model.tub?.id === itemId) model.tub = null;
+  if (!model.rack.includes(itemId)) return;
+  model.rack = model.rack.filter((id) => id !== itemId);
+  model.rack.forEach((id, index) => model.places.set(id, { at: 'rack', index }));
+}
+
+/** Places on the clothes rack: every item that started on it, wherever it is now. */
+export function rackCells(model: BoardModel): number {
+  return [...model.items.values()].filter((item) => item.piece === 'rack').length;
 }
 
 function reindexBasket(model: BoardModel): void {
@@ -302,7 +318,16 @@ export function diffModels(a: BoardModel, b: BoardModel): string[] {
     if (a.faceDown.has(id) !== b.faceDown.has(id)) out.push(`${id}: face-down differs`);
     if (a.muddy.has(id) !== b.muddy.has(id)) out.push(`${id}: mud differs`);
   }
-  const fields = ['lines', 'queue', 'basket', 'basketSlots', 'status', 'warning', 'tub'] as const;
+  const fields = [
+    'lines',
+    'queue',
+    'basket',
+    'basketSlots',
+    'status',
+    'warning',
+    'tub',
+    'rack',
+  ] as const;
   for (const field of fields) {
     if (JSON.stringify(a[field]) !== JSON.stringify(b[field])) out.push(`${field} differs`);
   }

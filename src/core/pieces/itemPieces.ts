@@ -7,6 +7,7 @@ import { bigTowel } from './bigTowel';
 import { laundryBag } from './laundryBag';
 import { knotted } from './knotted';
 import { muddyItem } from './muddy';
+import { rackItem } from './rack';
 import { twoTone } from './twoTone';
 import { sockPair } from './sockPair';
 import type { ItemPiece } from './types';
@@ -20,6 +21,7 @@ export const itemPieces: readonly ItemPiece[] = [
   muddyItem,
   twoTone,
   knotted,
+  rackItem,
 ];
 
 const byName = new Map(itemPieces.map((piece) => [piece.name, piece]));
@@ -37,6 +39,11 @@ export function itemPieceNamed(name: string): ItemPiece | undefined {
 /** The rules an item follows: its special piece, or the basic item. */
 export function pieceOf(item: Item): ItemPiece {
   return item.special === null ? basicItem : (byName.get(item.special.piece) ?? basicItem);
+}
+
+/** The items of a level file that start on the pile (a rack holds the others). */
+export function pileStart(items: readonly Item[]): Item[] {
+  return items.filter((item) => pieceOf(item).offPile !== true);
 }
 
 /** Pile items that move with this one when it is tapped (its knot partner), if any. */

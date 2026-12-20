@@ -26,6 +26,11 @@
       "share": 0.1,
       "min": 56,
       "max": 96
+    },
+    "rack": {
+      "share": 0.2,
+      "min": 48,
+      "max": 140
     }
   },
   "largeTextFactor": 1.25,

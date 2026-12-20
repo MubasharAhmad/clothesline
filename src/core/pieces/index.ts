@@ -8,6 +8,7 @@ import { faceDownPiece } from './faceDown';
 import { washTub } from './washTub';
 import { birdPiece } from './bird';
 import { catPiece } from './cat';
+import { rackPiece } from './rack';
 import { companionsOf } from './itemPieces';
 import type { LevelPiece, PieceContext } from './types';
 
@@ -22,11 +23,18 @@ export { isMuddy, muddyItem } from './muddy';
 export { washTub } from './washTub';
 export { secondColour, twoTone } from './twoTone';
 export { knotted, partnerOf } from './knotted';
+export { rackItem, rackOrder, rackPiece, rackSize } from './rack';
 export { birdPiece } from './bird';
 export { catPiece } from './cat';
 
 /** Every level piece, in the order their hooks run. Phase 6 adds pieces here. */
-export const levelPieces: readonly LevelPiece[] = [faceDownPiece, washTub, birdPiece, catPiece];
+export const levelPieces: readonly LevelPiece[] = [
+  faceDownPiece,
+  washTub,
+  birdPiece,
+  catPiece,
+  rackPiece,
+];
 
 /**
  * Pieces a level can introduce with its `intro` field (FEATURES 5.2: a short animated
@@ -42,6 +50,7 @@ export const pieceIntros: Readonly<Record<string, (level: LevelData) => boolean>
   twoTone: (level) => level.items.some((item) => item.special?.piece === 'twoTone'),
   bird: (level) => level.lines.some((line) => line.bird === true),
   knotted: (level) => level.items.some((item) => item.special?.piece === 'knotted'),
+  rack: (level) => level.items.some((item) => item.special?.piece === 'rack'),
   cat: (level) => (level.cats?.length ?? 0) > 0,
 };
 

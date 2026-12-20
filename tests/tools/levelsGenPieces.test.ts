@@ -40,4 +40,13 @@ describe('level generator, Phase 7 pieces', () => {
     );
     expect(knotted.length).toBeGreaterThan(0);
   });
+
+  it('puts items on the clothes rack', { timeout: 120_000 }, () => {
+    const made = make('rack', { rack: [2, 4] });
+    for (const g of made) {
+      expect(checkLevel(`${g.level.id}.json`, g.json, rules).problems).toEqual([]);
+      const onRack = g.level.items.filter((item) => item.special?.piece === 'rack');
+      expect(onRack.length).toBeGreaterThanOrEqual(2);
+    }
+  });
 });

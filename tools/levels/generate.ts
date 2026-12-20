@@ -159,6 +159,7 @@ const checkPresets = record(
     birdShare: opt(share),
     cats: opt(range(0, 4)),
     knots: opt(range(0, 4)),
+    rack: opt(range(0, 6)),
   }),
 );
 

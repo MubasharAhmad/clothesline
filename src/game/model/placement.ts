@@ -68,6 +68,9 @@ export interface BoardGeometry {
   settings: LayoutSettings;
   leftHanded: boolean;
   bag: BagLook;
+  /** The clothes rack's region, and how many places it has (PLAN 7.3); undefined without a rack. */
+  rack: Rect | undefined;
+  rackCells: number;
 }
 
 const empty = rect(0, 0, 0, 0);
@@ -98,6 +101,7 @@ export function boardGeometry(
   settings: LayoutSettings,
   bag: BagLook = { bagTopScale: 1, bagTopDrop: 0 },
   tub = false,
+  rackCells = 0,
 ): BoardGeometry {
   const pile = spec.regions.pile ?? empty;
   const lines = spec.regions.lines ?? empty;
@@ -124,7 +128,30 @@ export function boardGeometry(
     settings,
     leftHanded: spec.leftHanded,
     bag,
+    rack: rackCells > 0 ? spec.regions.rack : undefined,
+    rackCells,
   };
+}
+
+/** Share of a rack place an item fills. */
+const rackItemShare = 0.86;
+
+/**
+ * The place for the item `index` from the end of the clothes rack that is taken first: up from
+ * the bottom of a column, or along from the left of a row (the rack lies as a row under the pile
+ * in landscape-compact).
+ */
+export function rackItemRect(rack: Rect, cells: number, index: number): Rect {
+  const count = Math.max(1, cells);
+  if (rack.w > rack.h) {
+    const cellW = rack.w / count;
+    const side = Math.min(cellW, rack.h) * rackItemShare;
+    return centred(rect(rack.x + index * cellW, rack.y, cellW, rack.h), side, side);
+  }
+  const cellH = rack.h / count;
+  const side = Math.min(rack.w, cellH) * rackItemShare;
+  const cell = rect(rack.x, rack.y + rack.h - (index + 1) * cellH, rack.w, cellH);
+  return centred(cell, side, side);
 }
 
 /** The rope, pegs and item size of one line slot for a line with `pegs` pegs. */
@@ -185,6 +212,10 @@ export function itemRect(model: BoardModel, id: string, geom: BoardGeometry): Re
     }
     case 'tub':
       return geom.tubSlot === undefined ? undefined : basketItemRect(geom.tubSlot);
+    case 'rack':
+      return geom.rack === undefined
+        ? undefined
+        : rackItemRect(geom.rack, geom.rackCells, place.index);
     case 'gone':
       return undefined;
   }

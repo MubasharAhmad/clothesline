@@ -86,6 +86,8 @@ export const layoutSchema = obj({
     basket: region,
     pile: region,
     boosterBar: sizedRegion,
+    /** The clothes rack beside the pile, as a share of the pile row's width (PLAN 7.3). */
+    rack: sizedRegion,
   }),
   largeTextFactor: num({ min: 1, max: 2 }),
   boosterCount: num({ min: 1, max: 8, integer: true }),
@@ -231,6 +233,8 @@ export const artSchema = obj({
     /** The rope between knotted items: its colour and width against the smaller item. */
     knotColour: hexColour,
     knotWidth: share,
+    /** The clothes rack's wood. */
+    rackColour: hexColour,
   }),
 });
 

@@ -32,6 +32,8 @@ export interface ItemPiece {
   readonly kinds?: readonly ItemKind[];
   /** True when the item's colours must stay as written (face-down shuffles skip it). */
   readonly fixedColour?: boolean;
+  /** True when a level piece holds the item from the start (a rack), so it is not on the pile. */
+  readonly offPile?: boolean;
   /** Extra level-file checks for one item (its params); throws CheckError naming the field. */
   checkItem?(item: Item, level: LevelData, path: string): void;
   /** Colours of the lines that take the item. */

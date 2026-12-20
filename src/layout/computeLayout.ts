@@ -96,6 +96,32 @@ function stackFlexible(
   return regions;
 }
 
+/**
+ * With a clothes rack, the pile's region gives part of itself to the rack: a column at its right
+ * edge (the left edge once mirrored for left-handed play), a share of the width kept between
+ * min and max. In landscape-compact the pile is narrow and short, so the rack lies along its
+ * bottom as a row instead, which keeps pile items big enough to read.
+ */
+function withRack(regions: Regions, settings: LayoutSettings, mode: LayoutMode): Regions {
+  const pile = regions.pile;
+  if (pile === undefined) return regions;
+  const sizes = settings.regions.rack;
+  if (mode === 'landscape-compact') {
+    const h = Math.min(clamp(sizes.share * pile.h, sizes.min, sizes.max), pile.h / 2);
+    return {
+      ...regions,
+      pile: rect(pile.x, pile.y, pile.w, pile.h - h),
+      rack: rect(pile.x, bottom(pile) - h, pile.w, h),
+    };
+  }
+  const w = Math.min(clamp(sizes.share * pile.w, sizes.min, sizes.max), pile.w / 2);
+  return {
+    ...regions,
+    pile: rect(pile.x, pile.y, pile.w - w, pile.h),
+    rack: rect(right(pile) - w, pile.y, w, pile.h),
+  };
+}
+
 function gameplayColumn(column: Rect, settings: LayoutSettings, textScale: number): Arranged {
   const top = topBarHeight(column.h, settings, textScale);
   const booster = settings.regions.boosterBar;
@@ -205,6 +231,9 @@ export function computeLayout(input: LayoutInput, settings: LayoutSettings): Lay
   else if (input.screen === 'home') arranged = home(column, settings, textScale);
   else if (mode === 'landscape-compact') arranged = gameplayCompact(content, settings, textScale);
   else arranged = gameplayColumn(column, settings, textScale);
+  if (input.screen === 'gameplay' && input.rack === true) {
+    arranged = { ...arranged, regions: withRack(arranged.regions, settings, mode) };
+  }
 
   // Left-handed: side buttons and the booster bar swap sides (FEATURES 20).
   if (input.leftHanded) arranged = mirrorAll(arranged, content.x + content.w / 2);

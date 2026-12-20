@@ -93,8 +93,11 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     ...state.lines.queue,
   ].sort((a, b) => lineIndex(a) - lineIndex(b));
   const tub = state.pieces.washTub;
+  // Items still to be taken: the pile, and the clothes rack (its items cover the ones above them).
+  const waiting: Item[] = [...state.pile, ...state.pieces.rack];
+  const pileIds = new Set(state.pile.map((item) => item.id));
   const items: Item[] = [
-    ...state.pile,
+    ...waiting,
     ...state.basket.items,
     ...lines.flatMap((line) => line.filled),
     ...(tub === null ? [] : [tub.item]),
@@ -124,7 +127,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     muddy: Uint8Array.from(items, (item) => (isMuddy(item) ? 1 : 0)),
     washMoves: state.rules.washMoves,
     catBlock: Uint8Array.from(items, (item) =>
-      state.pieces.cats.some((cat) => overlaps(cat, item)) ? 1 : 0,
+      pileIds.has(item.id) && state.pieces.cats.some((cat) => overlaps(cat, item)) ? 1 : 0,
     ),
     catLines: state.rules.catLines,
     needsScan: state.pieces.cats.length > 0 || items.some((item) => partnerOf(item) !== undefined),
@@ -148,8 +151,16 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
       }
     }
   }
+  // On the rack, each item waits for the one below it.
+  state.pieces.rack.forEach((item, i) => {
+    const above = state.pieces.rack[i + 1];
+    if (above === undefined) return;
+    const u = index.get(above.id) ?? -1;
+    level.covers[index.get(item.id) ?? -1]?.push(u);
+    coveredBy[u] = (coveredBy[u] ?? 0) + 1;
+  });
   const removed = new Uint16Array(Math.ceil(items.length / 16));
-  const onPile = new Set(state.pile.map((item) => item.id));
+  const onPile = new Set(waiting.map((item) => item.id));
   items.forEach((item, i) => {
     if (!onPile.has(item.id)) removed[i >> 4] = (removed[i >> 4] ?? 0) | (1 << (i & 15));
   });
@@ -171,7 +182,7 @@ export function toCompact(state: GameState): { level: CompactLevel; state: Compa
     level,
     state: {
       removed,
-      removedCount: items.length - state.pile.length,
+      removedCount: items.length - waiting.length,
       coveredBy,
       slotLine,
       slotUsed,

@@ -1,4 +1,10 @@
-import { computeLayout, isTooSmall, type LayoutSpec, type ScreenKind } from '@layout/index';
+import {
+  computeLayout,
+  isTooSmall,
+  type LayoutInput,
+  type LayoutSpec,
+  type ScreenKind,
+} from '@layout/index';
 import { displayChangedEvent, fitCamera, getDisplay } from '@platform/display';
 import { TooSmallPanel } from '@ui/TooSmallPanel';
 import { Scene } from 'phaser';
@@ -69,6 +75,11 @@ export abstract class BaseScene extends Scene {
     );
   };
 
+  /** Extra layout input for this screen (the gameplay screen asks for a rack column). */
+  protected layoutExtras(): Partial<LayoutInput> {
+    return {};
+  }
+
   /** A layout for the current viewport and settings, for this or another kind of screen (a popup). */
   protected layoutFor(screen: ScreenKind): LayoutSpec {
     const display = getDisplay(this.game);
@@ -81,6 +92,7 @@ export abstract class BaseScene extends Scene {
         leftHanded: flags.leftHanded === true,
         largeText: flags.largeText === true,
         screen,
+        ...this.layoutExtras(),
       },
       getGameConfig(this).layout,
     );

@@ -269,8 +269,10 @@ export class AnimationQueue {
       case 'itemToBasket':
       case 'basketAutoMove': {
         const fromBasket = event.type === 'basketAutoMove';
+        const fromRack = this.model.places.get(event.itemId)?.at === 'rack';
         applyEvent(this.model, event, catalog);
         this.fly(event.itemId);
+        if (fromRack) this.shiftRack();
         if (event.type !== 'itemToBasket') {
           this.landAt.set(event.slot, this.options.scene.time.now + this.ms(this.anim.flyMs));
         }
@@ -465,6 +467,19 @@ export class AnimationQueue {
   private shiftBasket(): void {
     const { board, scene } = this.options;
     for (const id of this.model.basket) {
+      const view = board.items.get(id);
+      const to = board.targetOf(id);
+      if (view === undefined || to === undefined) continue;
+      this.track(flyTo(scene, view, to, this.ms(this.anim.shiftMs)), () => {
+        board.placeItem(id);
+      });
+    }
+  }
+
+  /** The items left on the clothes rack slide down one place. */
+  private shiftRack(): void {
+    const { board, scene } = this.options;
+    for (const id of this.model.rack) {
       const view = board.items.get(id);
       const to = board.targetOf(id);
       if (view === undefined || to === undefined) continue;

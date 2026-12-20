@@ -227,6 +227,8 @@ export interface PieceStates {
   washTub: WashTubState | null;
   /** Sleeping cats on the pile, in board units; empty once they have woken and left (FEATURES 5.2). */
   cats: Rect[];
+  /** Items on the clothes rack, bottom first; only the bottom one can be taken (FEATURES 5.2). */
+  rack: Item[];
 }
 
 /** Everything needed to show, continue or save a level in play. */

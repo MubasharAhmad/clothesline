@@ -22,6 +22,8 @@ export interface RandomLevelOptions {
   cats?: number;
   /** Knotted pairs made from plain 1-peg items of different colours on the same layer (Phase 7). */
   knots?: number;
+  /** Plain items moved from the pile onto the clothes rack (2 to 6, Phase 7). */
+  rack?: number;
 }
 
 /** A valid level built from a seed. */
@@ -98,8 +100,16 @@ export function randomLevel(seed: number, options: RandomLevelOptions): LevelDat
     Object.assign(a, { faceDown: false, special: { piece: 'knotted', params: { partner: b.id } } });
     Object.assign(b, { faceDown: false, special: { piece: 'knotted', params: { partner: a.id } } });
   }
+  // The rack takes plain items (any pegs), bottom first in the order picked.
+  const forRack = rng
+    .shuffle(items.filter((item) => !('special' in item)))
+    .slice(0, options.rack ?? 0);
+  if (forRack.length >= 2)
+    forRack.forEach((item, order) => {
+      Object.assign(item, { faceDown: false, special: { piece: 'rack', params: { order } } });
+    });
   const cats = rng
-    .shuffle(items)
+    .shuffle(items.filter((item) => item.special?.piece !== 'rack'))
     .slice(0, options.cats ?? 0)
     .map(({ x, y, w, h }) => ({ x, y, w, h }));
   const raw = {
