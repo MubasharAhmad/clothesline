@@ -200,7 +200,7 @@ describe('web audio service', () => {
 describe('service registry and fake', () => {
   it('answers with a silent fake until services are set', () => {
     const fake = new FakeAudioService();
-    setServices({ audio: fake });
+    setServices({ ...getServices(), audio: fake });
     expect(getServices().audio.play('snap', { rate: 1.06 })).toBe(true);
     expect(fake.played).toEqual([{ key: 'snap', rate: 1.06 }]);
     fake.hidden = true;

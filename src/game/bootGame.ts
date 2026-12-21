@@ -1,4 +1,5 @@
 import audioConfig from '@config/audio.json';
+import saveConfig from '@config/save.json';
 import displayConfig from '@config/display.json';
 import { ArtGalleryScene } from '@game/debug/ArtGalleryScene';
 import { GridTestScene } from '@game/debug/GridTestScene';
@@ -14,9 +15,10 @@ import {
   setSettings,
   settingsChangedEvent,
   settingsDataEvent,
+  setSaveBridge,
   urlFlagsKey,
 } from '@game/gameRegistry';
-import { initialSettings, type Settings } from '@meta/settings';
+import { forcedSettings, initialSettings, type Settings } from '@meta/settings';
 import { UiGalleryScene } from '@game/debug/UiGalleryScene';
 import { BootScene, HomeScene, LevelScene, PreloadScene, SettingsScene } from '@game/scenes/index';
 import { browserTimers, browserViewportSource } from '@platform/browserViewport';
@@ -24,6 +26,9 @@ import { applyDisplay, backingSize, getDisplay } from '@platform/display';
 import { createCssInsetProbe } from '@platform/safeArea';
 import { parseUrlFlags } from '@platform/urlFlags';
 import { WebAudioService } from '@services/audio/WebAudioService';
+import { MemorySaveService } from '@services/save/MemorySaveService';
+import { createWebSaveService } from '@services/save/webSave';
+import { SaveBridge } from '@game/save/SaveBridge';
 import { setServices } from '@services/registry';
 import { type Viewport, ViewportWatcher } from '@platform/viewport';
 import { AUTO, Game, Scale } from 'phaser';
@@ -38,6 +43,8 @@ export interface BootOptions {
   search: string;
   /** Prefix for asset paths, for a page that is not at the site root (the preview page). */
   assetBase?: string;
+  /** False keeps the save in memory, so the page never touches the player's save (the preview). */
+  save?: boolean;
 }
 
 export interface BootedGame {
@@ -106,14 +113,18 @@ export function bootGame(options: BootOptions): BootedGame {
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const motion = new Motion(motionSettingFrom(flags.motion, reducedQuery.matches));
   setMotion(game, motion);
-  setSettings(
-    game,
-    initialSettings({
-      reducedMotion: motion.setting === 'reduced',
-      leftHanded: flags.leftHanded === true,
-      largeText: flags.largeText === true,
-    }),
-  );
+  // A new player's settings; page flags force theirs on top for this session only (PLAN 9.5).
+  const defaults = initialSettings({
+    reducedMotion: reducedQuery.matches,
+    leftHanded: false,
+    largeText: false,
+  });
+  const forced: Partial<Settings> = {
+    ...(flags.motion === undefined ? {} : { reducedMotion: motion.setting === 'reduced' }),
+    ...(flags.leftHanded === true ? { leftHanded: true } : {}),
+    ...(flags.largeText === true ? { largeText: true } : {}),
+  };
+  setSettings(game, forcedSettings(defaults, forced));
   // Without a page flag, a change of the system setting applies at once (running sway and shakes stop).
   if (flags.motion === undefined) {
     reducedQuery.addEventListener('change', () => {
@@ -133,7 +144,10 @@ export function bootGame(options: BootOptions): BootedGame {
     { music: audioConfig.musicVolume, sfx: audioConfig.sfxVolume },
   );
   audio.start();
-  setServices({ audio });
+  // The save (Phase 9): the device's storage, or memory only for a page that must not touch it.
+  const save =
+    options.save === false ? new MemorySaveService() : createWebSaveService(saveConfig.largeChars);
+  setServices({ audio, save });
   // Settings changed on the settings screen or the pause popup apply at once (PLAN 8.9).
   game.registry.events.on(settingsDataEvent, (_parent: unknown, value: Settings) => {
     audio.setVolumes({
@@ -144,6 +158,38 @@ export function bootGame(options: BootOptions): BootedGame {
     game.events.emit(settingsChangedEvent);
   });
   setTestHook('settings', () => ({ ...getSettings(game) }));
+
+  // Reads the save and keeps it up to date (PLAN 9.3); the first screen waits for it.
+  const bridge = new SaveBridge({
+    game,
+    service: save,
+    config: saveConfig,
+    timers: browserTimers,
+    now: () => Date.now(),
+    defaults,
+    forced,
+    page: {
+      onHide: (callback) => {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') callback();
+        });
+        window.addEventListener('pagehide', callback);
+      },
+    },
+    onRenderScale: (scale) => {
+      // The frame-time monitor lowered the scale on an earlier visit: start there (step 2.13).
+      if (flags.scale === undefined && scale < renderScaleCap) {
+        renderScaleCap = scale;
+        watcher.refresh();
+      }
+    },
+  });
+  setSaveBridge(game, bridge);
+  setTestHook('save', {
+    info: () => bridge.info(),
+    flush: () => bridge.flush(),
+    snapshot: () => bridge.snapshot(),
+  });
   // A sprite that fails to load leaves the game silent; every sound has a visual cue.
   let audioError = '';
   audio.load(audioConfig.spriteUrl, audioConfig.mapUrl).catch((error: unknown) => {
@@ -182,17 +228,20 @@ export function bootGame(options: BootOptions): BootedGame {
   });
   watcher.start();
 
-  // A forced ?scale= wins, so the monitor only runs without one.
+  // A forced ?scale= wins, so the monitor only runs without one. It starts once the save has
+  // given back any earlier choice, from the scale in use then.
   if (flags.scale === undefined) {
-    watchFrameTimes(game, {
-      settings: displayConfig.performance,
-      startScale: watcher.current.renderScale,
-      testMode: flags.test,
-      onLower: (scale) => {
-        renderScaleCap = scale;
-        watcher.refresh();
-      },
-    });
+    void bridge.ready.then(() =>
+      watchFrameTimes(game, {
+        settings: displayConfig.performance,
+        startScale: watcher.current.renderScale,
+        testMode: flags.test,
+        onLower: (scale) => {
+          renderScaleCap = scale;
+          watcher.refresh();
+        },
+      }),
+    );
   }
   return {
     game,

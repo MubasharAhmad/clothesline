@@ -71,7 +71,7 @@ These exist from Phase 0 on:
 | `npm run levels:gen -- --preset hard --count 10` | Generate levels into `generated/` for review (presets in `tools/difficulty-presets.json`) |
 | `npm run ci` | Typecheck, lint, unit tests, levels check, build |
 
-Useful URL flags in dev: `?level=<id>`, `?home` (skip the first-launch level 1, D38), `?debug=layout`, `?insets=t,r,b,l`, `?scale=2` (see RESPONSIVE.md section 8), `?motion=reduced` (D16), `?largetext`, `?lefthanded`. Tool pages: `/tools/preview/` (level preview, D22) and `/tools/ui-gallery/` (every UI component, D37).
+Useful URL flags in dev: `?level=<id>`, `?home` (open Home even on a first launch or with a level to resume, D38), `?debug=layout`, `?insets=t,r,b,l`, `?scale=2` (see RESPONSIVE.md section 8), `?motion=reduced` (D16), `?largetext`, `?lefthanded`. Tool pages: `/tools/preview/` (level preview, D22) and `/tools/ui-gallery/` (every UI component, D37). The save (Phase 9, D40 and D41) lives in the browser's localStorage under `clothesline.*` keys (IndexedDB database `clothesline` for large saves); start fresh with Settings → Delete my data, or clear site data in the browser's developer tools.
 
 ## 6. Folder structure
 
@@ -92,7 +92,7 @@ src/
     assets/      Loader, fonts
     debug/       Layout overlay, layout report
   ui/          Reusable UI components (take a rectangle, lay out inside it)
-  meta/        Economy, lives, boosters inventory, missions, daily, worlds, events, save model
+  meta/        Economy, lives, boosters inventory, missions, daily, worlds, events, save model (save/)
   services/    Interfaces + implementations: save, audio, analytics, ads, purchases, remote config, clock, share, haptics
   config/      JSON balance values, prices, timers, layout thresholds, worlds
   i18n/        String tables per language

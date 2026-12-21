@@ -1,4 +1,12 @@
-import { cloneState, Game, type GameEvent, type GameState, type LevelData } from '@core/index';
+import {
+  cloneState,
+  deserialize,
+  Game,
+  type GameEvent,
+  type GameState,
+  type LevelData,
+  serialize,
+} from '@core/index';
 import { t } from '@i18n/index';
 import { levelStarted } from '@meta/progress';
 import { type Focusable, focusTarget } from '@ui/focus';
@@ -25,6 +33,7 @@ import {
   introSeen,
   markIntroSeen,
   setProgress,
+  setResume,
   setSessionCoins,
 } from '../gameRegistry';
 import { LevelFlow } from '../flow/LevelFlow';
@@ -59,6 +68,8 @@ export interface LevelSceneData {
   intro?: boolean;
   /** The level's number in play order, when the flow chose it (it can run past the bundled levels). */
   number?: number;
+  /** A level left in the middle on the last visit, as saved by the core (PLAN 9.4). */
+  resume?: string;
 }
 
 export class LevelScene extends BaseScene {
@@ -99,24 +110,31 @@ export class LevelScene extends BaseScene {
     const flags = getUrlFlags(this);
     const level = data.level ?? getLevel(data.levelId ?? '') ?? getLevel(firstLevelId());
     if (level === undefined) throw new Error('No level to play.');
-    this.startData = data;
+    // A restart or the next level never resumes the saved game again.
+    const { resume: resumeText, ...startData } = data;
+    this.startData = startData;
     this.level = level;
     this.levelId = level.id;
     this.number = data.level === undefined ? (data.number ?? levelNumber(level.id)) : 0;
     this.itemTargets.clear();
-    if (this.number > 0) setProgress(this, levelStarted(getProgress(this)));
     this.moveLog = [];
     this.result = undefined;
     this.tapFrames = [];
     const motion = getMotion(this);
-    const game = Game.start(level, levelSeed, {
-      continueExtraSlots: config.balance.continueExtraSlots,
-      threeStarBasketMax: config.balance.threeStarBasketMax,
-      washMoves: config.balance.washMoves,
-      catLines: config.balance.catLines,
-      windMoves: config.balance.windMoves,
-      frostItems: config.balance.frostItems,
-    });
+    const resumed = resumeText === undefined ? undefined : resumeGame(resumeText, level.id);
+    // A resumed level was counted as started on the visit that began it.
+    if (this.number > 0 && resumed === undefined)
+      setProgress(this, levelStarted(getProgress(this)));
+    const game =
+      resumed ??
+      Game.start(level, levelSeed, {
+        continueExtraSlots: config.balance.continueExtraSlots,
+        threeStarBasketMax: config.balance.threeStarBasketMax,
+        washMoves: config.balance.washMoves,
+        catLines: config.balance.catLines,
+        windMoves: config.balance.windMoves,
+        frostItems: config.balance.frostItems,
+      });
     for (const id of data.replay ?? []) {
       if (game.tap(id).some((event) => event.type !== 'itemBlocked')) this.moveLog.push(id);
     }
@@ -233,6 +251,7 @@ export class LevelScene extends BaseScene {
     // A level that introduces a piece shows its intro the first time (FEATURES 5.2).
     if (
       level.intro !== undefined &&
+      resumed === undefined &&
       data.intro !== false &&
       flags.noIntro !== true &&
       !introSeen(this, level.intro)
@@ -308,6 +327,8 @@ export class LevelScene extends BaseScene {
       }),
     });
     this.events.once('shutdown', () => {
+      // Leaving the level (Home, Retry, Next) ends it: nothing to resume (FEATURES 11).
+      if (this.keepsResume) setResume(this, null);
       this.queue?.destroy();
       this.board?.destroy();
       this.intro?.destroy();
@@ -324,7 +345,26 @@ export class LevelScene extends BaseScene {
         if (action === 'undo') this.undo();
       },
     );
+    this.keepResume();
+    // Welcome back: the level is as it was left; keep playing or start over (PLAN 9.4).
+    if (resumed !== undefined) this.flow.offerResume();
     document.body.dataset.scene = SceneKey.Level;
+  }
+
+  /** Levels in play order keep a resume copy; test levels and the preview's levels do not. */
+  private get keepsResume(): boolean {
+    return this.number > 0 && this.startData.level === undefined;
+  }
+
+  /** Keeps the level's state for the next launch while it is in play after a move (PLAN 9.4). */
+  private keepResume(): void {
+    const core = this.core;
+    if (!this.keepsResume || core === undefined) return;
+    const live = core.state.status === 'playing' && core.state.stats.moves > 0;
+    setResume(
+      this,
+      live ? { levelId: this.levelId, number: this.number, game: serialize(core) } : null,
+    );
   }
 
   override update(time: number, delta: number): void {
@@ -459,6 +499,7 @@ export class LevelScene extends BaseScene {
     );
     // No more taps once the level is decided, while the win or lose sequence plays.
     if (core.state.status !== 'playing' && this.taps !== undefined) this.taps.enabled = false;
+    this.keepResume();
   }
 
   /**
@@ -593,5 +634,15 @@ export class LevelScene extends BaseScene {
     }
     const r = item === undefined ? undefined : board?.targetOf(id);
     return r === undefined ? undefined : { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+  }
+}
+
+/** The saved game, if it reads back and belongs to this level; otherwise undefined (start over). */
+function resumeGame(text: string, levelId: string): Game | undefined {
+  try {
+    const game = deserialize(text);
+    return game.state.levelId === levelId && game.state.status === 'playing' ? game : undefined;
+  } catch {
+    return undefined;
   }
 }

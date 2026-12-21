@@ -308,6 +308,14 @@ export const featuresSchema = obj({
   laundryRace: bool,
 });
 
+// The save system (PLAN 9.1 and 9.3).
+export const saveSchema = obj({
+  /** A burst of changes within this many ms makes one write. */
+  debounceMs: num({ min: 0, max: 5000, integer: true }),
+  /** Longer save texts go to IndexedDB instead of localStorage. */
+  largeChars: num({ min: 1000, integer: true }),
+});
+
 type Checked<C> = C extends Check<infer T> ? T : never;
 export type BalanceConfig = Checked<typeof balanceSchema>;
 export type DisplayConfig = Checked<typeof displaySchema>;
@@ -315,3 +323,4 @@ export type LayoutConfig = Checked<typeof layoutSchema>;
 export type FeaturesConfig = Checked<typeof featuresSchema>;
 export type ArtConfig = Checked<typeof artSchema>;
 export type AudioConfig = Checked<typeof audioSchema>;
+export type SaveConfig = Checked<typeof saveSchema>;

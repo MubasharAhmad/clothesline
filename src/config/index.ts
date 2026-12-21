@@ -6,5 +6,6 @@ export type {
   DisplayConfig,
   FeaturesConfig,
   LayoutConfig,
+  SaveConfig,
 } from './schemas';
 export { type GameConfig, loadConfig, parseConfig, type RawConfig } from './loadConfig';

@@ -4,6 +4,7 @@ import balanceJson from './balance.json';
 import displayJson from './display.json';
 import featuresJson from './features.json';
 import layoutJson from './layout.json';
+import saveJson from './save.json';
 import type { Check } from './schema';
 import {
   type ArtConfig,
@@ -18,6 +19,8 @@ import {
   featuresSchema,
   type LayoutConfig,
   layoutSchema,
+  type SaveConfig,
+  saveSchema,
 } from './schemas';
 
 export interface GameConfig {
@@ -27,6 +30,7 @@ export interface GameConfig {
   features: FeaturesConfig;
   art: ArtConfig;
   audio: AudioConfig;
+  save: SaveConfig;
 }
 
 export interface RawConfig {
@@ -36,6 +40,7 @@ export interface RawConfig {
   features: unknown;
   art: unknown;
   audio: unknown;
+  save: unknown;
 }
 
 /** Checks one config file; errors start with the file name, e.g. "display.json.maxRenderScale must be ...". */
@@ -52,6 +57,7 @@ export function parseConfig(raw: RawConfig): GameConfig {
     features: checkConfigFile('features.json', raw.features, featuresSchema),
     art: checkConfigFile('art.json', raw.art, artSchema),
     audio: checkConfigFile('audio.json', raw.audio, audioSchema),
+    save: checkConfigFile('save.json', raw.save, saveSchema),
   };
 }
 
@@ -64,5 +70,6 @@ export function loadConfig(): GameConfig {
     features: featuresJson,
     art: artJson,
     audio: audioJson,
+    save: saveJson,
   });
 }

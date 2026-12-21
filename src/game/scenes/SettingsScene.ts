@@ -8,7 +8,14 @@ import { FittedText } from '@ui/text';
 import { Toggle } from '@ui/Toggle';
 import { setTestHook } from '../debug/testHooks';
 import { PopupHost } from '../flow/PopupHost';
-import { getGameConfig, getScreens, getSettings, setSettings } from '../gameRegistry';
+import {
+  getGameConfig,
+  getSaveBridge,
+  getScreens,
+  getSettings,
+  setSettings,
+} from '../gameRegistry';
+import { ChoicePopup } from '../popups/ChoicePopup';
 import { InfoPopup } from '../popups/InfoPopup';
 import { BackgroundView } from '../views/BackgroundView';
 import { BaseScene } from './BaseScene';
@@ -17,7 +24,8 @@ import { SceneKey } from './sceneKeys';
 // The settings screen (FEATURES 16.1 item 16, PLAN 8.9): every setting as a control. Sound,
 // music, reduced motion, left-handed layout and large text apply at once; vibration, colour-blind
 // patterns and the language are kept for their phases (21, 16), and privacy, support and account
-// say "coming soon" until the services exist (Phase 17). Back returns to the screen that opened it.
+// say "coming soon" until the services exist (Phase 17); "Delete my data" removes the save after a
+// confirm (PLAN 9.7). Back returns to the screen that opened it.
 
 const switchLabels: Readonly<Record<SettingKey, StringKey>> = {
   sound: 'settings.sound',
@@ -87,6 +95,16 @@ export class SettingsScene extends BaseScene {
     });
     // One language until Phase 16 adds the others and the picker.
     language.setEnabled(false);
+    // Removes the save from this device after a confirm (PLAN 9.7, FEATURES 23).
+    const deleteData = new Button(this, theme, {
+      id: 'deleteData',
+      style: 'secondary',
+      label: t('settings.deleteData'),
+      textSize: linkTextSize,
+      onPress: () => {
+        this.confirmDelete();
+      },
+    });
     this.buttons = [
       language,
       ...links.map(
@@ -101,6 +119,7 @@ export class SettingsScene extends BaseScene {
             },
           }),
       ),
+      deleteData,
     ];
     const rows: ListRow[] = [...this.toggles, ...this.buttons];
     this.list = new ScrollList(this, theme, {
@@ -143,6 +162,18 @@ export class SettingsScene extends BaseScene {
       arrows: () => ({ up: this.list?.arrows.up.centre, down: this.list?.arrows.down.centre }),
       popup: () => this.host?.current?.info() ?? null,
       focused: () => this.focus?.focusedId ?? null,
+      button: (id: string) => {
+        const button = this.buttons.find((entry) => entry.id === id);
+        return button === undefined
+          ? null
+          : { centre: button.centre, shown: button.visible && button.focusRect() !== undefined };
+      },
+      scrollTo: (id: string) => {
+        const index = this.buttons.findIndex((entry) => entry.id === id);
+        const view = this.list?.view;
+        if (index >= 0 && view !== undefined)
+          this.list?.scrollTo(Math.floor((this.toggles.length + index) / view.columns));
+      },
     });
     document.body.dataset.scene = SceneKey.Settings;
   }
@@ -185,6 +216,52 @@ export class SettingsScene extends BaseScene {
       },
     });
     this.host?.open(popup);
+  }
+
+  /** "Delete my data": asks first, then removes the save and starts the game again as new. */
+  private confirmDelete(): void {
+    const popup = new ChoicePopup(this, this.theme, {
+      id: 'deleteData',
+      title: t('settings.deleteTitle'),
+      text: t('settings.deleteText'),
+      // Cancel is the main button, so Enter or Esc never deletes by accident.
+      primary: {
+        label: t('settings.keep'),
+        onPress: () => {
+          this.host?.close(popup);
+          popup.destroy();
+        },
+      },
+      secondary: {
+        label: t('settings.delete'),
+        onPress: () => {
+          this.host?.close(popup);
+          popup.destroy();
+          void this.deleteData();
+        },
+      },
+    });
+    this.host?.open(popup);
+  }
+
+  private async deleteData(): Promise<void> {
+    try {
+      await getSaveBridge(this)?.deleteAll();
+    } catch {
+      const failed = new InfoPopup(this, this.theme, {
+        id: 'deleteFailed',
+        title: t('settings.deleteFailedTitle'),
+        text: t('settings.deleteFailedText'),
+        onOk: () => {
+          this.host?.close(failed);
+          failed.destroy();
+        },
+      });
+      this.host?.open(failed);
+      return;
+    }
+    // A fresh start, as on a new device: nothing left in memory can be saved back.
+    window.location.reload();
   }
 
   private focusTargets(): Focusable[] {

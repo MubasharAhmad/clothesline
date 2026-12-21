@@ -5,9 +5,10 @@ import audio from '../../src/config/audio.json';
 import balance from '../../src/config/balance.json';
 import display from '../../src/config/display.json';
 import features from '../../src/config/features.json';
+import save from '../../src/config/save.json';
 import layout from '../../src/config/layout.json';
 
-const good: RawConfig = { balance, display, layout, features, art, audio };
+const good: RawConfig = { balance, display, layout, features, art, audio, save };
 
 describe('config loading', () => {
   it('loads every config file', () => {

@@ -48,3 +48,24 @@ export function initialSettings(from: {
 export function withSetting(settings: Settings, key: SettingKey, on: boolean): Settings {
   return { ...settings, [key]: on };
 }
+
+/** The settings in play: the saved ones, with the ones page flags force on top (PLAN 9.5). */
+export function forcedSettings(saved: Settings, forced: Partial<Settings>): Settings {
+  return { ...saved, ...forced };
+}
+
+/**
+ * The settings to save: the ones in play, except that a setting still forced by a page flag keeps
+ * its saved value, so a test or debug flag never changes what the player chose.
+ */
+export function settingsForSave(
+  current: Settings,
+  saved: Settings,
+  forced: Partial<Settings>,
+): Settings {
+  const result = { ...current };
+  for (const key of Object.keys(forced) as (keyof Settings)[]) {
+    (result as Record<keyof Settings, unknown>)[key] = saved[key];
+  }
+  return result;
+}

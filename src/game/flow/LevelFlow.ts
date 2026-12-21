@@ -1,9 +1,10 @@
 import { type Game, type GameEvent, itemsLeft } from '@core/index';
-import { t } from '@i18n/index';
+import { t, tf } from '@i18n/index';
 import { levelFailed, levelWon, type Progress } from '@meta/progress';
 import { withSetting } from '@meta/settings';
 import type { UiTheme } from '@ui/theme';
 import { getGameConfig, getProgress, getSettings, setProgress, setSettings } from '../gameRegistry';
+import { ChoicePopup } from '../popups/ChoicePopup';
 import { ContinuePopup } from '../popups/ContinuePopup';
 import { FailPopup } from '../popups/FailPopup';
 import { PausePopup } from '../popups/PausePopup';
@@ -50,6 +51,8 @@ export class LevelFlow {
   private readonly win: WinPopup;
   private readonly continueOffer: ContinuePopup;
   private readonly fail: FailPopup;
+  /** "Welcome back" on a level resumed from the save (PLAN 9.4); made when needed. */
+  private welcome: ChoicePopup | undefined;
 
   constructor(controls: LevelControls) {
     this.controls = controls;
@@ -57,7 +60,10 @@ export class LevelFlow {
     this.host = new PopupHost(
       (shape) => scene.popupFrameFor(shape),
       (open) => {
-        controls.setPlaying(open === undefined, open !== undefined && open === this.pause);
+        controls.setPlaying(
+          open === undefined,
+          open !== undefined && (open === this.pause || open === this.welcome),
+        );
       },
     );
     this.pause = new PausePopup(scene, theme, {
@@ -112,9 +118,10 @@ export class LevelFlow {
     return this.host.current !== undefined;
   }
 
-  /** True while the pause popup is open: the level clock and the animations wait. */
+  /** True while the pause or welcome-back popup is open: the level clock and the animations wait. */
   get paused(): boolean {
-    return this.host.current === this.pause;
+    const current = this.host.current;
+    return current !== undefined && (current === this.pause || current === this.welcome);
   }
 
   get open(): PopupInfo | null {
@@ -178,8 +185,40 @@ export class LevelFlow {
     }
   }
 
+  /**
+   * The level was resumed from the save: say so, and offer to keep playing or start over.
+   * Starting over counts as leaving after a move, like Retry (it will cost a life in Phase 10).
+   */
+  offerResume(): void {
+    const { scene, theme, number } = this.controls;
+    const popup = new ChoicePopup(scene, theme, {
+      id: 'welcome',
+      title: t('resume.title'),
+      text: tf('resume.text', { number }),
+      primary: {
+        label: t('resume.keep'),
+        icon: 'play',
+        onPress: () => {
+          this.host.close(popup);
+        },
+      },
+      secondary: {
+        label: t('resume.startOver'),
+        icon: 'retry',
+        onPress: () => {
+          this.host.close(popup);
+          this.leaving();
+          this.controls.restart();
+        },
+      },
+    });
+    this.welcome = popup;
+    this.host.open(popup);
+  }
+
   destroy(): void {
-    for (const popup of [this.pause, this.win, this.continueOffer, this.fail]) popup.destroy();
+    for (const popup of [this.pause, this.win, this.continueOffer, this.fail, this.welcome])
+      popup?.destroy();
   }
 
   private acceptContinue(): void {

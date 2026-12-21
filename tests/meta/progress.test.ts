@@ -44,6 +44,12 @@ describe('first screen', () => {
     expect(firstScreen({ demo: 'ui' }, fresh)).toBe('demo');
     expect(firstScreen({ home: true }, fresh)).toBe('home');
   });
+
+  it('offers a level left in the middle before Home (step 9.4), after address flags', () => {
+    expect(firstScreen({}, played, true)).toBe('resume');
+    expect(firstScreen({ home: true }, played, true)).toBe('home');
+    expect(firstScreen({ level: 'dev-2' }, played, true)).toBe('level');
+  });
 });
 
 describe('settings', () => {

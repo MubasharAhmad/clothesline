@@ -6,15 +6,22 @@ import { FittedText } from '@ui/text';
 import { colour } from '@ui/theme';
 import { placeholderAtlas } from '../assets/frames';
 import { firstScreen } from '../flow/mainFlow';
-import { getGameConfig, getProgress, getScreens, getUrlFlags } from '../gameRegistry';
-import { levelIdForNumber } from '../levels';
+import {
+  getGameConfig,
+  getProgress,
+  getResume,
+  getSaveBridge,
+  getScreens,
+  getUrlFlags,
+} from '../gameRegistry';
+import { getLevel, levelIdForNumber } from '../levels';
 import { LogoView } from '../views/LogoView';
 import { BaseScene } from './BaseScene';
 import { demoScenes, SceneKey } from './sceneKeys';
 
 // The splash and loading screen (FEATURES 16.1 item 1, PLAN 8.3): the logo, a loading bar and a
 // short tip, laid out for every screen size. When loading ends, the main flow picks the first
-// screen (FEATURES 16.2): level 1 on a first launch, otherwise Home.
+// screen (FEATURES 16.2): a level left in the middle, level 1 on a first launch, otherwise Home.
 
 const tips: readonly StringKey[] = ['splash.tip1', 'splash.tip2', 'splash.tip3'];
 const tipSize = 18;
@@ -83,8 +90,19 @@ export class PreloadScene extends BaseScene {
       document.body.dataset.scene = SceneKey.Preload;
       return;
     }
+    // The first screen depends on the save (PLAN 9.3), which is usually read long before this.
+    const ready = getSaveBridge(this)?.ready ?? Promise.resolve();
+    void ready.then(() => {
+      if (this.scene.isActive()) this.openFirstScreen();
+    });
+  }
+
+  private openFirstScreen(): void {
+    const flags = getUrlFlags(this);
     const screens = getScreens(this);
-    switch (firstScreen(flags, getProgress(this))) {
+    const resume = getResume(this);
+    const resumeLevel = resume === null ? undefined : getLevel(resume.levelId);
+    switch (firstScreen(flags, getProgress(this), resumeLevel !== undefined)) {
       case 'level':
         screens.goTo(this, SceneKey.Level, { levelId: flags.level });
         break;
@@ -96,6 +114,14 @@ export class PreloadScene extends BaseScene {
         break;
       case 'firstLevel':
         screens.goTo(this, SceneKey.Level, { levelId: levelIdForNumber(1), number: 1 });
+        break;
+      case 'resume':
+        screens.goTo(this, SceneKey.Level, {
+          levelId: resume?.levelId,
+          number: resume?.number,
+          resume: resume?.game,
+          intro: false,
+        });
         break;
       case 'home':
         screens.goTo(this, SceneKey.Home);

@@ -1,10 +1,12 @@
 import type { GameConfig } from '@config/index';
 import { newProgress, type Progress } from '@meta/progress';
+import type { ResumeLevel } from '@meta/save/SaveData';
 import { initialSettings, type Settings } from '@meta/settings';
 import type { UrlFlags } from '@platform/urlFlags';
 import type { Scene } from 'phaser';
 import { ScreenManager } from './flow/ScreenManager';
 import { Motion } from './fx/motion';
+import type { SaveBridge } from './save/SaveBridge';
 
 const configKey = 'config';
 const flagsKey = 'flags';
@@ -33,11 +35,11 @@ export function getUrlFlags(scene: Scene): UrlFlags {
 
 export const urlFlagsKey = flagsKey;
 
-/** Registry key for the render scale the frame-time monitor chose; the save (a later phase) stores it. */
+/** Registry key for the render scale the frame-time monitor chose; the save keeps it (PLAN 9.5). */
 export const renderScaleChoiceKey = 'renderScaleChoice';
 
 /** The render scale the frame-time monitor lowered to, or undefined if it has not lowered it. */
-export function getRenderScaleChoice(scene: Scene): number | undefined {
+export function getRenderScaleChoice(scene: HasRegistry): number | undefined {
   const choice: unknown = scene.registry.get(renderScaleChoiceKey);
   return typeof choice === 'number' ? choice : undefined;
 }
@@ -58,24 +60,34 @@ export function setMotion(scene: { registry: Scene['registry'] }, motion: Motion
   scene.registry.set(motionKey, motion);
 }
 
-const coinsKey = 'sessionCoins';
+export interface HasRegistry {
+  registry: Scene['registry'];
+}
 
-/** Coins won this session; the wallet in the save replaces this in Phases 9 and 10. */
-export function getSessionCoins(scene: Scene): number {
+export const coinsKey = 'sessionCoins';
+
+/** The player's coins, kept in the save (PLAN 9.3); the wallet replaces this in Phase 10. */
+export function getSessionCoins(scene: HasRegistry): number {
   const coins: unknown = scene.registry.get(coinsKey);
   return typeof coins === 'number' ? coins : 0;
 }
 
-export function setSessionCoins(scene: Scene, coins: number): void {
+export function setSessionCoins(scene: HasRegistry, coins: number): void {
   scene.registry.set(coinsKey, coins);
 }
 
-const introsKey = 'introsSeen';
+export const introsKey = 'introsSeen';
 
-/** Piece intros shown this session; the save keeps them from Phase 9 on. */
+/** Piece intros already shown; the save keeps them (PLAN 9.3). */
 export function introSeen(scene: Scene, piece: string): boolean {
   const seen: unknown = scene.registry.get(introsKey);
   return Array.isArray(seen) && seen.includes(piece);
+}
+
+/** The piece intros already shown. */
+export function getIntrosSeen(scene: HasRegistry): string[] {
+  const seen: unknown = scene.registry.get(introsKey);
+  return Array.isArray(seen) ? seen.filter((x): x is string => typeof x === 'string') : [];
 }
 
 export function markIntroSeen(scene: Scene, piece: string): void {
@@ -84,13 +96,9 @@ export function markIntroSeen(scene: Scene, piece: string): void {
   if (!list.includes(piece)) scene.registry.set(introsKey, [...list, piece]);
 }
 
-interface HasRegistry {
-  registry: Scene['registry'];
-}
+export const progressKey = 'progress';
 
-const progressKey = 'progress';
-
-/** The player's progress this session; the save keeps it from Phase 9 on. */
+/** The player's progress; the save keeps it (PLAN 9.3). */
 export function getProgress(scene: HasRegistry): Progress {
   const stored: unknown = scene.registry.get(progressKey);
   // Safe: only setProgress writes this key.
@@ -101,7 +109,7 @@ export function setProgress(scene: HasRegistry, progress: Progress): void {
   scene.registry.set(progressKey, progress);
 }
 
-const settingsKey = 'settings';
+export const settingsKey = 'settings';
 /** Game event sent after the settings change; screens lay themselves out again. */
 export const settingsChangedEvent = 'settingsChanged';
 
@@ -121,6 +129,32 @@ export function setSettings(scene: HasRegistry, settings: Settings): void {
 
 /** Registry change event for the settings, for the code that applies them. */
 export const settingsDataEvent = `changedata-${settingsKey}`;
+
+export const resumeKey = 'resume';
+
+/** The level left in the middle, offered on the next launch (PLAN 9.4); null when there is none. */
+export function getResume(scene: HasRegistry): ResumeLevel | null {
+  const stored: unknown = scene.registry.get(resumeKey);
+  // Safe: only setResume and the save bridge write this key, with a checked ResumeLevel.
+  return stored === undefined ? null : (stored as ResumeLevel | null);
+}
+
+export function setResume(scene: HasRegistry, resume: ResumeLevel | null): void {
+  scene.registry.set(resumeKey, resume);
+}
+
+const saveBridgeKey = 'saveBridge';
+
+/** The save bridge bootGame made; undefined in unit tests and before boot. */
+export function getSaveBridge(scene: HasRegistry): SaveBridge | undefined {
+  const stored: unknown = scene.registry.get(saveBridgeKey);
+  // Safe: only setSaveBridge writes this key.
+  return stored === undefined ? undefined : (stored as SaveBridge);
+}
+
+export function setSaveBridge(scene: HasRegistry, bridge: SaveBridge): void {
+  scene.registry.set(saveBridgeKey, bridge);
+}
 
 const screensKey = 'screens';
 

@@ -46,7 +46,12 @@ const ui = {
 const params = new URLSearchParams(window.location.search);
 const startId = getLevel(params.get('level') ?? '')?.id ?? firstLevelId();
 params.set('level', startId);
-const booted = bootGame({ parent: ui.game, search: `?${params.toString()}`, assetBase: '../../' });
+const booted = bootGame({
+  parent: ui.game,
+  search: `?${params.toString()}`,
+  assetBase: '../../',
+  save: false,
+});
 const { balance } = loadConfig();
 const rules: GameRules = {
   continueExtraSlots: balance.continueExtraSlots,
